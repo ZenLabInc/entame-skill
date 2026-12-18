@@ -1,26 +1,52 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/anime/favicon.ico" sizes="48x48"><link rel="icon" href="/anime/icon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/anime/apple-touch-icon.png">
-<title>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理) (バグ多め) | AIアニメ・漫画スキル研究所</title><style>
-:root{--ink:#1c1917;--accent:#ba0025;--accent-dark:#7a0019;--bg:#fff7f7}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
-header{display:flex;gap:16px;align-items:center;margin-bottom:24px}header img{width:96px;height:96px}
-h1{font-size:28px;margin:0}h2{font-size:22px;margin:32px 0 12px}a{color:var(--accent-dark)}
-.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:16px 0;box-shadow:5px 6px 0 var(--ink)}
-.copy{display:inline-block;background:var(--accent-dark);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:10px 26px;font-size:18px;font-weight:900;cursor:pointer}
-pre{background:#1c1917;color:#fecdd3;border-radius:12px;padding:16px;overflow:auto;max-height:360px;font-size:13px;white-space:pre-wrap}
-ol li{margin:6px 0}.lead{font-size:18px;background:#fdecee;border-radius:12px;padding:12px 16px}.muted{color:#6b7280;font-size:14px}
-.bug{display:inline-block;background:#fde68a;color:#78350f;border:2px solid #b45309;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:900;vertical-align:middle;margin-left:6px;white-space:nowrap}
-.warn{background:#fef3c7;color:#78350f;border:3px solid #b45309;border-radius:14px;padding:12px 16px;margin:12px 0}.warn h2{margin:0 0 6px;font-size:18px;color:#78350f}.warn p{margin:6px 0}
-.sib{margin:8px 0}.sib a{font-weight:700}
-</style></head><body><main>
-<header><a href="/anime/"><img src="/anime/chara.png" alt="一覧へ"></a><div><h1>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理) (バグ多め)</h1><div class="muted"><a href="/anime/">AIアニメ・漫画スキル研究所</a>(YouTube <a href="https://www.youtube.com/@miniboxch">@miniboxch</a>)</div></div></header>
-<div class="warn"><h2><span class="bug">⚠ バグ多め</span> このスキルはバグ多めです</h2><p><b>不安定な所:</b>背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。</p><p><b>どう確かめたか:</b>この回を知らない AI に、別のお題・絵で 3 回ずつ 2 度試させました(直す前の版で 3 回中 2 回、直した版で 3 回中 1 回きれいに通った)。動画は 6 回とも最後まで書き出せ、崩れはどれも背景抜きと端で切れた絵でした。</p><p>動画で作り込んだ部分のうち、まだ安定していない所をそのまま出しています。できたものを必ず目で確かめてから使ってください。</p></div><div class="card"><p>背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。</p>
-<p class="lead">下のボタンでコピーして、<b>Claude Code のチャットに貼り付けて送るだけ</b>で、このスキルが作られます。</p>
-<h2>つかい方</h2><ol><li>「スキルをコピーする」を押す</li><li>Claude Code のチャットに貼り付けて、Enter で送る → Claude Code がスキルを作ります(<code>~/.claude/skills/cel-compose-camera/</code>)</li><li>できたら、Claude Code に「この背景(bg.png)とキャラ(chara.png、緑の背景)を重ねて、ゆっくり寄る 8 秒のアニメのカットにして」と頼む</li></ol>
-<h2>必要なもの(すべて無料)</h2><ul><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul>
-<p><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('t').textContent).then(()=>this.textContent='コピーしました!')">スキルをコピーする</button></p>
-<pre id="t">Claude Code のスキル「cel-compose-camera」を作ってください。
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理)(バグ多め) | アニメ・漫画のスキル | エンタメスキル</title>
+<meta name="description" content="背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出…">
+<link rel="canonical" href="https://entame-skill.jp/anime/skills/cel-compose-camera/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="エンタメスキル">
+<meta property="og:title" content="セル重ね撮影(背景+キャラを重ねてカメラと撮影処理)(バグ多め)">
+<meta property="og:description" content="背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出…">
+<meta property="og:url" content="https://entame-skill.jp/anime/skills/cel-compose-camera/">
+<meta property="og:image" content="https://i.ytimg.com/vi/rKjx_ZqzvgM/hq720.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/anime/favicon.ico" sizes="48x48">
+<link rel="icon" href="/anime/icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/anime/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
+</head>
+<body style="--acc:#ba0025">
+<a class="skip" href="#main">本文へ</a>
+<header class="hd"><div class="wrap hd-in">
+<a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a>
+<nav class="nav" aria-label="分野"><a href="/game/">ゲーム</a><a href="/anime/" aria-current="page">アニメ・漫画</a><a href="/music-video/">音楽・映像</a></nav>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+</div></header>
+<main id="main">
+<div class="wrap narrow">
+<a class="back" href="/anime/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>アニメ・漫画</a>
+<section class="dhero">
+<span class="badge-bug">⚠ バグ多め</span>
+<h1>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理)</h1><p class="lead">背景 1 枚とキャラのセル(透過 PNG。</p>
+<div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピーする</span></button><span class="copy-msg" data-copy-msg role="status" aria-live="polite"></span></div>
+</section>
+<div class="detail">
+<div class="warn" role="note"><span class="badge-bug">⚠ バグ多め</span><h2>このスキルはバグ多めです</h2><p>動画で作り込んだ部分のうち、まだ安定していない所をそのまま出しています。できたものを必ず目で確かめてから使ってください。</p><p><b>不安定なところ</b></p><ul><li>背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。</li></ul><p><b>どう確かめたか</b>:この回を知らない AI に、別のお題・絵で 3 回ずつ 2 度試させました(直す前の版で 3 回中 2 回、直した版で 3 回中 1 回きれいに通った)。動画は 6 回とも最後まで書き出せ、崩れはどれも背景抜きと端で切れた絵でした。</p></div>
+<section class="use" id="install"><h2>つかい方</h2>
+<div class="use-item"><ol class="steps"><li>コピーする</li><li>Claude Code に貼る</li><li>こうお願いする<div class="say"><q id="say">この背景(bg.png)とキャラ(chara.png、緑の背景)を重ねて、ゆっくり寄る 8 秒のアニメのカットにして</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
+<section><h2>つくるところ</h2><a class="video" href="https://youtu.be/rKjx_ZqzvgM" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/rKjx_ZqzvgM/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
+<section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul></section>
+<section><h2>同じ動画のスキル</h2><ul class="linklist"><li><a href="/anime/skills/cel-lipsync-blink/">口パクとまばたきのセル(絵 1 枚+声でしゃべらせる)</a><span class="badge-bug">⚠ バグ多め</span></li></ul></section>
+<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">Claude Code のスキル「cel-compose-camera」を作ってください。
 (このスキルは「バグ多め」です。不安定な所:背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。 使うときは、できたものを必ず目で確かめてください。)
 下の各ファイルを、~/.claude/skills/cel-compose-camera/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
 作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
@@ -609,8 +635,16 @@ if __name__ == &#x27;__main__&#x27;:
  }
 }
 ===== ここまで =====
-</pre></div>
-<h2>この動画から出したほかのスキル</h2><div class="sib"><a href="/anime/skills/cel-lipsync-blink/">口パクとまばたきのセル(絵 1 枚+声でしゃべらせる)</a><span class="bug">⚠ バグ多め</span></div>
-
-<p class="muted">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p>
-</main><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body></html>
+</pre></details>
+<details><summary>くわしい情報</summary><dl><div><dt>料金</dt><dd>無料</dd></div><div><dt>作者</dt><dd><a href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">AIアニメ・漫画スキル研究所</a></dd></div><div><dt>分野</dt><dd><a href="/anime/">アニメ・漫画</a></dd></div><div><dt>動画の回</dt><dd>#1</dd></div><div><dt>追加した日</dt><dd>2026-12-18</dd></div><div><dt>スキルの名前</dt><dd>cel-compose-camera</dd></div><div><dt>ファイル</dt><dd>4 個</dd></div><div><dt>説明</dt><dd>背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。</dd></div></dl></details>
+<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p></section>
+</div></div>
+</main>
+<footer class="ft"><div class="wrap ft-in">
+<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
+<ul class="ft-links"><li><a href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">YouTube AIアニメ・漫画スキル研究所</a></li></ul>
+<div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
+</div></footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>
+</body>
+</html>
