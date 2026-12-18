@@ -51,7 +51,7 @@ function checkFiles(files) {
 function fields(a, partial) {
   const f = {};
   const t = str(a.title, LIMITS.title, 'title(題名)', !partial); if (t != null) f.title = t;
-  const s = str(a.summary, LIMITS.summary, 'summary(ひとこと説明)', !partial); if (s != null) f.summary = s;
+  const s = str(a.summary, LIMITS.summary, 'summary(一言説明)', !partial); if (s != null) f.summary = s;
   if (a.category != null || !partial) {
     if (!CATS[a.category]) throw new UserError('category は game・anime・music-video のどれかです');
     f.category = a.category;

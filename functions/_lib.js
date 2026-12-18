@@ -96,7 +96,7 @@ export function installText(s) {
   return head + (s.files || []).map((f) => `\n===== ファイル: ${n}/${f.path} =====\n${withSource(s.id, f.path, f.content).replace(/\s+$/, '')}\n===== ここまで =====\n`).join('');
 }
 
-// 一覧(トップ・さがす・MCP の search_skills)
+// 一覧(トップ・探す・MCP の search_skills)
 export async function listSkills(env, { q = '', category = '', creator = '', limit = 200 } = {}) {
   const where = ['s.hidden = 0'], args = [];
   if (category && CATS[category]) { where.push('s.category = ?'); args.push(category); }
@@ -115,7 +115,7 @@ export async function listSkills(env, { q = '', category = '', creator = '', lim
 
 // ---- HTML ----
 export const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
+const LOGO = '<img src="/assets/icon-192.png" alt="" width="32" height="32">';
 export function page({ title, desc, path, body, acc = '', noindex = false }) {
   const full = title ? `${title} | エンタメスキル` : 'エンタメスキル';
   const d = String(desc || '').slice(0, 120);
@@ -136,7 +136,8 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:t
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,7 +158,7 @@ ${FOOTER}
 export const HEADER = `<header class="hd"><div class="wrap hd-in">
 <a class="logo" href="/" aria-label="エンタメスキル トップ">${LOGO}エンタメスキル</a>
 <nav class="nav" aria-label="分野"><a href="/?c=game#find">ゲーム</a><a href="/?c=anime#find">アニメ・漫画</a><a href="/?c=music-video#find">音楽・映像</a></nav>
-<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルを探す"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>探す</span></button></div>
 </div></header>`;
 export const FOOTER = `<footer class="ft"><div class="wrap ft-in">
 <div><a class="logo" href="/">${LOGO}エンタメスキル</a><div class="ft-by">by ZenLab</div></div>

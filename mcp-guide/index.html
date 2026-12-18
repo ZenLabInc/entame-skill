@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MCP でつなぐ | エンタメスキル</title>
-<meta name="description" content="エンタメスキルを MCP で AI のツールにつなぐと、チャットからスキルをさがして入れられます。">
+<meta name="description" content="エンタメスキルを MCP で AI のツールにつなぐと、チャットからスキルを探して入れられます。">
 <link rel="canonical" href="https://entame-skill.jp/mcp-guide/">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -17,22 +18,22 @@
 <body>
 <a class="skip" href="#main">本文へ</a>
 <header class="hd"><div class="wrap hd-in">
-<a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a>
+<a class="logo" href="/" aria-label="エンタメスキル トップ"><img src="/assets/icon-192.png" alt="" width="32" height="32">エンタメスキル</a>
 <nav class="nav" aria-label="分野"><a href="/?c=game#find">ゲーム</a><a href="/?c=anime#find">アニメ・漫画</a><a href="/?c=music-video#find">音楽・映像</a></nav>
-<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルを探す"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>探す</span></button></div>
 </div></header>
 <main id="main"><div class="wrap narrow guide">
-<section class="dhero"><h1>MCP でつなぐ</h1><p class="lead">AI のツールにつなぐと、チャットで「アニメのスキルをさがして入れて」と頼めます。</p></section>
+<section class="dhero"><h1>MCP でつなぐ</h1><p class="lead">AI のツールにつなぐと、チャットで「アニメのスキルを探して入れて」と頼めます。</p></section>
 <h2>Claude Code</h2>
 <pre>claude mcp add --transport http entame-skill https://entame-skill.jp/mcp</pre>
 <h2>そのほかのツール</h2>
-<p>MCP の設定に、次の URL を「HTTP」でたします。</p>
+<p>MCP の設定に、次の URL を「HTTP」で足します。</p>
 <pre>https://entame-skill.jp/mcp</pre>
 <h2>できること</h2>
-<ul><li>スキルをさがす(search_skills)</li><li>スキルを入れる(get_skill)</li><li>スキルを載せる(upload_skill。いまは準備中です)</li></ul>
+<ul><li>スキルを探す(search_skills)</li><li>スキルを入れる(get_skill)</li><li>スキルを載せる(upload_skill。今は準備中です)</li></ul>
 </div></main>
 <footer class="ft"><div class="wrap ft-in">
-<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
+<div><a class="logo" href="/"><img src="/assets/icon-192.png" alt="" width="32" height="32">エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
 <ul class="ft-links"><li><a href="/mcp-guide/">MCP でつなぐ</a></li></ul>
 <div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
 </div></footer>

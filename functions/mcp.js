@@ -1,5 +1,5 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
-// だれでも:search_skills・get_skill(スキルをさがして、そのまま入れられる)
+// だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)
 // 投稿用のキー(Authorization: Bearer)がある作者だけ:upload_skill・update_skill・list_my_skills
 import { CATS, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE } from './_lib.js';
 import { uploadSkill, updateSkill, UserError } from './_skills.js';
@@ -11,7 +11,7 @@ const FILE_SCHEMA = {
 };
 const META = {
   title: { type: 'string', description: '題名(60 文字まで)。だれが見ても何ができるか分かる日本語' },
-  summary: { type: 'string', description: 'ひとこと説明(140 文字まで)。カードに出る' },
+  summary: { type: 'string', description: '一言説明(140 文字まで)。カードに出る' },
   category: { type: 'string', enum: CAT_ENUM, description: '分野。game=ゲーム、anime=アニメ・漫画、music-video=音楽・映像' },
   try_phrase: { type: 'string', description: '入れたあと AI にこう頼むと使える、という例の 1 文' },
   requirements: { type: 'array', items: { type: 'string' }, description: '必要なもの(ツール名と入れ方を短く)。10 個まで' },
@@ -22,8 +22,8 @@ const META = {
 const TOOLS = [
   {
     name: 'search_skills',
-    description: 'エンタメスキル(entame-skill.jp)で、ゲーム・アニメ・漫画・音楽・映像をつくるスキルをさがす。結果の id を get_skill に渡すと入れ方が返る',
-    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'さがす言葉(空なら新しい順)' }, category: { type: 'string', enum: CAT_ENUM }, limit: { type: 'number', description: '最大の件数(既定 20)' } } },
+    description: 'エンタメスキル(entame-skill.jp)で、ゲーム・アニメ・漫画・音楽・映像を作るスキルを探す。結果の id を get_skill に渡すと入れ方が返る',
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: '探す言葉(空なら新しい順)' }, category: { type: 'string', enum: CAT_ENUM }, limit: { type: 'number', description: '最大の件数(既定 20)' } } },
     annotations: { readOnlyHint: true },
   },
   {
@@ -103,7 +103,7 @@ async function handle(env, request, msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'entame-skill', title: 'エンタメスキル', version: '1.0.0' },
-        instructions: 'エンタメスキル(entame-skill.jp):ゲーム・アニメ・漫画・音楽・映像をつくる AI のスキルを共有する場所。search_skills でさがし、get_skill で入れる。作者は upload_skill で載せて URL を受け取る。',
+        instructions: 'エンタメスキル(entame-skill.jp):ゲーム・アニメ・漫画・音楽・映像を作る AI のスキルを共有する場所。search_skills で探し、get_skill で入れる。作者は upload_skill で載せて URL を受け取る。',
       });
     case 'ping':
       return ok({});

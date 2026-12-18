@@ -1,4 +1,4 @@
-// GET /api/skills?q=&category= … 公開中のスキルの一覧(トップのカードと「さがす」)
+// GET /api/skills?q=&category= … 公開中のスキルの一覧(トップのカードと「探す」)
 import { json, listSkills } from '../_lib.js';
 
 export async function onRequestGet({ request, env }) {

@@ -1,11 +1,12 @@
 /* エンタメスキルの共通の動き(ビルドなし・ライブラリなし)。
    1. コピーのボタン:data-copy="#id" の要素を押すと、その id の要素の文字をそのままコピーする
-   2. さがす:data-search のボタンで開く(キーは ⌘K・Ctrl+K・/ も効く。画面には出さない)。/api/skills から、題・説明・名前・作者でさがす
-   3. さがす場所(data-find):検索の箱と分野の切り替えで、カードをその場でしぼる。トップは /api/skills からカードを作る
+   2. 探す:data-search のボタンで開く(キーは ⌘K・Ctrl+K・/ も効く。画面には出さない)。/api/skills から、題・説明・名前・作者で探す
+   3. 探す場所(data-find):検索の箱と分野の切り替えで、カードをその場でしぼる。トップは /api/skills からカードを作る
    4. YouTube のサムネイル:大きい絵(hq720)が無い動画は、小さい絵(mqdefault)に替える
    スキルの一覧は /api/skills(functions/ の API。スキルは MCP で載せる)。 */
 (function () {
   'use strict';
+  var CAT_EN = { game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' };
   var CATS = { game: { label: 'ゲーム', accent: '#00cab9' }, anime: { label: 'アニメ・漫画', accent: '#ba0025' }, 'music-video': { label: '音楽・映像', accent: '#8b66d4' } };
   var SVG = 'http://www.w3.org/2000/svg';
   var ICON = {
@@ -25,6 +26,10 @@
     return s;
   }
   function hex(c) { return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#4f46e5'; }
+
+  // ---- 0. 最初の画面の動画:動きを減らす設定の人には、最後の絵(poster)だけを見せる ----
+  var hv = document.querySelector('.hero-video');
+  if (hv && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { hv.removeAttribute('autoplay'); hv.pause(); }
 
   // ---- 1. コピー ----
   function legacyCopy(text) {
@@ -99,7 +104,7 @@
     return loading;
   }
 
-  // ---- 2. さがす ----
+  // ---- 2. 探す ----
   var pal = null, palInput, palList, palItems = [], palSel = 0;
   function palRender(q) {
     load().then(function (d) {
@@ -138,10 +143,10 @@
   function palOpen() {
     if (!window.HTMLDialogElement) { location.href = '/#find'; return; }
     if (!pal) {
-      pal = el('dialog', 'pal'); pal.setAttribute('aria-label', 'スキルをさがす');
+      pal = el('dialog', 'pal'); pal.setAttribute('aria-label', 'スキルを探す');
       var top = el('div', 'pal-in'); top.appendChild(icon('search'));
-      palInput = el('input'); palInput.type = 'text'; palInput.setAttribute('enterkeyhint', 'go'); palInput.id = 'pal-q'; palInput.placeholder = 'さがす';
-      palInput.setAttribute('autocomplete', 'off'); palInput.setAttribute('aria-label', 'スキルをさがす');
+      palInput = el('input'); palInput.type = 'text'; palInput.setAttribute('enterkeyhint', 'go'); palInput.id = 'pal-q'; palInput.placeholder = '探す';
+      palInput.setAttribute('autocomplete', 'off'); palInput.setAttribute('aria-label', 'スキルを探す');
       palInput.setAttribute('role', 'combobox'); palInput.setAttribute('aria-expanded', 'true'); palInput.setAttribute('aria-controls', 'pal-list');
       var close = el('button'); close.type = 'button'; close.setAttribute('aria-label', '閉じる'); close.appendChild(icon('x'));
       close.addEventListener('click', function () { pal.close(); });
@@ -170,18 +175,19 @@
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); openSearch(); }
     else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openSearch(); }
   });
-  // ページに検索の箱があれば、そこへ。なければ「さがす」の窓を開く
+  // ページに検索の箱があれば、そこへ。なければ「探す」の窓を開く
   function openSearch() {
     var q = document.querySelector('[data-find-q]');
     if (!q) { palOpen(); return; }
     q.scrollIntoView({ block: 'start' }); q.focus({ preventScroll: true });
   }
 
-  // ---- 3. さがす場所 ----
+  // ---- 3. 探す場所 ----
   function card(s, ch) {   // 絵は使わない。分野の色の面に題名を大きく置く
     var a = el('article', 'card' + (s.buggy ? ' is-buggy' : ''));
     a.style.setProperty('--acc', hex(ch.accent));
-    var m = el('div', 'tile'), h = el('h3', 'tile-t'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); m.appendChild(h); a.appendChild(m);
+    var m = el('div', 'tile'); m.setAttribute('data-cat', CAT_EN[s.category] || '');
+    var h = el('h3', 'tile-t'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); m.appendChild(h); a.appendChild(m);
     var b = el('div', 'card-body');
     if (s.buggy) b.appendChild(el('span', 'badge-bug', '⚠ バグ多め'));
     b.appendChild(el('p', 'desc', s.summary));
@@ -257,19 +263,19 @@
 
   var sec = el('section', 'works'); sec.id = 'works';
   var h = el('h2', null, 'このスキルで作られた作品'), num = el('span', 'works-count'); h.appendChild(num); sec.appendChild(h);
-  var grid = el('div', 'works-grid'), empty = el('p', 'works-empty', 'まだありません。最初の作品をのせてみませんか？');
+  var grid = el('div', 'works-grid'), empty = el('p', 'works-empty', 'まだありません。最初の作品を載せてみませんか？');
   sec.appendChild(grid); sec.appendChild(empty);
 
   var f = el('form', 'works-add'); f.setAttribute('novalidate', '');
   var inp = el('input'); inp.type = 'url'; inp.inputMode = 'url'; inp.placeholder = 'YouTube のリンク'; inp.setAttribute('aria-label', '作品の YouTube のリンク'); inp.autocomplete = 'off';
-  var btn = el('button', 'btn btn-primary', 'のせる'); btn.type = 'submit';
+  var btn = el('button', 'btn btn-primary', '載せる'); btn.type = 'submit';
   var row = el('div', 'works-row'); row.appendChild(inp); row.appendChild(btn); f.appendChild(row);
   var msg = el('p', 'works-msg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
   f.appendChild(msg);
-  f.appendChild(el('p', 'works-note', 'このスキルで作った動画をのせると、ここに並びます。YouTube の題名とチャンネル名が出ます。'));
+  f.appendChild(el('p', 'works-note', 'このスキルで作った動画を載せると、ここに並びます。YouTube の題名とチャンネル名が出ます。'));
   sec.appendChild(f);
 
-  // 置き場所:「つかい方」のすぐ下
+  // 置き場所:「使い方」のすぐ下
   var anchor = detail.querySelector('#install');
   if (anchor && anchor.nextSibling) detail.insertBefore(sec, anchor.nextSibling); else detail.appendChild(sec);
 
@@ -310,12 +316,12 @@
     ev.preventDefault();
     var url = inp.value.trim();
     if (!url) { inp.focus(); return; }
-    btn.disabled = true; msg.className = 'works-msg'; msg.textContent = 'のせています…';
+    btn.disabled = true; msg.className = 'works-msg'; msg.textContent = '載せています…';
     fetch('/api/works', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ skill: key, url: url }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
-        if (x.ok) { inp.value = ''; msg.textContent = 'のせました。ありがとうございます！'; return loadWorks(); }
-        msg.className = 'works-msg is-err'; msg.textContent = (x.d && x.d.message) || 'のせられませんでした。';
+        if (x.ok) { inp.value = ''; msg.textContent = '載せました。ありがとうございます！'; return loadWorks(); }
+        msg.className = 'works-msg is-err'; msg.textContent = (x.d && x.d.message) || '載せられませんでした。';
       })
       .catch(function () { msg.className = 'works-msg is-err'; msg.textContent = 'うまく送れませんでした。時間をおいて、もう一度どうぞ。'; })
       .then(function () { btn.disabled = false; });

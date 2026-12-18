@@ -24,11 +24,11 @@ ${bug}
 <div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t">${I_COPY}<span data-label>コピーする</span></button><span class="copy-msg" data-copy-msg role="status" aria-live="polite"></span></div>
 </section>
 <div class="detail">
-<section class="use" id="install"><h2>つかい方</h2>
+<section class="use" id="install"><h2>使い方</h2>
 <div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li>${say}</ol></div></section>
 ${req}
 <section class="more"><details><summary>中身を見る</summary><pre id="t">${esc(installText(s))}</pre></details>
-<details><summary>くわしい情報</summary><dl>
+<details><summary>詳しい情報</summary><dl>
 <div><dt>作者</dt><dd>${author}</dd></div>
 <div><dt>分野</dt><dd><a href="/?c=${esc(s.category)}#find">${esc(cat.label)}</a></dd></div>
 ${based}
@@ -46,6 +46,6 @@ ${based}
 }
 
 export function notFound() {
-  const body = `<div class="wrap narrow"><section class="dhero"><h1>見つかりませんでした</h1><p class="lead">スキルが消されたか、URL がちがうようです。</p><p style="margin-top:24px"><a class="btn btn-primary" href="/#find">スキルをさがす</a></p></section></div>`;
+  const body = `<div class="wrap narrow"><section class="dhero"><h1>見つかりませんでした</h1><p class="lead">スキルが消されたか、URL が違うようです。</p><p style="margin-top:24px"><a class="btn btn-primary" href="/#find">スキルを探す</a></p></section></div>`;
   return new Response(page({ title: '見つかりませんでした', desc: '', path: '/', body, noindex: true }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }

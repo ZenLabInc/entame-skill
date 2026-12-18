@@ -29,9 +29,9 @@ export async function onRequestPost({ request, env }) {
   const me = await who(request);
   const since = Date.now() - 24 * 3600 * 1000;
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM works WHERE who = ? AND created_at > ?').bind(me, since).first();
-  if (n && n.n >= POST_PER_DAY) return json({ error: 'limit', message: '今日はこれ以上のせられません。また明日どうぞ。' }, 429);
+  if (n && n.n >= POST_PER_DAY) return json({ error: 'limit', message: '今日はこれ以上載せられません。また明日どうぞ。' }, 429);
   const dup = await env.DB.prepare('SELECT hidden FROM works WHERE skill = ? AND video_id = ?').bind(sk.key, id).first();
-  if (dup) return json({ error: 'dup', message: dup.hidden ? 'この動画はのせられません。' : 'この動画は、もうのっています。' }, 409);
+  if (dup) return json({ error: 'dup', message: dup.hidden ? 'この動画は載せられません。' : 'この動画は、もうのっています。' }, 409);
   const meta = await oembed(id);
   if (!meta) return json({ error: 'video', message: '動画が見つかりませんでした。公開(または限定公開)の動画にしてください。' }, 400);
   await env.DB.prepare('INSERT INTO works (skill, video_id, title, author, author_url, created_at, who) VALUES (?, ?, ?, ?, ?, ?, ?)')

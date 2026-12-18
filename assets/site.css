@@ -1,8 +1,8 @@
-/* エンタメスキル(entame-skill.jp)の共通の見た目(v4)。
-   トップ(index.html)と、3 つの制作リポジトリの tools/site.py が書き出すページの両方がこの 1 枚を使う。ビルドなし(手で書いた CSS)。
-   考え方:最初の画面は、案内役の絵・ひとこと・ボタン 1 つ(Duolingo や Apple の型)。その下は、検索・分野の切り替え・絵の大きなカード(市場の型)。文字は少なく。白い地に、うすい灰色の大きな角丸の面。色は indigo の 1 色だけ(分野の面だけ、うすい差し色)。
-   線・札・飾りは足さない。絵(案内役・サムネイル)に話させる。
-   色は会社のブランドガイド:白基調、indigo #4f46e5、slate #0f172a。純黒・ネオン・ガラス効果は使わない。 */
+/* エンタメスキル(entame-skill.jp)の共通の見た目(v5。2026-12-18 夜 代表「日本の若者向け。近代的かつ近代日本文化的に」)。
+   トップ(index.html)と functions/ が作るページの両方がこの 1 枚を使う。ビルドなし(手で書いた CSS)。
+   考え方:イメージアイコン(夜空の青・紫・水色)の色を土台に、漫画のコマ・ステッカーのような太い線と、ずらした影、スクリーントーンの網点。
+   英字の小さな見出し(ENTAME SKILL・GAME など)と、縦書きの名前で、今の日本のポップカルチャーの空気にする。
+   色は白基調、indigo #4f46e5、slate #0f172a(線と影もこの色。純黒は使わない)。ネオン・ガラス効果は使わない。 */
 :root{
   color-scheme:light;
   --ink:#0f172a;--text:#475569;--muted:#64748b;--line:#e2e8f0;--tile:#f5f4f1;--bg:#fff;
@@ -276,3 +276,95 @@ a.work-by:hover{color:var(--brand)}
 .guide h2{font-size:20px;margin:36px 0 8px}
 .guide p,.guide li{color:var(--text)}
 .card:has(.tile-t a:focus-visible) .tile{outline:3px solid var(--brand);outline-offset:3px}
+
+/* ======== v5:日本の若者向けの層(上の v4 を上書きする) ======== */
+:root{
+  --night:#1e1b4b;--sky:#38bdf8;--violet:#8b5cf6;--ink:#0f172a;
+  --edge:2px solid var(--ink);--pop:4px 4px 0 var(--ink);--pop-sm:3px 3px 0 var(--ink);
+  --tile:#f3f4fb;
+}
+body{background:#fff;letter-spacing:.01em}
+::selection{background:#c7d2fe}
+.logo img{width:30px;height:30px;flex:none;margin-right:9px;border-radius:50%}
+.hd{border-bottom:var(--edge)}
+.nav a{font-weight:700}
+.nav a:hover{background:var(--brand-soft);color:var(--brand)}
+.search-btn{border:var(--edge);background:#fff;color:var(--ink);font-weight:700}
+.search-btn:hover{box-shadow:var(--pop-sm);transform:translate(-1px,-1px)}
+
+/* ボタン:ステッカーのような線と、ずらした影 */
+.btn{border:var(--edge);transition:transform .12s,box-shadow .12s,background-color .15s}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:var(--pop)}
+.btn-primary:hover{background:var(--brand);color:#fff;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn-primary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.is-done{background:var(--ok);color:#fff}
+.mini{border:var(--edge)}
+
+/* 最初の画面:イメージアイコンの動画・英字の見出し・大きな一言・縦書きの名前 */
+.hero{position:relative;overflow:hidden;border-bottom:var(--edge);
+  background:
+    radial-gradient(circle at 1px 1px,rgba(79,70,229,.16) 1.2px,transparent 1.6px) 0 0/18px 18px,
+    linear-gradient(180deg,#fff 0%,#f5f3ff 100%)}
+.hero-in{position:relative}
+.hero-visual{width:min(100%,440px);aspect-ratio:10/9;border-radius:32px;overflow:hidden;background:#fff;border:var(--edge);box-shadow:8px 8px 0 var(--night)}
+.hero-video{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:4px 12px;border:var(--edge);border-radius:999px;background:#fff;font-size:12.5px;font-weight:800;letter-spacing:.18em;color:var(--brand)}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sky)}
+.hero h1{font-size:clamp(32px,8.4vw,56px);font-weight:900;line-height:1.25;letter-spacing:-.04em}
+.hero h1 .em{background:linear-gradient(90deg,var(--brand) 0%,var(--violet) 55%,#0ea5e9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;font-weight:700;color:var(--muted);font-size:13px;letter-spacing:.08em}
+.tools b{margin:0;padding:4px 12px;border:var(--edge);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;letter-spacing:0}
+.tate{display:none}
+@media (min-width:900px){
+  .tools{justify-content:flex-start}
+  .tate{display:block;position:absolute;right:max(16px,calc((100vw - 1080px)/2 - 40px));top:40px;writing-mode:vertical-rl;font-size:15px;font-weight:900;letter-spacing:.5em;color:var(--ink);opacity:.85;border-left:var(--edge);padding-left:10px}
+  .hero-visual{justify-self:center}
+}
+
+/* 探す場所 */
+.find{padding:40px 0 44px}
+.find-box{border:var(--edge);background:#fff;box-shadow:var(--pop)}
+.find-box:focus-within{border-color:var(--ink);box-shadow:6px 6px 0 var(--brand)}
+.chips button,.chips a{border:var(--edge);background:#fff;color:var(--ink)}
+.chips button:hover,.chips a:hover{background:var(--brand-soft)}
+.chips [aria-pressed="true"],.chips [aria-current]{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--brand)}
+
+/* カード:漫画のコマのような枠。面は分野の色のスクリーントーン(網点)に、英字の分野名と題名 */
+.grid{gap:32px 22px}
+.card{gap:12px}
+.card:hover{transform:none}
+.tile{border:var(--edge);box-shadow:var(--pop);border-radius:18px;padding:20px 22px;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  background:
+    radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--acc) 30%,transparent) 1.3px,transparent 1.7px) 0 0/14px 14px,
+    linear-gradient(135deg,#fff 0%,var(--acc-soft) 100%)}
+.tile::before{right:-34px;top:-34px;width:130px;height:130px;opacity:.22}
+.tile::after{content:attr(data-cat);order:-1;font-size:11.5px;font-weight:900;letter-spacing:.2em;color:var(--acc);background:#fff;border:var(--edge);border-radius:999px;padding:2px 10px}
+.card:hover .tile{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.card .tile-t{font-size:clamp(20px,2.4vw,23px);font-weight:900}
+.card .tile-t a{color:var(--ink)}
+.card.is-buggy .tile{outline:none;border-color:var(--bug-line);box-shadow:4px 4px 0 var(--bug-line)}
+.card .desc{color:var(--text)}
+.card .by{font-weight:700;font-size:12.5px;letter-spacing:.04em}
+.works-n{border:1.5px solid var(--ink)}
+.badge-bug{border:var(--edge)}
+
+/* 使い方の 1 行 */
+.strip{border:var(--edge);background:#fff;box-shadow:var(--pop)}
+.strip i{background:var(--brand)}
+
+/* スキルのページ */
+.dhero h1{font-weight:900;letter-spacing:-.04em}
+.steps li{border:var(--edge);background:#fff;box-shadow:var(--pop-sm)}
+.steps li::before{background:var(--brand)}
+.say{background:var(--brand-soft);border-radius:14px;padding:12px 14px}
+.more details{border:var(--edge);background:#fff}
+.detail h2{display:flex;align-items:center;gap:10px}
+.detail h2::before{content:"";width:6px;height:1.05em;border-radius:3px;background:linear-gradient(180deg,var(--brand),var(--sky))}
+.works-row input{border:var(--edge)}
+.work-media{border:var(--edge)}
+
+/* フッター:夜空の色(純黒ではない) */
+.ft{background:var(--night);color:#c7d2fe;border-top:var(--edge)}
+.ft a,.ft .logo{color:#fff}
+.ft .ft-by,.ft .ft-co{color:#a5b4fc}
+@media (prefers-reduced-motion:reduce){.btn-primary:hover,.card:hover .tile,.search-btn:hover{transform:none}}

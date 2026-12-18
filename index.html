@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>エンタメスキル | AI で、ゲーム・アニメ・音楽をつくろう</title>
-<meta name="description" content="ゲーム・アニメと漫画・音楽と映像をつくる AI のスキルを、みんなで共有する場所。ボタンでコピーして、Claude Code・Codex・Cursor などに貼るだけで使えます。">
+<title>エンタメスキル | AI で、ゲーム・アニメ・音楽を作ろう</title>
+<meta name="description" content="ゲーム・アニメと漫画・音楽と映像を作る AI のスキルを、みんなで共有する場所。ボタンでコピーして、Claude Code・Codex・Cursor などに貼るだけで使えます。">
 <link rel="canonical" href="https://entame-skill.jp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="エンタメスキル">
-<meta property="og:title" content="エンタメスキル | AI で、ゲーム・アニメ・音楽をつくろう">
-<meta property="og:description" content="ゲーム・アニメ・音楽をつくる AI のスキルを、みんなで共有する場所。">
+<meta property="og:title" content="エンタメスキル | AI で、ゲーム・アニメ・音楽を作ろう">
+<meta property="og:description" content="ゲーム・アニメ・音楽を作る AI のスキルを、みんなで共有する場所。">
 <meta property="og:url" content="https://entame-skill.jp/">
 <meta property="og:image" content="https://entame-skill.jp/assets/og.png">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,35 +28,37 @@
 <body>
 <a class="skip" href="#main">本文へ</a>
 <header class="hd"><div class="wrap hd-in">
-<a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a>
+<a class="logo" href="/" aria-label="エンタメスキル トップ"><img src="/assets/icon-192.png" alt="" width="32" height="32">エンタメスキル</a>
 <nav class="nav" aria-label="分野"><a href="/?c=game#find">ゲーム</a><a href="/?c=anime#find">アニメ・漫画</a><a href="/?c=music-video#find">音楽・映像</a></nav>
-<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルを探す"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>探す</span></button></div>
 </div></header>
 
 <main id="main">
 <section class="hero"><div class="wrap hero-in">
-<div class="crew" aria-hidden="true"><img src="/assets/crew-ink.png" alt="" width="240" height="240"><img src="/assets/crew-game.png" alt="" width="280" height="280"><img src="/assets/crew-reel.png" alt="" width="240" height="240"></div>
-<div>
-<h1><span>AI で、</span><span>ゲーム・アニメ・音楽を</span><span>つくろう</span></h1>
-<p class="tools">対応:<b>Claude Code</b><b>Codex</b><b>Cursor</b></p>
-<div class="hero-act"><a class="btn btn-primary btn-xl" href="#find">スキルをさがす</a><a class="quiet" href="#how">つかい方</a></div>
+<div class="hero-visual"><video class="hero-video" src="/assets/hero.mp4" poster="/assets/hero-poster.jpg" width="720" height="648" autoplay muted playsinline preload="auto" aria-hidden="true"></video></div>
+<div class="hero-copy">
+<p class="kicker">ENTAME SKILL</p>
+<h1><span>AI で、</span><span class="em">ゲーム・アニメ・音楽を</span><span>作ろう</span></h1>
+<p class="tools">対応<b>Claude Code</b><b>Codex</b><b>Cursor</b></p>
+<div class="hero-act"><a class="btn btn-primary btn-xl" href="#find">スキルを探す</a><a class="quiet" href="#how">使い方</a></div>
 </div>
+<p class="tate" aria-hidden="true">エンタメスキル</p>
 </div></section>
 
-<section class="find" id="find" data-find aria-label="スキルをさがす"><div class="wrap">
-<label class="find-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-find-q placeholder="スキルをさがす" aria-label="スキルをさがす" autocomplete="off" enterkeyhint="search"></label>
-<div class="chips" role="group" aria-label="分野"><button type="button" data-chip="all" aria-pressed="true">すべて</button><button type="button" data-chip="game" aria-pressed="false">ゲーム</button><button type="button" data-chip="anime" aria-pressed="false">アニメ・漫画</button><button type="button" data-chip="music-video" aria-pressed="false">音楽・映像</button></div>
+<section class="find" id="find" data-find aria-label="スキルを探す"><div class="wrap">
+<label class="find-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-find-q placeholder="スキルを探す" aria-label="スキルを探す" autocomplete="off" enterkeyhint="search"></label>
+<div class="chips" role="group" aria-label="分野"><button type="button" data-chip="all" aria-pressed="true">全部</button><button type="button" data-chip="game" aria-pressed="false">ゲーム</button><button type="button" data-chip="anime" aria-pressed="false">アニメ・漫画</button><button type="button" data-chip="music-video" aria-pressed="false">音楽・映像</button></div>
 <div class="grid" data-catalog-grid></div>
 <p class="find-msg" data-find-msg role="status" hidden></p>
 </div></section>
 
 <section class="sec" id="how"><div class="wrap">
-<ol class="strip"><li class="lbl">つかい方</li><li><i>1</i>コピー</li><li><i>2</i>AI のツールに貼る</li><li><i>3</i>お願いする</li></ol>
+<ol class="strip"><li class="lbl">使い方</li><li><i>1</i>コピー</li><li><i>2</i>AI のツールに貼る</li><li><i>3</i>お願いする</li></ol>
 </div></section>
 </main>
 
 <footer class="ft"><div class="wrap ft-in">
-<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
+<div><a class="logo" href="/"><img src="/assets/icon-192.png" alt="" width="32" height="32">エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
 <ul class="ft-links"><li><a href="/mcp-guide/">MCP でつなぐ</a></li></ul>
 <div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
 </div></footer>
