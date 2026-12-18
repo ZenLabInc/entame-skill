@@ -46,11 +46,16 @@
 <section><h2>つくるところ</h2><a class="video" href="https://youtu.be/70vW91Y1d1I" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/70vW91Y1d1I/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
 <section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install Gyan.FFmpeg)</li><li>Whisper(無料。Apple シリコンの Mac は pip install mlx-whisper、ほかは pip install faster-whisper)。初回だけモデル約 1.6 GB を自動で取得</li></ul></section>
 
-<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">Claude Code のスキル「jetcut-jimaku」を作ってください。
-下の各ファイルを、~/.claude/skills/jetcut-jimaku/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
-作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
+<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">AI のコーディングツール(Claude Code・Codex・Cursor など)で使うスキル「jetcut-jimaku」を作ってください。
+スキルのフォルダ jetcut-jimaku/ を、あなた(このツール)がスキルを読み込む場所に作ってください。
+- Claude Code:~/.claude/skills/jetcut-jimaku/
+- Codex:~/.agents/skills/jetcut-jimaku/(古い版の Codex は ~/.codex/skills/jetcut-jimaku/)
+- Cursor:~/.claude/skills/jetcut-jimaku/(Cursor はこの場所も読みます)
+- そのほか:そのツールが SKILL.md を読み込む場所。分からなければ ~/.agents/skills/jetcut-jimaku/
+下の各ファイルを、そのフォルダの中の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
+作り終えたら、作った場所とファイルの一覧と、このスキルの使い方を 1 行で教えてください。
 
-===== ファイル: ~/.claude/skills/jetcut-jimaku/SKILL.md =====
+===== ファイル: jetcut-jimaku/SKILL.md =====
 ---
 name: jetcut-jimaku
 description: 話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。
@@ -87,7 +92,7 @@ python3 &lt;このスキルのフォルダ&gt;/scripts/jetcut.py srt 作業/cut.
 
 - 1 枚の字幕は 18 文字まで(`--max` で変えられる)。縦のショートなら `--max 12`
 
-## 3. 字幕を読んで、聞き間違いを直す(Claude の仕事)
+## 3. 字幕を読んで、聞き間違いを直す(AI の仕事)
 
 - `作業/cut.srt` を読み、固有名詞・専門用語の聞き間違い(例:「クロードコード」→「Claude Code」)、同じ音の漢字の取り違えを直す。**時刻の行は変えない**
 - 自信のない所は、直さずにユーザーに聞く。直した所は一覧にして伝える
@@ -107,7 +112,7 @@ python3 &lt;このスキルのフォルダ&gt;/scripts/jetcut.py burn 作業/cut
 - 元の長さ・完成の長さ・字幕の枚数・直した言葉を、ユーザーに短く報告する
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/jetcut-jimaku/scripts/jetcut.py =====
+===== ファイル: jetcut-jimaku/scripts/jetcut.py =====
 &quot;&quot;&quot;話した動画の「間(無音)」を切り、文字起こしして、字幕を焼き込む。ffmpeg と Whisper だけで、手元の PC で完結する(無料)。
 
   python3 jetcut.py cut   &lt;入力.mp4&gt; &lt;出力_cut.mp4&gt; [--noise -35] [--min 0.6] [--pad 0.15]
