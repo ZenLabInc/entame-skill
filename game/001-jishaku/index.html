@@ -172,5 +172,5 @@ window.__log = log;
 if (!CAPTURE) { let acc = 0, last = performance.now(); (function loop(now) { acc += Math.min(now - last, 100); last = now; while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; } draw(); requestAnimationFrame(loop); })(last); }
 else draw();
 </script>
-</body>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body>
 </html>

@@ -766,5 +766,5 @@ window.__advance = function (n) { for (let i = 0; i < n; i++) step(); draw(); re
 if (CAPTURE) { step(); draw(); }
 else { let last = performance.now(), acc = 0; const loop = now => { acc += Math.min(0.1, (now - last) / 1000); last = now; let n = 0; while (acc >= DT && n < 4) { step(); acc -= DT; n++; } if (n === 4) acc = 0; draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 </script>
-</body>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body>
 </html>
