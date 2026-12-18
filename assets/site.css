@@ -375,13 +375,13 @@ body{background:#fff;letter-spacing:.01em}
 /* ======== このスキルで作ったもの(2026-12-19 代表) ======== */
 /* カード:作ったものの絵を面に敷き、題名は下に白で重ねる */
 .tile.has-media{background:var(--night);padding:16px 18px}
-.tile.has-media::before{display:none}
 .tile-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .tile.has-media::after{z-index:1}
 .tile.has-media .tile-t{position:relative;z-index:1}
 .tile.has-media .tile-t a{color:#fff;text-shadow:0 2px 12px rgba(15,23,42,.6)}
 .tile.has-media{background-image:none}
-.tile.has-media h3::before{content:"";position:absolute;left:-18px;right:-18px;bottom:-16px;height:150%;background:linear-gradient(180deg,transparent,rgba(15,23,42,.78));z-index:-1;pointer-events:none}
+.tile.has-media::before{display:block;left:0;right:0;top:auto;bottom:0;width:auto;height:58%;border-radius:0;opacity:1;background:linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,.72));z-index:-1}
+.tile.has-media .tile-t{-webkit-line-clamp:2;font-size:clamp(18px,2vw,21px)}
 .tile-kind{position:absolute;right:12px;top:12px;z-index:1;padding:3px 10px;border:var(--edge);border-radius:999px;background:#fff;color:var(--ink);font-size:12px;font-weight:900}
 .card:hover .tile-media{transform:scale(1.04)}
 .tile-media{transition:transform .35s}
