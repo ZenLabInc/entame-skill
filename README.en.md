@@ -10,7 +10,7 @@ Live. The top page is edited directly in this repository. Each section folder is
 
 ## Features
 
-- The top page (`/`) links to the skill lists of the three sections
+- The top page (`/`) explains the site, shows how to use it and the newest skills, and links to the skill lists of the three sections
 - Each skill page turns the skill files into one block of text that can be copied; pasting it into Claude Code creates `~/.claude/skills/<name>/`
 
 ## Requirements
@@ -40,20 +40,39 @@ There is no configuration file. Page views are counted with Cloudflare Web Analy
 
 | Path | Purpose | Written by |
 |---|---|---|
-| `index.html` | Top page (entrance to the three sections) | Edited by hand here |
+| `index.html` | Top page (what the site is, entrance to the three sections, new skills, how to use) | Edited by hand here |
+| `assets/site.css` | The design system shared by the top page and all three sections | Edited by hand here |
+| `assets/site.js` | The copy button and the "new skills" list on the top page | Edited by hand here |
+| `assets/favicon.svg`, `apple-touch-icon.png`, `og.png` | Icons and the social preview image of the top page | Edited by hand here |
 | `game/` | Skills for game parts | `tools/site.py --push` in the production repo `make-games-ch` |
 | `anime/` | Skills for anime and manga | `tools/site.py --push` in the production repo `anime-manga-ch` |
 | `music-video/` | Skills for music and video | `tools/site.py --push` in the production repo `music-video-ch` |
 
 Each production repository replaces only its own folder and pushes; it never touches the other folders.
 
+### Design rules
+
+- White base, indigo `#4f46e5` / `#6366f1`, slate `#0f172a`, Noto Sans JP. No pure black, neon, or glass effects
+- Section pages differ only by the accent color in `<body style="--acc:#xxxxxx">` and the mascot image. Everything else comes from `assets/site.css`
+- The production repositories emit HTML that uses the class names in `assets/site.css` (`.hd`, `.hero`, `.card`, `.meta`, `.detail`, `.use`, `.panel`, `.ft`, ...). **When you rename a class, update `tools/site.py` in all three production repositories too**
+- A copy button is any element with `data-copy="#t"`; it copies the exact text of the element with `id="t"`
+- The "⚠ バグ多め" (buggy) badge is `.badge-bug` (background `#fde68a`, text `#78350f`, border `#b45309`); the caution box is `.warn` (background `#fef3c7`). Shared by all sections
+
+### "New skills" on the top page
+
+`assets/site.js` reads `skills.json` in each section folder (a list of skills written by the production repository) and shows up to six, newest first. The skill counts and YouTube links on the section cards also come from it. A section that cannot be read is skipped; if none can be read, the block stays hidden. There is no build step.
+
+### Reserved for later
+
+The site is designed to grow into a place where skills run through a paid MCP server and creators upload skills and share revenue. Only the layout slots exist today: the right side of the header (`.hd-act`), the badge row (`.meta`, for price and run counts), the author line under a card (`.by`), the "how to install" block on a skill page (`.use`, which holds one `.use-item` per method), and the skill information panel (`.panel`). There is no billing, login, or upload yet, and the site shows no placeholder buttons, prices, or user counts.
+
 ## Verification
 
-There is no build. Run `python3 -m http.server` locally and check that the top page and each section open and that links work.
+There is no build. Run `python3 -m http.server` locally and check, at desktop width and at phone width (375px), that the top page and each section open, that links work, and that the copy button on a skill page copies the text.
 
 ## Data, safety, and limitations
 
-- The only data sent to an external service is page-view measurement by Cloudflare Web Analytics
+- The only data sent to an external service is page-view measurement by Cloudflare Web Analytics. Fonts are loaded from Google Fonts
 - Nothing here incurs charges
 - Read a skill before pasting it. Results depend on Claude Code and the user's environment
 
@@ -61,4 +80,4 @@ There is no build. Run `python3 -m http.server` locally and check that the top p
 
 Copyright of the pages and skill texts belongs to ZenLab Inc. A license has not been chosen yet.
 
-Operated by [ZenLab Inc.](https://www.zenlab.co.jp)
+Operated by [ZenLab Inc.](https://zenlab.co.jp)
