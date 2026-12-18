@@ -1,0 +1,13 @@
+{
+ "channel": {
+  "path": "game",
+  "label": "ゲーム",
+  "name": "AIゲーム開発スキル研究所",
+  "youtube": "https://www.youtube.com/@ai-game-skills",
+  "accent": "#00cab9",
+  "icon": "/game/icon.png",
+  "mascot": "/game/chara.png",
+  "url": "/game/"
+ },
+ "skills": []
+}

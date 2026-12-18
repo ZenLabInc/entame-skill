@@ -1,21 +1,53 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/game/favicon.ico" sizes="48x48"><link rel="icon" href="/game/icon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/game/apple-touch-icon.png">
-<title>Claude Code でゲームの部品をつくるスキル置き場 | AIゲーム開発スキル研究所</title><style>
-:root{--ink:#0f172a;--acc:#00cab9;--bg:#f0fdfa}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-main{max-width:960px;margin:0 auto;padding:28px 20px 80px}
-header{display:flex;gap:16px;align-items:center;margin-bottom:20px}header img{width:96px;height:96px}
-h1{font-size:28px;margin:0}a{color:#0f766e}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.card{display:block;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:5px 6px 0 var(--ink);text-decoration:none;color:var(--ink)}
-.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:#fff}
-.card b{display:block;font-size:20px;margin-top:8px}.muted{color:#64748b;font-size:14px}
-.copy{display:inline-block;background:var(--acc);border:3px solid var(--ink);border-radius:999px;padding:10px 26px;font-size:18px;font-weight:900;cursor:pointer;color:var(--ink)}
-pre{background:#0f172a;color:#ccfbf1;border-radius:12px;padding:16px;overflow:auto;max-height:360px;font-size:13px;white-space:pre-wrap}
-.box{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:16px 0;box-shadow:5px 6px 0 var(--ink)}
-.lead{font-size:18px;background:#ccfbf1;border-radius:12px;padding:12px 16px}ol li{margin:6px 0}h2{font-size:22px;margin:28px 0 12px}
-.tag{display:inline-block;background:var(--acc);border:3px solid var(--ink);border-radius:999px;padding:6px 18px;font-weight:900;margin-top:8px}
-.games{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
-</style></head><body><main>
-<header><a href="/game/"><img src="/game/chara.png" alt="トップへ"></a><div><h1>Claude Code でゲームの部品をつくるスキル置き場</h1><div class="muted"><a href="/game/">AIゲーム開発スキル研究所</a>(YouTube <a href="https://www.youtube.com/@make-games-ch">@make-games-ch</a>)で、Claude Code で作ったゲームの部品のスキルです。コピーして Claude Code に貼るだけで、あなたのゲームにも同じ部品が入ります</div></div></header>
-<p class="lead">動画で作ったゲームの部品のスキルの置き場です。ページでコピーして、Claude Code のチャットに貼り付けて送るだけで、スキルが入ります。</p><div class="grid"><p>準備中です。</p></div><h2>これまでに作ったゲーム</h2><p class="muted">部品のスキルを配る前に作った、その場で遊べるゲームです。</p><div class="games"><a href="/game/003-akane-glider/">#3 003-akane-glider</a><a href="/game/002-korokoro-paint/">#2 ころころペイント</a><a href="/game/001-jishaku/">#1 じしゃくボール</a></div></main><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゲームのスキル | エンタメスキル</title>
+<meta name="description" content="動画で作ったゲームの部品(動き・判定・演出など)のスキルです。ページでコピーして、Claude Code のチャットに貼り付けて送るだけで、あなたのゲームにも同じ部品が入ります。">
+<link rel="canonical" href="https://entame-skill.jp/game/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="エンタメスキル">
+<meta property="og:title" content="ゲームのスキル">
+<meta property="og:description" content="動画で作ったゲームの部品(動き・判定・演出など)のスキルです。ページでコピーして、Claude Code のチャットに貼り付けて送るだけで、あなたのゲームにも同じ部品が入ります。">
+<meta property="og:url" content="https://entame-skill.jp/game/">
+<meta property="og:image" content="https://entame-skill.jp/game/icon.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/game/favicon.ico" sizes="48x48">
+<link rel="icon" href="/game/icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/game/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
+</head>
+<body style="--acc:#00cab9">
+<a class="skip" href="#main">本文へ</a>
+<header class="hd"><div class="wrap hd-in">
+<a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a>
+<nav class="nav" aria-label="分野"><a href="/game/" aria-current="page">ゲーム</a><a href="/anime/">アニメ・漫画</a><a href="/music-video/">音楽・映像</a></nav>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+</div></header>
+<main id="main">
+<section class="chero"><div class="wrap chero-in">
+<img class="mascot" src="/game/chara.png" alt="案内役のピコ" width="112" height="112">
+<div><h1>ゲームのスキル</h1><p class="lead">ゲームの部品を、あなたのゲームにも。</p>
+<a class="yt" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>YouTube</a></div>
+</div></section>
+<section class="find" data-find aria-label="スキルをさがす"><div class="wrap">
+
+<div class="chips" role="group" aria-label="分野"><a href="/#find">すべて</a><a href="/game/" aria-current="page">ゲーム</a><a href="/anime/">アニメ・漫画</a><a href="/music-video/">音楽・映像</a></div>
+<div class="empty"><b>準備中です</b><p>動画で作ったスキルが、ここに並びます。</p><a class="btn btn-line" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">YouTube を見る</a></div>
+</div></section><section class="sec"><div class="wrap"><h2>遊べるゲーム</h2><div class="grid"><article class="card"><div class="card-media"><img src="/game/003-akane-glider/shot.jpg" alt="" loading="lazy" width="640" height="360"></div><div class="card-body"><h3><a href="/game/003-akane-glider/">あかね空グライダー</a></h3></div></article><article class="card"><div class="card-media"><img src="/game/002-korokoro-paint/shot.jpg" alt="" loading="lazy" width="640" height="360"></div><div class="card-body"><h3><a href="/game/002-korokoro-paint/">ころころペイント</a></h3></div></article><article class="card"><div class="card-media"><img src="/game/001-jishaku/shot.jpg" alt="" loading="lazy" width="640" height="360"></div><div class="card-body"><h3><a href="/game/001-jishaku/">じしゃくボール</a></h3></div></article></div></div></section>
+</main>
+<footer class="ft"><div class="wrap ft-in">
+<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
+<ul class="ft-links"><li><a href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">YouTube AIゲーム開発スキル研究所</a></li></ul>
+<div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
+</div></footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>
+</body>
+</html>
