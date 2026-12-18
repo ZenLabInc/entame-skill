@@ -370,3 +370,4 @@ body{background:#fff;letter-spacing:.01em}
 .ft .ft-by,.ft .ft-co{color:#a5b4fc}
 @media (prefers-reduced-motion:reduce){.btn-primary:hover,.card:hover .tile,.search-btn:hover{transform:none}}
 .hero .sub{margin-top:10px;color:var(--text);font-weight:700;font-size:15px}
+.hero h1 b.em{font-weight:inherit;display:inline}
