@@ -1,0 +1,233 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/music-video/favicon.ico" sizes="48x48"><link rel="icon" href="/music-video/icon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/music-video/apple-touch-icon.png">
+<title>ジェットカット+字幕(jetcut-jimaku) | AI動画スキル研究所</title><style>
+:root{--ink:#1e1b4b;--pink:#f472b6;--lav:#c4b4fc;--lav-dark:#8b66d4;--bg:#f5f1ff}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;gap:16px;align-items:center;margin-bottom:24px}header img{width:96px;height:96px}
+h1{font-size:28px;margin:0}h2{font-size:22px;margin:32px 0 12px}a{color:var(--lav-dark)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:16px 0;box-shadow:5px 6px 0 var(--ink)}
+.copy{display:inline-block;background:var(--lav-dark);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:10px 26px;font-size:18px;font-weight:900;cursor:pointer}
+pre{background:#1e1b4b;color:var(--lav);border-radius:12px;padding:16px;overflow:auto;max-height:360px;font-size:13px;white-space:pre-wrap}
+ol li{margin:6px 0}.lead{font-size:18px;background:#ede9fe;border-radius:12px;padding:12px 16px}.muted{color:#6b7280;font-size:14px}
+</style></head><body><main>
+<header><a href="/music-video/"><img src="/music-video/reel.png" alt="一覧へ"></a><div><h1>ジェットカット+字幕(jetcut-jimaku)</h1><div class="muted"><a href="/music-video/">AI動画スキル研究所</a>(YouTube <a href="https://www.youtube.com/@claudecode-douga">@claudecode-douga</a>)</div></div></header>
+<div class="card"><p>話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。</p>
+<p class="lead">下のボタンでコピーして、<b>Claude Code のチャットに貼り付けて送るだけ</b>で、このスキルが作られます。</p>
+<h2>つかい方</h2><ol><li>「スキルをコピーする」を押す</li><li>Claude Code のチャットに貼り付けて、Enter で送る → Claude Code がスキルを作ります(<code>~/.claude/skills/jetcut-jimaku/</code>)</li><li>できたら、Claude Code に「この動画の無音をカットして、字幕をつけて」と頼む</li></ol>
+<h2>必要なもの(すべて無料)</h2><ul><li>Claude Code</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install Gyan.FFmpeg)</li><li>Whisper(無料。Apple シリコンの Mac は pip install mlx-whisper、ほかは pip install faster-whisper)。初回だけモデル約 1.6 GB を自動で取得</li></ul>
+<p><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('t').textContent).then(()=>this.textContent='コピーしました!')">スキルをコピーする</button></p>
+<pre id="t">Claude Code のスキル「jetcut-jimaku」を作ってください。
+下の各ファイルを、~/.claude/skills/jetcut-jimaku/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
+作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
+
+===== ファイル: ~/.claude/skills/jetcut-jimaku/SKILL.md =====
+---
+name: jetcut-jimaku
+description: 話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。
+---
+
+# ジェットカット+字幕(jetcut-jimaku)
+
+話した動画を渡されたら、次の 1〜5 を順に行う。道具は ffmpeg と Whisper(どちらも無料・ローカル)。スクリプトはこのスキルのフォルダの `scripts/jetcut.py`。
+
+## 0. 道具を確かめる(初回だけ)
+
+1. `ffmpeg -version` が動くか。なければ入れる:Mac は `brew install ffmpeg`、Windows は `winget install Gyan.FFmpeg`
+2. `ffmpeg -filters | grep subtitles` で字幕の焼き込み(libass)が使えるか。出なければ、ffmpeg を上の方法で入れ直す
+3. Whisper を入れる:
+   - Apple シリコンの Mac:`pip install mlx-whisper`(`uv` があれば、下のコマンドを `uv run --with mlx-whisper python …` で動かしてもよい)
+   - Windows・Intel Mac・Linux:`pip install faster-whisper`
+   - 初回の文字起こしで、モデル(約 1.6 GB)が自動で落ちてくる。無料・登録なし
+
+## 1. 無音をカットする
+
+```bash
+python3 &lt;このスキルのフォルダ&gt;/scripts/jetcut.py cut 入力.mp4 作業/cut.mp4
+```
+
+- 出力の `before_sec`(元の長さ)・`after_sec`(切ったあと)・`segments`(つないだ数)を、ユーザーに伝える
+- 切りすぎ(話の頭や語尾が切れる)なら `--pad 0.25`、切り足りない(間が残る)なら `--min 0.4`。BGM や雑音で無音が見つからないなら `--noise -30`
+- 切った場所の一覧は `作業/cut.mp4.cut.json` の `keep`
+
+## 2. 文字起こしして字幕のファイル(SRT)を作る
+
+```bash
+python3 &lt;このスキルのフォルダ&gt;/scripts/jetcut.py srt 作業/cut.mp4 作業/cut.srt
+```
+
+- 1 枚の字幕は 18 文字まで(`--max` で変えられる)。縦のショートなら `--max 12`
+
+## 3. 字幕を読んで、聞き間違いを直す(Claude の仕事)
+
+- `作業/cut.srt` を読み、固有名詞・専門用語の聞き間違い(例:「クロードコード」→「Claude Code」)、同じ音の漢字の取り違えを直す。**時刻の行は変えない**
+- 自信のない所は、直さずにユーザーに聞く。直した所は一覧にして伝える
+
+## 4. 字幕を焼き込む
+
+```bash
+python3 &lt;このスキルのフォルダ&gt;/scripts/jetcut.py burn 作業/cut.mp4 作業/cut.srt 完成.mp4
+```
+
+- 字体は Mac に最初から入っている「ヒラギノ丸ゴ」。Windows では `--font &quot;Yu Gothic UI&quot;` などを付ける
+- 字の大きさは自動(横長は画面の高さの 1/12)。変えるときは `--size`
+
+## 5. 確かめる
+
+- `ffmpeg -ss &lt;秒&gt; -i 完成.mp4 -frames:v 1 確認.png` で、字幕の出ている所を 2〜3 枚切り出して見る。字が切れていないか、画面からはみ出していないか
+- 元の長さ・完成の長さ・字幕の枚数・直した言葉を、ユーザーに短く報告する
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/jetcut-jimaku/scripts/jetcut.py =====
+&quot;&quot;&quot;話した動画の「間(無音)」を切り、文字起こしして、字幕を焼き込む。ffmpeg と Whisper だけで、手元の PC で完結する(無料)。
+
+  python3 jetcut.py cut   &lt;入力.mp4&gt; &lt;出力_cut.mp4&gt; [--noise -35] [--min 0.6] [--pad 0.15]
+  python3 jetcut.py srt   &lt;動画.mp4&gt; &lt;出力.srt&gt; [--model mlx-community/whisper-large-v3-turbo] [--max 18]
+  python3 jetcut.py burn  &lt;動画.mp4&gt; &lt;字幕.srt&gt; &lt;出力.mp4&gt; [--font &quot;Hiragino Maru Gothic ProN&quot;] [--size 0]
+
+cut  : ffmpeg の silencedetect で無音を探し、話している所だけをつなぐ(前後に --pad 秒の余白を残す)
+srt  : Whisper で文字起こしし、1 枚 --max 文字までに分けた SRT を書く(Mac は mlx-whisper、ほかは faster-whisper)
+burn : SRT を、白い太字+濃い縁取りで画面の下に焼き込む
+&quot;&quot;&quot;
+import argparse, json, re, subprocess, sys, tempfile
+from pathlib import Path
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, check=True, capture_output=True, text=True, **kw)
+
+
+def duration(p):
+    return float(run([&quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-show_entries&quot;, &quot;format=duration&quot;, &quot;-of&quot;, &quot;csv=p=0&quot;, str(p)]).stdout.strip())
+
+
+def has_audio(p):
+    return bool(run([&quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-select_streams&quot;, &quot;a&quot;, &quot;-show_entries&quot;, &quot;stream=index&quot;, &quot;-of&quot;, &quot;csv=p=0&quot;, str(p)]).stdout.strip())
+
+
+# ---------- cut ----------
+def cut(a):
+    total = duration(a.src)
+    log = subprocess.run([&quot;ffmpeg&quot;, &quot;-hide_banner&quot;, &quot;-i&quot;, str(a.src), &quot;-af&quot;, f&quot;silencedetect=noise={a.noise}dB:d={a.min}&quot;, &quot;-f&quot;, &quot;null&quot;, &quot;-&quot;],
+                         capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r&quot;silence_start: (-?[\d.]+)&quot;, log)]
+    ends = [float(x) for x in re.findall(r&quot;silence_end: ([\d.]+)&quot;, log)]
+    if len(ends) &lt; len(starts): ends.append(total)
+    # 話している区間 = 無音のすきま。前後に pad を残す
+    keep, cur = [], 0.0
+    for s, e in zip(starts, ends):
+        if s &gt; cur: keep.append([cur, s])
+        cur = e
+    if cur &lt; total: keep.append([cur, total])
+    keep = [[max(0, s - a.pad), min(total, e + a.pad)] for s, e in keep if e - s &gt; 0.05]
+    merged = []
+    for s, e in keep:  # 余白で重なったら 1 つにする
+        if merged and s &lt;= merged[-1][1]: merged[-1][1] = max(merged[-1][1], e)
+        else: merged.append([s, e])
+    if not merged: sys.exit(&quot;話している所が見つかりませんでした(--noise を -45 などに下げてみてください)&quot;)
+    audio = has_audio(a.src)
+    parts, labels = [], &quot;&quot;
+    for i, (s, e) in enumerate(merged):
+        parts.append(f&quot;[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS[v{i}];&quot;)
+        if audio: parts.append(f&quot;[0:a]atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS[a{i}];&quot;)
+        labels += f&quot;[v{i}]&quot; + (f&quot;[a{i}]&quot; if audio else &quot;&quot;)
+    parts.append(f&quot;{labels}concat=n={len(merged)}:v=1:a={1 if audio else 0}[v]&quot; + (&quot;[a]&quot; if audio else &quot;&quot;))
+    with tempfile.NamedTemporaryFile(&quot;w&quot;, suffix=&quot;.txt&quot;, delete=False) as f:
+        f.write(&quot;\n&quot;.join(parts)); script = f.name
+    cmd = [&quot;ffmpeg&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-y&quot;, &quot;-i&quot;, str(a.src), &quot;-filter_complex_script&quot;, script, &quot;-map&quot;, &quot;[v]&quot;]
+    if audio: cmd += [&quot;-map&quot;, &quot;[a]&quot;, &quot;-c:a&quot;, &quot;aac&quot;, &quot;-b:a&quot;, &quot;192k&quot;]
+    cmd += [&quot;-c:v&quot;, &quot;libx264&quot;, &quot;-crf&quot;, &quot;18&quot;, &quot;-preset&quot;, &quot;medium&quot;, &quot;-pix_fmt&quot;, &quot;yuv420p&quot;, str(a.dst)]
+    run(cmd)
+    kept = sum(e - s for s, e in merged)
+    info = {&quot;before_sec&quot;: round(total, 2), &quot;after_sec&quot;: round(kept, 2), &quot;cut_sec&quot;: round(total - kept, 2), &quot;segments&quot;: len(merged),
+            &quot;keep&quot;: [[round(s, 2), round(e, 2)] for s, e in merged]}
+    Path(str(a.dst) + &quot;.cut.json&quot;).write_text(json.dumps(info, ensure_ascii=False, indent=1))
+    print(json.dumps({k: v for k, v in info.items() if k != &quot;keep&quot;}, ensure_ascii=False))
+
+
+# ---------- srt ----------
+def transcribe(path, model):
+    try:
+        import mlx_whisper  # Apple シリコンの Mac
+        r = mlx_whisper.transcribe(str(path), path_or_hf_repo=model, language=&quot;ja&quot;, word_timestamps=True)
+        return [{&quot;start&quot;: s[&quot;start&quot;], &quot;end&quot;: s[&quot;end&quot;], &quot;text&quot;: s[&quot;text&quot;],
+                 &quot;words&quot;: [{&quot;start&quot;: w[&quot;start&quot;], &quot;end&quot;: w[&quot;end&quot;], &quot;word&quot;: w[&quot;word&quot;]} for w in s.get(&quot;words&quot;, [])]} for s in r[&quot;segments&quot;]]
+    except ImportError:
+        from faster_whisper import WhisperModel  # Windows・Intel Mac・Linux
+        name = &quot;large-v3-turbo&quot; if &quot;turbo&quot; in model else &quot;large-v3&quot;
+        segs, _ = WhisperModel(name, device=&quot;auto&quot;, compute_type=&quot;int8&quot;).transcribe(str(path), language=&quot;ja&quot;, word_timestamps=True)
+        return [{&quot;start&quot;: s.start, &quot;end&quot;: s.end, &quot;text&quot;: s.text,
+                 &quot;words&quot;: [{&quot;start&quot;: w.start, &quot;end&quot;: w.end, &quot;word&quot;: w.word} for w in (s.words or [])]} for s in segs]
+
+
+def chunks(seg, mx):
+    &quot;&quot;&quot;1 つの区間を、mx 文字までの字幕に分ける。句読点か、単語の切れ目で分ける&quot;&quot;&quot;
+    words = seg[&quot;words&quot;] or [{&quot;start&quot;: seg[&quot;start&quot;], &quot;end&quot;: seg[&quot;end&quot;], &quot;word&quot;: seg[&quot;text&quot;]}]
+    out, cur = [], None
+    for w in words:
+        t = w[&quot;word&quot;].strip()
+        if not t: continue
+        if cur and len(cur[&quot;text&quot;]) + len(t) &gt; mx:
+            out.append(cur); cur = None
+        if cur is None: cur = {&quot;start&quot;: w[&quot;start&quot;], &quot;end&quot;: w[&quot;end&quot;], &quot;text&quot;: &quot;&quot;}
+        cur[&quot;text&quot;] += t; cur[&quot;end&quot;] = w[&quot;end&quot;]
+        if re.search(r&quot;[。!?！？]$&quot;, t) or (re.search(r&quot;[、,]$&quot;, t) and len(cur[&quot;text&quot;]) &gt;= mx * 0.6):
+            out.append(cur); cur = None
+    if cur: out.append(cur)
+    # 「います」「ません」のような短い切れ端は、前の字幕にくっつける(一瞬だけ出て消えるのを防ぐ)
+    merged = []
+    for c in out:
+        if merged and len(c[&quot;text&quot;]) &lt;= 4 and not re.search(r&quot;[。!?！？]$&quot;, merged[-1][&quot;text&quot;]):
+            merged[-1][&quot;text&quot;] += c[&quot;text&quot;]; merged[-1][&quot;end&quot;] = c[&quot;end&quot;]
+        else:
+            merged.append(c)
+    out = merged
+    for c in out: c[&quot;text&quot;] = re.sub(r&quot;[、。,]$&quot;, &quot;&quot;, c[&quot;text&quot;])
+    return [c for c in out if c[&quot;text&quot;]]
+
+
+def ts(t):
+    ms = int(round(t * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
+    return f&quot;{h:02d}:{m:02d}:{s:02d},{ms:03d}&quot;
+
+
+def srt(a):
+    subs = [c for s in transcribe(a.src, a.model) for c in chunks(s, a.max)]
+    for i in range(len(subs) - 1):  # 次の字幕と重ならず、短すぎる隙間は詰める
+        if subs[i + 1][&quot;start&quot;] - subs[i][&quot;end&quot;] &lt; 0.3: subs[i][&quot;end&quot;] = subs[i + 1][&quot;start&quot;]
+    body = &quot;&quot;.join(f&quot;{i}\n{ts(c[&#x27;start&#x27;])} --&gt; {ts(c[&#x27;end&#x27;])}\n{c[&#x27;text&#x27;]}\n\n&quot; for i, c in enumerate(subs, 1))
+    Path(a.dst).write_text(body)
+    print(f&quot;{len(subs)} 枚の字幕を書きました → {a.dst}&quot;)
+
+
+# ---------- burn ----------
+def burn(a):
+    h = int(run([&quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-select_streams&quot;, &quot;v:0&quot;, &quot;-show_entries&quot;, &quot;stream=height&quot;, &quot;-of&quot;, &quot;csv=p=0&quot;, str(a.src)]).stdout.strip())
+    w = int(run([&quot;ffprobe&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-select_streams&quot;, &quot;v:0&quot;, &quot;-show_entries&quot;, &quot;stream=width&quot;, &quot;-of&quot;, &quot;csv=p=0&quot;, str(a.src)]).stdout.strip())
+    # libass は高さ 288 を基準に大きさを測る。横長は高さの 1/12、縦長は横幅の 1/12 くらいの字
+    size = a.size or round(288 / h * (min(w, h) / 12))
+    style = (f&quot;FontName={a.font},Fontsize={size},Bold=1,PrimaryColour=&amp;H00FFFFFF,OutlineColour=&amp;H002A170F,BackColour=&amp;H00000000,&quot;
+             f&quot;BorderStyle=1,Outline={max(1, round(size * 0.12))},Shadow=0,Alignment=2,MarginV={round(288 * 0.07)}&quot;)
+    sub = str(Path(a.srt).resolve()).replace(&quot;\\&quot;, &quot;/&quot;).replace(&quot;:&quot;, &quot;\\:&quot;).replace(&quot;&#x27;&quot;, &quot;\\&#x27;&quot;)
+    cmd = [&quot;ffmpeg&quot;, &quot;-v&quot;, &quot;error&quot;, &quot;-y&quot;, &quot;-i&quot;, str(a.src), &quot;-vf&quot;, f&quot;subtitles=&#x27;{sub}&#x27;:force_style=&#x27;{style}&#x27;&quot;,
+           &quot;-c:v&quot;, &quot;libx264&quot;, &quot;-crf&quot;, &quot;18&quot;, &quot;-preset&quot;, &quot;medium&quot;, &quot;-pix_fmt&quot;, &quot;yuv420p&quot;, &quot;-c:a&quot;, &quot;copy&quot;, str(a.dst)]
+    run(cmd)
+    print(f&quot;字幕を焼き込みました → {a.dst}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = p.add_subparsers(dest=&quot;cmd&quot;, required=True)
+    c = sp.add_parser(&quot;cut&quot;); c.add_argument(&quot;src&quot;); c.add_argument(&quot;dst&quot;)
+    c.add_argument(&quot;--noise&quot;, type=float, default=-35); c.add_argument(&quot;--min&quot;, type=float, default=0.6); c.add_argument(&quot;--pad&quot;, type=float, default=0.15)
+    s = sp.add_parser(&quot;srt&quot;); s.add_argument(&quot;src&quot;); s.add_argument(&quot;dst&quot;)
+    s.add_argument(&quot;--model&quot;, default=&quot;mlx-community/whisper-large-v3-turbo&quot;); s.add_argument(&quot;--max&quot;, type=int, default=18)
+    b = sp.add_parser(&quot;burn&quot;); b.add_argument(&quot;src&quot;); b.add_argument(&quot;srt&quot;); b.add_argument(&quot;dst&quot;)
+    b.add_argument(&quot;--font&quot;, default=&quot;Hiragino Maru Gothic ProN&quot;); b.add_argument(&quot;--size&quot;, type=int, default=0)
+    a = p.parse_args()
+    {&quot;cut&quot;: cut, &quot;srt&quot;: srt, &quot;burn&quot;: burn}[a.cmd](a)
+===== ここまで =====
+</pre></div>
+<p>この回の動画:<a href="https://youtu.be/70vW91Y1d1I">https://youtu.be/70vW91Y1d1I</a></p>
+<p class="muted">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p>
+</main></body></html>
