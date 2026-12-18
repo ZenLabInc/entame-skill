@@ -3,67 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>エンタメスキル | Claude Code で作品をつくるスキル置き場</title>
-<meta name="description" content="YouTube の 3 つのスキル研究所(ゲーム・アニメと漫画・音楽と映像)で作ったスキルを、コピーして Claude Code に貼るだけで使えるようにした置き場です。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3EE%3C/text%3E%3C/svg%3E">
+<title>エンタメスキル | AI で、ゲーム・アニメ・音楽をつくろう</title>
+<meta name="description" content="Claude Code でゲーム・アニメと漫画・音楽と映像をつくるためのスキルを置いています。ボタンでコピーして、Claude Code のチャットに貼り付けて送るだけで使えます。">
+<link rel="canonical" href="https://entame-skill.jp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="エンタメスキル">
+<meta property="og:title" content="エンタメスキル | AI で、ゲーム・アニメ・音楽をつくろう">
+<meta property="og:description" content="ゲーム・アニメ・音楽をつくる、Claude Code のスキル。">
+<meta property="og:url" content="https://entame-skill.jp/">
+<meta property="og:image" content="https://entame-skill.jp/assets/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0f172a;--indigo:#4f46e5;--muted:#64748b;--line:#e2e8f0;--bg:#ffffff;--soft:#f8fafc}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
-a{color:var(--indigo)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font-weight:900;font-size:20px;color:var(--ink);text-decoration:none;letter-spacing:.02em}
-.logo span{color:var(--indigo)}
-.hero{padding:64px 0 40px}
-.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.3;margin:0 0 16px}
-.hero p{font-size:17px;color:#334155;max-width:720px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;padding:24px 0 56px}
-.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;padding:24px;text-decoration:none;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
-.card:hover{border-color:var(--indigo);box-shadow:0 6px 20px rgba(79,70,229,.12)}
-.card .field{font-size:13px;font-weight:700;color:var(--indigo);letter-spacing:.06em}
-.card h2{font-size:24px;margin:6px 0 4px}
-.card .ch{font-size:14px;color:var(--muted);margin:0 0 12px}
-.card p{margin:0 0 20px;font-size:15px;color:#334155;flex:1}
-.card .go{font-weight:700;color:var(--indigo)}
-.how{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:40px 0}
-.how h2{font-size:22px;margin:0 0 12px}
-.how ol{margin:0;padding-left:1.4em}.how li{margin:6px 0}
-footer{padding:28px 0 40px;font-size:14px;color:var(--muted)}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="/">エンタメ<span>スキル</span></a></div></header>
-<main>
-<section class="hero"><div class="wrap">
-<h1>Claude Code で作品をつくる<br>スキルの置き場</h1>
-<p>YouTube の 3 つの「スキル研究所」で、ゲーム・アニメと漫画・音楽と映像を作りながら書いたスキルを置いています。ページでコピーして、Claude Code のチャットに貼り付けて送るだけで、あなたの Claude Code にも同じスキルが入ります。</p>
-</div></section>
-<div class="wrap grid">
-<a class="card" href="/game/">
-<div class="field">GAME</div><h2>ゲーム</h2><div class="ch">AIゲーム開発スキル研究所</div>
-<p>動画で作ったゲームの部品(動き・判定・演出など)を、あなたのゲームにも入れられるスキル。</p>
-<span class="go">スキルを見る →</span></a>
-<a class="card" href="/anime/">
-<div class="field">ANIME / MANGA</div><h2>アニメ・漫画</h2><div class="ch">AIアニメ・漫画スキル研究所</div>
-<p>アニメや漫画の動画を作るときに使った手順を、そのまま使えるようにしたスキル。</p>
-<span class="go">スキルを見る →</span></a>
-<a class="card" href="/music-video/">
-<div class="field">MUSIC / VIDEO</div><h2>音楽・映像</h2><div class="ch">AI音楽・映像スキル研究所</div>
-<p>音楽や映像を作るときに使った手順を、そのまま使えるようにしたスキル。</p>
-<span class="go">スキルを見る →</span></a>
+<a class="skip" href="#main">本文へ</a>
+<header class="hd"><div class="wrap hd-in">
+<a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a>
+<nav class="nav" aria-label="分野"><a href="/game/">ゲーム</a><a href="/anime/">アニメ・漫画</a><a href="/music-video/">音楽・映像</a></nav>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+</div></header>
+
+<main id="main">
+<section class="hero"><div class="wrap hero-in">
+<div class="crew" aria-hidden="true"><img src="/anime/chara.png" alt="" width="240" height="240"><img src="/game/chara.png" alt="" width="280" height="280"><img src="/music-video/reel.png" alt="" width="240" height="240"></div>
+<div>
+<h1><span>AI で、</span><span>ゲーム・アニメ・音楽を</span><span>つくろう</span></h1>
+<p class="tools">対応:<b>Claude Code</b></p>
+<div class="hero-act"><a class="btn btn-primary btn-xl" href="#find">スキルをさがす</a><a class="quiet" href="#how">つかい方</a></div>
 </div>
-<section class="how"><div class="wrap">
-<h2>つかい方</h2>
-<ol><li>分野を選んで、使いたいスキルのページを開く</li><li>「スキルをコピーする」を押す</li><li>Claude Code のチャットに貼り付けて送る → <code>~/.claude/skills/</code> にスキルが作られます</li></ol>
-<p style="margin:12px 0 0;font-size:14px;color:var(--muted)">スキルの中身は、貼る前に読んで確かめてください。できるものは Claude Code とお使いの環境によって変わることがあります。</p>
+</div></section>
+
+<section class="find" id="find" data-find aria-label="スキルをさがす"><div class="wrap">
+<label class="find-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-find-q placeholder="スキルをさがす" aria-label="スキルをさがす" autocomplete="off" enterkeyhint="search"></label>
+<div class="chips" role="group" aria-label="分野"><button type="button" data-chip="all" aria-pressed="true">すべて</button><button type="button" data-chip="game" aria-pressed="false">ゲーム</button><button type="button" data-chip="anime" aria-pressed="false">アニメ・漫画</button><button type="button" data-chip="music-video" aria-pressed="false">音楽・映像</button></div>
+<div class="grid" data-catalog-grid></div>
+<p class="find-msg" data-find-msg role="status" hidden></p>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+<ol class="strip"><li class="lbl">つかい方</li><li><i>1</i>コピー</li><li><i>2</i>Claude Code に貼る</li><li><i>3</i>お願いする</li></ol>
 </div></section>
 </main>
-<footer><div class="wrap">運営 <a href="https://www.zenlab.co.jp">株式会社ZenLab</a></div></footer>
+
+<footer class="ft"><div class="wrap ft-in">
+<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
+<ul class="ft-links">
+<li><a data-yt="game" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">YouTube ゲーム</a></li>
+<li><a data-yt="anime" href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">YouTube アニメ・漫画</a></li>
+<li><a data-yt="music-video" href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">YouTube 音楽・映像</a></li>
+</ul>
+<div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
+</div></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>
 </body>
 </html>

@@ -1,0 +1,238 @@
+/* エンタメスキル(entame-skill.jp)の共通の見た目(v4)。
+   トップ(index.html)と、3 つの制作リポジトリの tools/site.py が書き出すページの両方がこの 1 枚を使う。ビルドなし(手で書いた CSS)。
+   考え方:最初の画面は、案内役の絵・ひとこと・ボタン 1 つ(Duolingo や Apple の型)。その下は、検索・分野の切り替え・絵の大きなカード(市場の型)。文字は少なく。白い地に、うすい灰色の大きな角丸の面。色は indigo の 1 色だけ(分野の面だけ、うすい差し色)。
+   線・札・飾りは足さない。絵(案内役・サムネイル)に話させる。
+   色は会社のブランドガイド:白基調、indigo #4f46e5、slate #0f172a。純黒・ネオン・ガラス効果は使わない。 */
+:root{
+  color-scheme:light;
+  --ink:#0f172a;--text:#475569;--muted:#64748b;--line:#e2e8f0;--tile:#f5f4f1;--bg:#fff;
+  --brand:#4f46e5;--brand-dark:#4338ca;--brand-soft:#eef2ff;
+  --acc:#4f46e5;
+  --bug-bg:#fde68a;--bug-ink:#78350f;--bug-line:#b45309;--warn-bg:#fef3c7;
+  --ok:#047857;
+  --r:20px;--r-lg:32px;
+  --sans:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+/* 分野の面のうすい色。--acc を style で上書きした要素でも計算し直す */
+:root,[style*="--acc"]{--acc-soft:color-mix(in srgb,var(--acc) 9%,#fff)}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{color:var(--brand-dark)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:10px}
+h1,h2,h3{line-height:1.25;letter-spacing:-.02em;margin:0;font-weight:800;word-break:auto-phrase}
+p{margin:0}
+button{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.narrow{max-width:760px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:60;background:#fff;padding:8px 14px;border-radius:8px}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- ヘッダー:ロゴ・分野・右側の枠(.hd-act。いまは「さがす」だけ。ログインなどを足すときはここ) ---- */
+.hd{background:#fff;position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line)}
+.hd-in{display:flex;align-items:center;gap:0 20px;min-height:60px;flex-wrap:wrap}
+.logo{display:inline-flex;align-items:center;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none;padding:6px 0}
+.logo:hover{color:var(--ink)}
+.logo svg{width:26px;height:26px;flex:none;margin-right:9px}
+.nav{display:flex;gap:2px;flex:1;min-width:0}
+.nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;color:var(--text);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--tile)}
+.nav a[aria-current]{color:var(--ink);font-weight:700;background:var(--tile)}
+.hd-act{display:flex;align-items:center;margin-left:auto}
+.search-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--tile);color:var(--text);font-size:15px;cursor:pointer}
+.search-btn:hover{color:var(--ink)}
+@media (max-width:719px){
+  .hd{position:static}
+  .nav{order:3;flex:0 0 100%;margin:0 -8px;padding:0 0 8px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .search-btn{width:40px;padding:0;justify-content:center}
+  .search-btn span{display:none}
+}
+
+/* ---- ボタン ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:inherit;font-weight:700;font-size:16px;line-height:1.3;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s,transform .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark);color:#fff}
+.btn-line{background:var(--tile);color:var(--ink)}
+.btn-line:hover{background:var(--line);color:var(--ink)}
+.btn-xl{min-height:68px;padding:0 40px;font-size:21px}
+.btn .i-check,.mini .i-check{display:none}
+.btn.is-done,.mini.is-done{background:var(--ok);color:#fff}
+.is-done .i-copy{display:none}.is-done .i-check{display:block}
+.mini{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mini .ic{width:16px;height:16px}
+
+/* ---- 節 ---- */
+.sec{padding:36px 0}
+.sec:last-child{padding-bottom:88px}
+.sec h2{font-size:clamp(24px,5vw,32px);margin-bottom:20px}
+.sec-soft{background:none}
+.sec-hd{margin-bottom:0}
+.sec-hd p{display:none}
+.sec-note{color:var(--text);font-size:14.5px;margin:-8px 0 20px}
+
+/* ---- トップの最初の画面:案内役の 3 人・ひとこと・ボタン 1 つ ---- */
+.hero-in{display:grid;gap:8px;justify-items:center;text-align:center;padding-top:28px;padding-bottom:44px}
+.crew{display:flex;justify-content:center;align-items:flex-end;width:min(100%,400px);padding:8% 0 2%}
+.crew img{width:38%;height:auto;margin:0 -4%;animation:bob 5s ease-in-out infinite}
+.crew img:nth-child(1){--rot:-8deg;transform:rotate(-8deg)}
+.crew img:nth-child(2){width:46%;z-index:1;margin-bottom:9%;animation-delay:-1.6s}
+.crew img:nth-child(3){--rot:8deg;transform:rotate(8deg);animation-delay:-3.2s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.hero h1{font-size:clamp(27px,7.4vw,42px);line-height:1.35;letter-spacing:-.03em}
+.hero h1 span{display:block;white-space:nowrap}
+.tools{margin:14px 0 0;color:var(--text);font-size:15px}.tools b{display:inline-block;margin-left:6px;padding:4px 12px;border-radius:999px;background:var(--tile);color:var(--ink);font-weight:600}
+.hero-act{display:grid;gap:6px;justify-items:center;width:min(100%,360px);margin-top:22px}
+.hero-act .btn{width:100%}
+.quiet{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);font-weight:500;font-size:15px;text-decoration:none}
+.quiet:hover{color:var(--ink)}
+@media (min-width:900px){
+  .hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;justify-items:start;text-align:left;min-height:min(580px,calc(100svh - 61px));padding-top:40px;padding-bottom:40px}
+  .crew{width:100%;max-width:520px;justify-self:center;padding:0}
+  .hero-act{justify-items:start}
+  .hero-act .quiet{justify-self:center}
+}
+
+/* ---- さがす場所:大きな検索の箱・分野の切り替え・カード ---- */
+.find{padding:28px 0 36px}
+.find-box{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto;min-height:64px;padding:0 24px;border-radius:999px;background:var(--tile);color:var(--muted);border:2px solid transparent;transition:border-color .15s,background-color .15s}
+.find-box:focus-within{border-color:var(--brand);background:#fff}
+.find-box .ic{width:22px;height:22px}
+.find-box input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:18px;color:var(--ink);min-height:56px}
+.find-box input::placeholder{color:var(--muted)}
+.chips{display:flex;justify-content:center;gap:8px;margin:18px -20px 28px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a,.chips button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--tile);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+.chips a:hover,.chips button:hover{color:var(--ink)}
+.chips [aria-pressed="true"],.chips [aria-current]{background:var(--ink);color:#fff}
+.chips [aria-pressed="true"]:hover,.chips [aria-current]:hover{color:#fff}
+@media (max-width:479px){.chips{justify-content:flex-start}}
+.find-msg{text-align:center;color:var(--text);padding:40px 16px;font-size:17px;font-weight:500}
+
+/* ---- つかい方(トップでは 1 行だけ。くわしくはスキルのページ) ---- */
+.strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;list-style:none;margin:0;padding:18px 20px;border-radius:var(--r);background:var(--tile);font-weight:700;font-size:15px}
+.strip li{display:inline-flex;align-items:center;gap:8px}
+.strip li+li::before{content:"";width:7px;height:7px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);margin-right:8px}
+.strip i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+.strip .lbl{color:var(--muted);font-weight:500}
+.strip .lbl+li::before{display:none}
+
+/* ---- カード(スキル・ゲーム) ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 20px}
+.card{position:relative;display:flex;flex-direction:column;gap:12px;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.card-media{position:relative;aspect-ratio:16/9;background:var(--tile);border-radius:var(--r);overflow:hidden}
+.card-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.card:hover .card-media img{transform:scale(1.04)}
+/* 絵が無いスキルの表紙:分野のうすい色に、案内役 */
+.cover{display:grid;place-items:center;background:var(--acc-soft)}
+.cover img,.card:hover .cover img{width:auto;height:82%;object-fit:contain;transform:none}
+.card-body{display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.card h3{font-size:18px;font-weight:700;line-height:1.4}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.card h3 a:focus-visible{outline:none}
+.card:has(h3 a:focus-visible) .card-media{outline:3px solid var(--brand);outline-offset:3px}
+.card .desc{color:var(--text);font-size:14.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .by{color:var(--muted);font-size:13px}
+.card .badge-bug{align-self:flex-start;margin-bottom:2px}
+.badge-bug{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;line-height:1;background:var(--bug-bg);color:var(--bug-ink);border:1.5px solid var(--bug-line);white-space:nowrap}
+.card.is-buggy .card-media{outline:2px solid var(--bug-line)}
+
+/* ---- 分野のページの頭:小さな案内役・題・ひとこと ---- */
+.chero-in{display:flex;align-items:center;gap:16px;padding-top:28px;padding-bottom:0}
+.chero h1{font-size:clamp(26px,6.4vw,40px);letter-spacing:-.03em}
+.chero .lead{font-size:15.5px;color:var(--text);margin-top:2px}
+.chero .yt{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:700;font-size:14px;text-decoration:none}
+.chero .yt .ic{width:14px;height:14px;fill:currentColor;stroke:none}
+.mascot{width:84px;height:84px;object-fit:contain;flex:none}
+@media (min-width:760px){.chero-in{gap:22px;padding-top:44px}.mascot{width:112px;height:112px}}
+
+/* ---- 何もないとき ---- */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:44px 20px;border-radius:var(--r-lg);background:var(--tile)}
+.empty b{font-size:22px}
+.empty p{color:var(--text)}
+.empty .btn{margin-top:14px;background:#fff}
+
+/* ---- スキルのページ ---- */
+.back{display:inline-flex;align-items:center;gap:6px;margin:20px 0 0;color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500;min-height:40px}
+.back .ic{width:16px;height:16px;transform:rotate(180deg)}
+.dhero{padding:12px 0 8px}
+.dhero h1{font-size:clamp(30px,7.6vw,52px);letter-spacing:-.035em;margin-top:8px}
+.dhero .lead{font-size:clamp(17px,2.5vw,20px);color:var(--text);margin-top:14px}
+.dhero .badge-bug{margin-top:8px}
+.copy-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:28px}
+.copy-msg{font-size:15px;font-weight:700;color:var(--ok)}
+.copy-msg.is-err{color:#b91c1c}
+@media (max-width:559px){.copy-row .btn-xl{width:100%}}
+.detail{display:grid;gap:44px;padding-top:36px;padding-bottom:88px}
+.detail h2{font-size:22px;margin-bottom:14px}
+/* .use は「つかい方」の節。.use-item が 1 つの入れ方(いまは「コピーして貼る」だけ。MCP で使う方法を足すときは .use-item を並べる) */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 16px;align-items:center;background:var(--tile);border-radius:var(--r);padding:18px 20px;font-size:18px;font-weight:700}
+.steps li::before{content:counter(st);width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px}
+.say{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-weight:500;font-size:16.5px;line-height:1.6}
+.say q{quotes:"「" "」";color:var(--ink)}
+.warn{background:var(--warn-bg);color:var(--bug-ink);border:1.5px solid var(--bug-line);border-radius:var(--r);padding:20px 22px}
+.warn h2{font-size:19px;color:var(--bug-ink);margin:10px 0 6px}
+.warn p{margin:6px 0}
+.warn ul{margin:6px 0;padding-left:1.3em}
+.video{position:relative;display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;background:var(--tile)}
+.video img{width:100%;height:100%;object-fit:cover}
+.video::after{content:"";position:absolute;inset:0;margin:auto;width:72px;height:72px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%230f172a'/%3E%3C/svg%3E") center/32px no-repeat;box-shadow:0 6px 24px rgba(15,23,42,.3);transition:transform .2s}
+.video:hover::after{transform:scale(1.08)}
+.morelinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.req{margin:0;padding-left:1.2em;color:var(--text);display:grid;gap:6px}
+.linklist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.linklist li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--tile);border-radius:var(--r);padding:16px 20px}
+.linklist a{font-weight:700;color:var(--ink);text-decoration:none}
+.linklist a:hover{color:var(--brand)}
+.more{display:grid;gap:10px}
+.more details{background:var(--tile);border-radius:var(--r)}
+.more summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 20px;font-weight:700;cursor:pointer;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;transition:transform .2s}
+.more details[open] summary::after{transform:rotate(-135deg)}
+.more pre{margin:0 12px 12px;padding:16px;max-height:420px;overflow:auto;border-radius:14px;background:#0f172a;color:#e2e8f0;font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-overflow-scrolling:touch}
+.more dl{margin:0;padding:0 20px 14px;font-size:15px}
+.more dl>div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.more dt{color:var(--muted);flex:none}
+.more dd{margin:0;text-align:right;min-width:0}
+.note{color:var(--muted);font-size:13.5px}
+
+/* ---- さがす。各分野の skills.json から、題・説明でさがす ---- */
+.pal{width:min(600px,calc(100vw - 24px));max-height:min(540px,calc(100dvh - 48px));margin:10vh auto auto;padding:0;border:0;border-radius:24px;background:#fff;color:var(--ink);box-shadow:0 24px 60px -12px rgba(15,23,42,.35);overflow:hidden}
+.pal[open]{display:flex;flex-direction:column}
+.pal::backdrop{background:rgba(15,23,42,.45)}
+.pal-in{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 18px;border-bottom:1px solid var(--line)}
+.pal-in .ic{color:var(--muted)}
+.pal-in input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:18px;min-height:48px;background:none;color:var(--ink)}
+.pal-in button{border:0;background:none;cursor:pointer;padding:8px;display:grid;border-radius:50%}
+.pal-list{list-style:none;margin:0;padding:8px;overflow:auto;flex:1}
+.pal-list a{display:grid;gap:2px;padding:12px 14px;border-radius:16px;text-decoration:none;color:var(--ink)}
+.pal-list a[aria-selected="true"]{background:var(--tile)}
+.pal-list b{font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pal-list small{color:var(--muted);font-size:13.5px}
+.pal-msg{padding:32px 16px;text-align:center;color:var(--muted)}
+@media (max-width:559px){.pal{margin-top:12px}}
+
+/* ---- フッター ---- */
+.ft{background:var(--tile);padding:40px 0 44px;font-size:14.5px;color:var(--text)}
+.ft-in{display:grid;gap:20px}
+.ft-by{color:var(--muted);font-size:13px;margin-top:2px}
+.ft-links{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:0}
+.ft-links a{color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+.ft-links a:hover{color:var(--brand)}
+.ft-co{color:var(--muted);font-size:13px}
+.ft-co a{color:var(--muted)}
+@media (min-width:760px){.ft-in{grid-template-columns:auto 1fr;align-items:center;gap:12px 48px}.ft-links{justify-content:flex-end}.ft-co{grid-column:1/-1}}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.card:hover .card-media img,.card:hover{transform:none}}
+.no-thumb img{display:none}
+@media (max-width:639px){.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 10px;text-align:center;font-size:13px;line-height:1.4}.strip .lbl{display:none}.strip li{flex-direction:column;gap:6px}.strip li+li::before{display:none}}
