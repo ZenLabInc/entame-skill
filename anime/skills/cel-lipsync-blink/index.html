@@ -1,0 +1,1122 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/anime/favicon.ico" sizes="48x48"><link rel="icon" href="/anime/icon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/anime/apple-touch-icon.png">
+<title>口パクとまばたきのセル(絵 1 枚+声でしゃべらせる) (バグ多め) | AIアニメ・漫画スキル研究所</title><style>
+:root{--ink:#1c1917;--accent:#ba0025;--accent-dark:#7a0019;--bg:#fff7f7}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;gap:16px;align-items:center;margin-bottom:24px}header img{width:96px;height:96px}
+h1{font-size:28px;margin:0}h2{font-size:22px;margin:32px 0 12px}a{color:var(--accent-dark)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:16px 0;box-shadow:5px 6px 0 var(--ink)}
+.copy{display:inline-block;background:var(--accent-dark);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:10px 26px;font-size:18px;font-weight:900;cursor:pointer}
+pre{background:#1c1917;color:#fecdd3;border-radius:12px;padding:16px;overflow:auto;max-height:360px;font-size:13px;white-space:pre-wrap}
+ol li{margin:6px 0}.lead{font-size:18px;background:#fdecee;border-radius:12px;padding:12px 16px}.muted{color:#6b7280;font-size:14px}
+.bug{display:inline-block;background:#fde68a;color:#78350f;border:2px solid #b45309;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:900;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.warn{background:#fef3c7;color:#78350f;border:3px solid #b45309;border-radius:14px;padding:12px 16px;margin:12px 0}.warn h2{margin:0 0 6px;font-size:18px;color:#78350f}.warn p{margin:6px 0}
+.sib{margin:8px 0}.sib a{font-weight:700}
+</style></head><body><main>
+<header><a href="/anime/"><img src="/anime/chara.png" alt="一覧へ"></a><div><h1>口パクとまばたきのセル(絵 1 枚+声でしゃべらせる) (バグ多め)</h1><div class="muted"><a href="/anime/">AIアニメ・漫画スキル研究所</a>(YouTube <a href="https://www.youtube.com/@miniboxch">@miniboxch</a>)</div></div></header>
+<div class="warn"><h2><span class="bug">⚠ バグ多め</span> このスキルはバグ多めです</h2><p><b>不安定な所:</b>目と口の場所を自動で見つけられないことが多く、確かめ用の目盛りの絵を見て数字で直す必要があります。眼鏡・長い前髪・ひげ・顔に濃い影がある絵では、閉じた目に元の白目や瞳が四角く残ることがあります。口の形は声の大きさだけで決めるので、母音とは合いません。</p><p><b>どう確かめたか:</b>この回を知らない AI に、別のキャラ・声で 3 回ずつ 2 度試させました(直す前の版で 3 回中 1 回、直した版で 3 回中 2 回通った)。毎回、目と口の枠の手直しが 2〜4 回要りました。口と声のずれは直した版で 0.03〜0.09 秒でした。</p><p>動画で作り込んだ部分のうち、まだ安定していない所をそのまま出しています。できたものを必ず目で確かめてから使ってください。</p></div><div class="card"><p>キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。</p>
+<p class="lead">下のボタンでコピーして、<b>Claude Code のチャットに貼り付けて送るだけ</b>で、このスキルが作られます。</p>
+<h2>つかい方</h2><ol><li>「スキルをコピーする」を押す</li><li>Claude Code のチャットに貼り付けて、Enter で送る → Claude Code がスキルを作ります(<code>~/.claude/skills/cel-lipsync-blink/</code>)</li><li>できたら、Claude Code に「このキャラの絵(chara.png)を、この声(voice.wav)に合わせて口パクとまばたきさせて」と頼む</li></ol>
+<h2>必要なもの(すべて無料)</h2><ul><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul>
+<p><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('t').textContent).then(()=>this.textContent='コピーしました!')">スキルをコピーする</button></p>
+<pre id="t">Claude Code のスキル「cel-lipsync-blink」を作ってください。
+(このスキルは「バグ多め」です。不安定な所:目と口の場所を自動で見つけられないことが多く、確かめ用の目盛りの絵を見て数字で直す必要があります。眼鏡・長い前髪・ひげ・顔に濃い影がある絵では、閉じた目に元の白目や瞳が四角く残ることがあります。口の形は声の大きさだけで決めるので、母音とは合いません。 使うときは、できたものを必ず目で確かめてください。)
+下の各ファイルを、~/.claude/skills/cel-lipsync-blink/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
+作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/SKILL.md =====
+---
+name: cel-lipsync-blink
+description: キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。
+---
+
+# 口パクとまばたきのセル(絵 1 枚+声 → しゃべるキャラの連番 PNG)
+
+昔の TV アニメの口パクと同じやり方。口は 3 枚、目は 3 枚の絵を、タイムシート(コマごとにどの絵を出すかの表)に沿って差し替える。3 コマ撮り(24fps で 1 秒 8 枚)。動画生成 AI・画像生成 AI は使わない。全部この PC の中で動き、費用はかからない。
+
+差し替えの絵はコードで描く:元の口・目を周りの肌の色で埋め、開いた口・下がったまぶた・閉じた目の線を描き足す。
+
+## 要るもの(無料)
+
+```bash
+brew install ffmpeg            # Windows: winget install ffmpeg / Linux: apt install ffmpeg
+python3 -m pip install pillow numpy
+# 確かめる
+ffmpeg -version | head -1 &amp;&amp; python3 -c &quot;import PIL, numpy; print(&#x27;ok&#x27;, PIL.__version__, numpy.__version__)&quot;
+```
+
+Python は 3.9 以上、Pillow は 10.1 以上がよい(古いと目盛りの字が小さい)。スクリプトはこの SKILL.md と同じフォルダにある。下の `SKILL_DIR` はそのフォルダの場所に読み替える。
+
+## 入れる物
+
+| 物 | 条件 |
+|---|---|
+| キャラの絵 `chara.png` | 背景が透明の PNG。**正面〜斜め(3/4。両目が全部見える)の顔、口を閉じ(表情のない一文字の口がよい)、目を開けている**。顔の幅が 250 画素以上(両目の間隔 150 画素以上)。**前髪が目にかかる絵・眼鏡・顔が大きく傾いた絵・横顔は向かない**(崩れたときの直し方は「絵を替える」) |
+| 声 `voice.wav` | 台詞の声。wav・mp3・m4a など。BGM の入っていない声だけの音 |
+
+絵が単色の背景つきなら先に抜く(`key_check.png` を Read で見て、抜け残り・欠けを確かめる):
+
+```bash
+python3 SKILL_DIR/key_bg.py chara_src.png chara.png --check key_check.png
+```
+
+背景抜きがうまくいかないとき:
+
+| 見えること | 直し方 |
+|---|---|
+| 瞳・服の一部が抜けて穴があく(背景と同じ色が人物の中にある) | `--no-holes`(縁とつながった背景だけ抜く)。それでも抜けるなら、背景の色を替えて絵を描き直す |
+| 白っぽい・灰色の背景で、明るい肌や銀髪・白い服が抜ける | `--lo 12 --hi 30` のように狭める。直らなければ、キャラに無い濃い色(緑・青・赤紫)の背景で描き直す |
+| 背景の色が輪郭や髪のすき間に残る | `--hi 90`、`--choke 2` |
+
+## 手順
+
+### 1. 目と口の場所を決める(いちばん大事。必ず目で見る)
+
+```bash
+python3 SKILL_DIR/find_face.py chara.png --out face.json --preview face_preview.png
+```
+
+`face.json` に `eye_l`(画面で左の目)・`eye_r`(右の目)・`mouth`(口)の枠 `[左, 上, 右, 下]`(元の絵の画素)が入る。**自動の枠は見当**で、絵によって外れる・見つからない(「注意:」が出る)。必ず `face_preview.png`(顔の全体)と `face_preview_zoom.png`(目と口の拡大。黒い線と数字が 20 画素ごと、細い線が 5 画素ごと)を **Read で見て**、次に合っていなければ `face.json` の数字を書き直す。
+
+- **目が見つからなかったとき**(「注意: 目が自動で見つからず…」):`face_preview.png` は絵の全体に目盛り(細い線 10 画素、数字 50 ごと)を付けたものになる。そこから両目と口の座標を読んで `face.json` に書き、`--redraw` で拡大を出して合わせ直す。`key_check.png` からも座標は読める(絵と同じ大きさ)
+- **目の枠**:上まつげの上の端〜下まつげの下の端、目頭〜目尻(まつげのはねも入れる)。**眉・二重の線・耳・髪は入れない**。左右の目で高さ(上と下)がそろっているか見る
+- **口の枠**:閉じた口の線の端から端まで。上下は線の太さ+2〜3 画素。鼻・あご・顔の輪郭の線は入れない。**唇に色のある絵**(口紅・厚い唇)は、上唇の上の端〜下唇の下の端、口角から口角まで(唇の色を全部入れる。残ると開いた口の上下に唇が浮く)
+- 枠が大きすぎると髪や耳の線が消える。小さすぎると元のまつげや口の線が残る
+
+直したら、枠だけ描き直して見直す:
+
+```bash
+python3 SKILL_DIR/find_face.py chara.png --out face.json --preview face_preview.png --redraw
+```
+
+### 2. セルを作る
+
+```bash
+python3 SKILL_DIR/make_cels.py chara.png --face face.json --out cels
+```
+
+- 口の線は、顔の線と同じ濃さ・太さで描く。上の線(上唇)の高さは 3 枚とも閉じた口の線の高さで、下だけ開く(中は開を縦につぶした同じ形)。口の中は暗い色+舌。口のまわりが影の色なら口も同じだけ暗くなる
+- 口は 閉 &lt; 中 &lt; 開 の順に大きくなる。3 枚とも同じ線で描く(「閉」も一文字の線に描き直す。口の下の光の点も消す)。元の絵の口をそのまま「閉」に使いたいときは `--keep-closed`(元の口が笑みだと、しゃべるたびに表情が点滅して見える)
+- 顔が斜めを向いた絵では、左右の目の枠の幅の差から奥の側を見分け、口の奥の側の半分を短く描く(目の枠の幅が実際の目と合っていること)
+- 閉じた目は、二重の線・近くの白い点も消し、まぶたの線の上にうすい影を付ける。半目は元の上まぶたの形(目尻のはね上げ)を保って下げる
+- 目を閉じるコマでは、目の上の範囲(眉のあたり)をなめらかに 3〜6 画素下げる(眉を探さないので、髪の影とつながった眉でも動く。`--no-brow` で止める)
+- 顔に影の形がある絵では「影の肌」の色を見つけて、影の中の目・口を影の色で埋める。その色が髪の色に近いとき(薄茶・金の髪)は自動で使わない。影の見分けが外れて茶色く埋まるときは `--no-shadow-skin`
+- 目が傾いている絵(顔の傾き)では、閉じた目の線も同じだけ傾ける
+- `--out` のフォルダの中の、前に作ったセル(`mouth_*`・`eye_*`・`brow_*`)だけを消して作り直す
+
+`cels/cels_sheet.png`(6 通りの顔を並べた絵)を **Read で見る**。見る所:
+
+| 見えること | 直し方 |
+|---|---|
+| 閉じた目・半目に、元のまつげや黒目が残っている | その目の枠を、残った側へ 5〜10 画素広げる |
+| 目のまわりの髪・耳・眉が消えた、肌色の四角が見える | その目の枠を小さくする(髪・耳・眉を枠の外へ) |
+| 閉じた目に白目・瞳が縦の筋で残る、眼鏡の縁が欠ける | 前髪や眼鏡が目にかかっている絵。このスキルでは直せない。絵を替える |
+| 口が 2 つある・元の口の線が残っている | 口の枠を線の端まで広げる |
+| 開いた口が中心からずれている | 口の枠の左右を、口の線の端と端に合わせる(口は枠の中心に描く) |
+| 開いた口があごからはみ出す・大きすぎる | 顔が斜めすぎる・小さすぎる絵。正面に近い絵に替える |
+
+直したら 2 をやり直す。
+
+### 3. 声からタイムシートを作る
+
+```bash
+python3 SKILL_DIR/timesheet.py voice.wav --out sheet.csv --tail 0.5
+```
+
+`sheet.csv`(列:`frame,time,mouth,eye`)ができ、最後に声と口のずれが出る。**「出だしの差のいちばん大きい値」が 0.2 秒を超えたら見て分かるずれ**なので、`--lo`(口が開き始める音量の割合。既定 0.10)を上げ下げしてやり直す。CSV は手で直してよい(`mouth` = `closed`/`mid`/`open`、`eye` = `open`/`half`/`closed`)。直したあとは `python3 SKILL_DIR/timesheet.py voice.wav --check sheet.csv` でずれだけ測れる。
+
+- `--step 3`=3 コマ撮り(既定)。`--step 2` で 2 コマ撮り(口が細かく動く)
+- `--seed` を変えるとまばたきの時刻が変わる。`--no-blink` でまばたきなし
+- `--tail` は声のあとに足す秒数(口を閉じた余韻)
+
+### 4. 連番 PNG と確かめ用の動画にする
+
+```bash
+python3 SKILL_DIR/render_cels.py chara.png --cels cels --sheet sheet.csv --out frames --mp4 check.mp4 --audio voice.wav
+```
+
+- `frames/00000.png`…:キャラだけの透過 PNG(1 フレーム 1 枚、24fps)。背景に重ねる合成の道具にそのまま渡せる(連番 PNG のフォルダを受け取れるものなら何でもよい)
+- `check.mp4`:灰色の地に重ねた確かめ用(声つき)
+- **確かめ方**:`sheet.csv` で `mouth` が `open` の行と `eye` が `closed` の行の `frame` の番号を調べ、その番号の `frames/000NN.png` を **Read で見る**(時刻を見当で切り出すと、口が閉じたコマに当たる):
+  ```bash
+  grep -m3 &#x27;,open,&#x27; sheet.csv; grep -m1 &#x27;,closed$&#x27; sheet.csv
+  ```
+
+## できないこと・注意(確かめた範囲)
+
+- **目と口の場所の自動検出は外れることがある**。同じ道具で描いた別の絵 7 枚で、枠を手で直さずに試した結果:崩れが見えなかった 4 枚(うち 1 枚は目の上にうすい色むら)、片目の枠が眉まで入って眉が欠け半目が出なかった 1 枚、目が見つからず見当の枠になった 2 枚。1 の「見て直す」を飛ばさない
+- 向いている絵:正面〜斜め(両目が見える)、口を閉じている、目を開けている、アニメ塗り(肌が平らな色)。向かない絵:横顔、口を開けた絵、目を閉じた絵、前髪が目にかかる絵、顔が大きく傾いた絵、厚塗り、眼鏡。知らない人に 3 回試してもらい、崩れなしは 1 回だった(眼鏡の女性と長い前髪の少女は、目が自動で見つからず、閉じた目に白目・瞳が残った)
+- カメラ目線の正面の絵は、背景に重ねても会話のカットに見えにくい(立ち絵に見える)。画面の外を見ている斜めの絵がよい
+- 閉じた目は表情のない浅い線、半目は元の上まぶたの形を下げたもの。笑い目・驚きなどの表情は作れない
+- 口の形は音量だけで決める(あ・い・う の形は見ていない)。3 枚の口パクなので、ゆっくり見ると母音とは合わない
+- 口と目のほかは動かない(頭・髪・体は止まったまま)
+- 目のまわりを肌の色で埋めた所に、うすい色むらが残ることがある(まばたきは 0.1〜0.3 秒なので動画では目立ちにくい)
+- 3 コマ撮りでは口は 0.125 秒ごとにしか変わらないので、声の出だしと口の開きは最大 0.125 秒ずれる
+- 絵と声は自分で作ったもの・使ってよいものを使う。既存の作品のキャラや実在の人の声を使わない
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/celutil.py =====
+&quot;&quot;&quot;cel-lipsync-blink の共通の関数(Pillow と numpy だけ)。&quot;&quot;&quot;
+import numpy as np
+from PIL import Image
+
+
+def load_rgba(path):
+    return np.asarray(Image.open(path).convert(&#x27;RGBA&#x27;)).astype(np.float32)
+
+
+def hsv(rgb):
+    &quot;&quot;&quot;rgb(0〜255)→ 色相(度)・彩度・明度(0〜1)&quot;&quot;&quot;
+    c = rgb / 255.0
+    mx = c.max(-1); mn = c.min(-1); d = mx - mn
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    h = np.zeros_like(mx)
+    m = d &gt; 1e-6
+    hr = (((g - b) / np.where(m, d, 1)) % 6); hg = ((b - r) / np.where(m, d, 1)) + 2; hb = ((r - g) / np.where(m, d, 1)) + 4
+    h = np.where(mx == r, hr, np.where(mx == g, hg, hb)) * 60
+    h = np.where(m, h, 0)
+    s = np.where(mx &gt; 1e-6, d / np.where(mx &gt; 1e-6, mx, 1), 0)
+    return h, s, mx
+
+
+def label(mask):
+    &quot;&quot;&quot;つながった領域に番号を振る(4 近傍)。返り値: ラベルの絵(0=なし)と、領域の一覧&quot;&quot;&quot;
+    H, W = mask.shape
+    lab = np.zeros((H, W), np.int32)
+    parent = [0]
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]; x = parent[x]
+        return x
+
+    prev = []
+    for y in range(H):
+        row = mask[y]
+        d = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
+        starts = np.flatnonzero(d == 1); ends = np.flatnonzero(d == -1)
+        cur = []
+        for s, e in zip(starts, ends):
+            l = 0
+            for ps, pe, pl in prev:
+                if ps &lt; e and pe &gt; s:
+                    r = find(pl)
+                    if l == 0: l = r
+                    elif r != l: parent[max(r, l)] = min(r, l); l = min(r, l)
+            if l == 0:
+                l = len(parent); parent.append(l)
+            lab[y, s:e] = l; cur.append((s, e, l))
+        prev = cur
+    roots = np.array([find(i) for i in range(len(parent))], np.int32)
+    lab = roots[lab]
+    comps = []
+    for l in np.unique(lab):
+        if l == 0: continue
+        ys, xs = np.nonzero(lab == l)
+        comps.append({&#x27;id&#x27;: int(l), &#x27;area&#x27;: int(len(ys)), &#x27;box&#x27;: [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1],
+                      &#x27;cx&#x27;: float(xs.mean()), &#x27;cy&#x27;: float(ys.mean())})
+    return lab, comps
+
+
+def box3(a):
+    &quot;&quot;&quot;3×3 の平均(端は折り返さず 0 を足す)&quot;&quot;&quot;
+    p = np.pad(a, [(1, 1), (1, 1)] + [(0, 0)] * (a.ndim - 2))
+    H, W = a.shape[:2]
+    out = np.zeros_like(a)
+    for dy in range(3):
+        for dx in range(3):
+            out += p[dy:dy + H, dx:dx + W]
+    return out
+
+
+def fill(rgb, hole, src, smooth=30):
+    &quot;&quot;&quot;hole(埋めたい所)を、src(使ってよい周りの画素)から内側へ広げて埋める。hole でも src でもない所は触らない&quot;&quot;&quot;
+    img = rgb.copy(); w = src.astype(np.float32)
+    img[~src] = 0
+    todo = hole &amp; ~src
+    for _ in range(max(rgb.shape[:2])):
+        if not todo.any(): break
+        num = box3(img * w[..., None]); den = box3(w)
+        new = todo &amp; (den &gt; 0)
+        if not new.any(): break
+        img[new] = num[new] / den[new][:, None]
+        w[new] = 1; todo &amp;= ~new
+    ok = (src | hole).astype(np.float32)
+    for _ in range(smooth):
+        num = box3(img * ok[..., None]); den = np.maximum(box3(ok), 1e-6)
+        sm = num / den[..., None]
+        img[hole] = sm[hole]
+    out = rgb.copy(); out[hole] = img[hole]
+    return out
+
+
+def dilate(mask, r=1):
+    m = mask.copy()
+    for _ in range(r):
+        m = box3(m.astype(np.float32)) &gt; 0
+    return m
+
+
+def feather_alpha(h, w, f):
+    &quot;&quot;&quot;縁へ向かって f 画素で 0 になる矩形のアルファ&quot;&quot;&quot;
+    y = np.minimum(np.arange(h), np.arange(h)[::-1]); x = np.minimum(np.arange(w), np.arange(w)[::-1])
+    return np.clip(np.minimum.outer(y, x).astype(np.float32) / max(1, f), 0, 1)
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/find_face.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;キャラの絵(透過 PNG。正面〜やや斜め、口を閉じ、目を開けた顔)から、両目と口の場所を見つけて face.json に書く。
+
+  python3 find_face.py chara.png --out face.json --preview face_preview.png
+
+見つけ方:肌の色のいちばん大きなかたまりを顔とし、その中の「肌でない所」のうち左右に並ぶ 2 つを目の芯とする。
+目の枠は、芯の近くの黒い所(まつげ)まで広げる。口は、目の下の決まった範囲にある細い線の切れはしを全部まとめる。
+自動は外れることがある。必ず face_preview.png(目盛りつき)を見て、枠がずれていたら face.json の数字を直す。
+  eye_l = 画面で左の目、eye_r = 画面で右の目、mouth = 口。どれも [左, 上, 右, 下](元の絵の画素)
+  目の枠:上まつげの上の端〜下まつげの下の端、目頭〜目尻(まつげのはねも入れる。眉は入れない)
+  口の枠:閉じた口の線の端から端まで(線の太さ+上下 2〜3 画素)
+要るもの: Python 3、Pillow、numpy
+&quot;&quot;&quot;
+import argparse, json
+import numpy as np
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+from celutil import load_rgba, hsv, label, dilate
+
+
+def union(boxes):
+    b = np.array(boxes)
+    return [int(b[:, 0].min()), int(b[:, 1].min()), int(b[:, 2].max()), int(b[:, 3].max())]
+
+
+def find(path):
+    im = load_rgba(path); rgb = im[..., :3]; op = im[..., 3] &gt; 128
+    H, W = op.shape
+    h, s, v = hsv(rgb)
+    cand = op &amp; ((h &lt; 50) | (h &gt; 345)) &amp; (s &gt; 0.06) &amp; (s &lt; 0.5) &amp; (v &gt; 0.7)
+    if cand.sum() &lt; 100: raise SystemExit(&#x27;肌の色が見つかりません。face.json を手で書いてください(このファイルの先頭の説明)&#x27;)
+    # 肌の候補のうち明るいほうの 3 割から肌の色を決める(薄茶・金の髪は肌と色あいが近く、広いので、全体の中央値だと髪を肌と取り違える)
+    vv = v[cand]; skin = np.median(rgb[cand][vv &gt;= np.percentile(vv, 70)], axis=0)
+    dist = np.sqrt(((rgb - skin) ** 2).sum(-1))
+    skinm = op &amp; (dist &lt; 45)
+    lab, comps = label(skinm)
+    face = max(comps, key=lambda c: c[&#x27;area&#x27;])
+    fm = lab == face[&#x27;id&#x27;]
+    x0, y0, x1, y1 = face[&#x27;box&#x27;]
+    # 顔の範囲=肌のかたまりを、行ごと・列ごとに端から端まで塗ったものの重なり
+    rows = np.zeros_like(fm); cols = np.zeros_like(fm)
+    for y in range(y0, y1):
+        xs = np.flatnonzero(fm[y])
+        if len(xs): rows[y, xs[0]:xs[-1] + 1] = True
+    for x in range(x0, x1):
+        ys = np.flatnonzero(fm[:, x])
+        if len(ys): cols[ys[0]:ys[-1] + 1, x] = True
+    # 目尻のまつげの高さでは、目の外側に肌が無い行がある(髪がかぶる)。上下 ±8% の行の端まで広げて顔の範囲に入れる
+    k = max(2, int(0.08 * (y1 - y0)))
+    xl = np.full(H, W, np.int32); xr = np.full(H, -1, np.int32)
+    for y in range(y0, y1):
+        xs = np.flatnonzero(fm[y])
+        if len(xs): xl[y], xr[y] = xs[0], xs[-1]
+    rows2 = np.zeros_like(fm)
+    for y in range(y0, y1):
+        a_, b_ = xl[max(0, y - k):y + k + 1].min(), xr[max(0, y - k):y + k + 1].max()
+        if b_ &gt;= a_: rows2[y, a_:b_ + 1] = True
+    kx = max(2, int(0.08 * (x1 - x0)))
+    yt = np.full(W, H, np.int32); yb = np.full(W, -1, np.int32)
+    for x in range(x0, x1):
+        ys = np.flatnonzero(fm[:, x])
+        if len(ys): yt[x], yb[x] = ys[0], ys[-1]
+    cols2 = np.zeros_like(fm)
+    for x in range(x0, x1):
+        a_, b_ = yt[max(0, x - kx):x + kx + 1].min(), yb[max(0, x - kx):x + kx + 1].max()
+        if b_ &gt;= a_: cols2[a_:b_ + 1, x] = True
+    region = rows2 &amp; cols2
+    feat = region &amp; ~fm &amp; op
+    flab, fc = label(feat)
+    fw = x1 - x0
+    def eyeish(c):
+        # 目らしい=大きすぎず、黒(まつげ・瞳)と白(白目・光)の両方がある
+        bw_, bh_ = c[&#x27;box&#x27;][2] - c[&#x27;box&#x27;][0], c[&#x27;box&#x27;][3] - c[&#x27;box&#x27;][1]
+        if bw_ &gt; 0.45 * fw or bh_ &gt; 0.35 * fw: return False
+        m = flab == c[&#x27;id&#x27;]
+        return (v[m] &lt; 0.45).mean() &gt; 0.05 and ((s[m] &lt; 0.15) &amp; (v[m] &gt; 0.85)).mean() &gt; 0.03
+    big = [c for c in sorted([c for c in fc if c[&#x27;area&#x27;] &gt; 0.0015 * face[&#x27;area&#x27;]], key=lambda c: -c[&#x27;area&#x27;])[:20] if eyeish(c)]
+    best = None
+    for a in big:
+        for b in big:
+            if a[&#x27;cx&#x27;] &gt;= b[&#x27;cx&#x27;]: continue
+            dx = b[&#x27;cx&#x27;] - a[&#x27;cx&#x27;]; dy = abs(b[&#x27;cy&#x27;] - a[&#x27;cy&#x27;])
+            if not (0.2 * fw &lt; dx &lt; 0.8 * fw) or dy &gt; 0.2 * dx: continue
+            sc = min(a[&#x27;area&#x27;], b[&#x27;area&#x27;]) / max(a[&#x27;area&#x27;], b[&#x27;area&#x27;]) * (a[&#x27;area&#x27;] + b[&#x27;area&#x27;])
+            if best is None or sc &gt; best[0]: best = (sc, a, b)
+    if best is None:
+        # 目が見つからない:顔の肌の範囲から見当で枠を置く(必ず手で直す)
+        fh = min(y1 - y0, int(1.2 * fw)); cy_ = y0 + 0.5 * fh; cx_ = (x0 + x1) / 2; D = 0.45 * fw
+        bx = lambda cx, cy, w, h: [int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2)]
+        return {&#x27;image_size&#x27;: [W, H], &#x27;skin&#x27;: [int(x) for x in skin], &#x27;face_box&#x27;: [int(x0), int(y0), int(x1), int(y1)],
+                &#x27;eye_l&#x27;: bx(cx_ - D / 2, cy_, 0.3 * fw, 0.2 * fw), &#x27;eye_r&#x27;: bx(cx_ + D / 2, cy_, 0.3 * fw, 0.2 * fw),
+                &#x27;mouth&#x27;: bx(cx_, cy_ + 0.7 * D, 0.2 * fw, 0.05 * fw), &#x27;eyes_found&#x27;: False, &#x27;mouth_found&#x27;: False}
+    _, el, er = best
+    D = er[&#x27;cx&#x27;] - el[&#x27;cx&#x27;]; ex = (el[&#x27;cx&#x27;] + er[&#x27;cx&#x27;]) / 2; ey = (el[&#x27;cy&#x27;] + er[&#x27;cy&#x27;]) / 2
+
+    # 目の枠を、芯の近くの黒い所(まつげ)まで広げる。髪の輪郭の線へ伸びないよう、縦に長い黒(髪の線)は除き、芯のまわりの窓の中だけ見る
+    black = op &amp; (v &lt; 0.3)
+    k = None
+    run = np.zeros((H, W), np.int32)                       # その画素を含む、縦の黒の連なりの長さ
+    cnt = np.zeros(W, np.int32); start = np.zeros(W, np.int32)
+    for y in range(H + 1):
+        row = black[y] if y &lt; H else np.zeros(W, bool)
+        ended = (~row) &amp; (cnt &gt; 0)
+        for x in np.flatnonzero(ended):
+            run[start[x]:y, x] = cnt[x]
+        start = np.where(row &amp; (cnt == 0), y, start)
+        cnt = np.where(row, cnt + 1, 0)
+    lashm = black &amp; (run &lt; 0.09 * D)
+    eyes = []
+    for c in (el, er):
+        bx = c[&#x27;box&#x27;]
+        wx0, wy0 = max(0, int(bx[0] - 0.14 * D)), max(0, int(bx[1] - 0.12 * D))
+        wx1, wy1 = min(W, int(bx[2] + 0.14 * D)), min(H, int(bx[3] + 0.08 * D))
+        core = np.zeros((wy1 - wy0, wx1 - wx0), bool)
+        core[bx[1] - wy0:bx[3] - wy0, bx[0] - wx0:bx[2] - wx0] = True
+        blab, bc = label(lashm[wy0:wy1, wx0:wx1])
+        touch = set(np.unique(blab[dilate(core, 2)])) - {0}
+        boxes = [bx] + [[k[&#x27;box&#x27;][0] + wx0, k[&#x27;box&#x27;][1] + wy0, k[&#x27;box&#x27;][2] + wx0, k[&#x27;box&#x27;][3] + wy0] for k in bc if k[&#x27;id&#x27;] in touch]
+        e = union(boxes); g = int(0.04 * D)                  # まつげで広げるのは芯から 4% まで(髪や耳へ伸びすぎない)
+        e = [max(e[0], bx[0] - g), max(e[1], bx[1] - g), min(e[2], bx[2] + g), min(e[3], bx[3] + g)]
+        eyes.append([e[0] - 2, e[1] - 2, e[2] + 2, e[3] + 2])
+
+    # 左右の目の上下の幅を、小さいほうにそろえる(片方だけ眉や髪まで入って大きくなるのを防ぐ。+3 画素の余裕)
+    top = max(e[1] - c[&#x27;cy&#x27;] for e, c in zip(eyes, (el, er))); bot = min(e[3] - c[&#x27;cy&#x27;] for e, c in zip(eyes, (el, er)))
+    for e, c in zip(eyes, (el, er)):
+        e[1] = int(round(c[&#x27;cy&#x27;] + top)) - 3; e[3] = int(round(c[&#x27;cy&#x27;] + bot)) + 3
+
+    # 口:鼻の下〜あごの上の範囲にある、肌より濃い細い切れはしのうち、いちばん横に長い線と同じ高さのものをまとめる
+    mx0, mx1 = int(ex - 0.5 * D), int(ex + 0.5 * D); my0, my1 = int(ey + 0.35 * D), int(ey + 1.2 * D)
+    mx0, my0, mx1, my1 = max(0, mx0), max(0, my0), min(W, mx1), min(H, my1)
+    win = (dist[my0:my1, mx0:mx1] &gt; 28) &amp; op[my0:my1, mx0:mx1] &amp; (v[my0:my1, mx0:mx1] &lt; 0.97)
+    win &amp;= ~dilate(~op, 6)[my0:my1, mx0:mx1]            # 顔の輪郭の線(透明な所のすぐ内側)は口ではない
+    mlab, mc = label(win)
+    bw = lambda c: c[&#x27;box&#x27;][2] - c[&#x27;box&#x27;][0]
+    bh = lambda c: c[&#x27;box&#x27;][3] - c[&#x27;box&#x27;][1]
+    parts = [c for c in mc if c[&#x27;area&#x27;] &gt;= 6 and c[&#x27;box&#x27;][0] &gt; 0 and c[&#x27;box&#x27;][1] &gt; 0 and c[&#x27;box&#x27;][2] &lt; mx1 - mx0 and c[&#x27;box&#x27;][3] &lt; my1 - my0
+             and bh(c) &lt; 0.3 * D]
+    lines = [c for c in parts if bw(c) &gt;= 2 * bh(c) and bw(c) &gt; 0.08 * D and c[&#x27;cy&#x27;] + my0 &gt; ey + 0.5 * D]
+    found = bool(lines)
+    if found:
+        main = max(lines, key=bw)
+        parts = [c for c in parts if abs(c[&#x27;cy&#x27;] - main[&#x27;cy&#x27;]) &lt; 0.1 * D and bh(c) &lt; 0.15 * D]
+        mb = union([c[&#x27;box&#x27;] for c in parts])
+        mbox = [mb[0] + mx0 - 2, mb[1] + my0 - 2, mb[2] + mx0 + 2, mb[3] + my0 + 2]
+    else:
+        mbox = [int(ex - 0.2 * D), int(ey + 0.7 * D), int(ex + 0.2 * D), int(ey + 0.76 * D)]
+    return {&#x27;image_size&#x27;: [W, H], &#x27;skin&#x27;: [int(x) for x in skin], &#x27;face_box&#x27;: [int(x0), int(y0), int(x1), int(y1)],
+            &#x27;eye_l&#x27;: [int(x) for x in eyes[0]], &#x27;eye_r&#x27;: [int(x) for x in eyes[1]], &#x27;mouth&#x27;: [int(x) for x in mbox], &#x27;eyes_found&#x27;: True, &#x27;mouth_found&#x27;: found}
+
+
+COLS = {&#x27;eye_l&#x27;: (255, 0, 0), &#x27;eye_r&#x27;: (0, 90, 255), &#x27;mouth&#x27;: (0, 160, 0)}
+
+
+def font(size):
+    try: return ImageFont.load_default(size=size)
+    except TypeError: return ImageFont.load_default()      # 古い Pillow
+
+
+def panel(img, face, crop, width, step, every, names):
+    &quot;&quot;&quot;crop の範囲を width 画素の幅に広げ、目盛り(元の絵の画素)と枠を描く&quot;&quot;&quot;
+    k = width / (crop[2] - crop[0])
+    pv = img.crop(crop).resize((width, int((crop[3] - crop[1]) * k)), Image.LANCZOS)
+    d = ImageDraw.Draw(pv); f = font(15)
+    for gx in range(-(-crop[0] // step) * step, crop[2], step):
+        X = (gx - crop[0]) * k; major = gx % every == 0
+        d.line([X, 0, X, pv.height], fill=(0, 0, 0) if major else (160, 160, 160), width=1)
+        if major: d.rectangle([X + 2, 1, X + 32, 18], fill=(255, 255, 255)); d.text((X + 4, 1), str(gx), fill=(0, 0, 0), font=f)
+    for gy in range(-(-crop[1] // step) * step, crop[3], step):
+        Y = (gy - crop[1]) * k; major = gy % every == 0
+        d.line([0, Y, pv.width, Y], fill=(0, 0, 0) if major else (160, 160, 160), width=1)
+        if major and Y &gt; 20: d.rectangle([1, Y + 2, 31, Y + 19], fill=(255, 255, 255)); d.text((3, Y + 2), str(gy), fill=(0, 0, 0), font=f)
+    for name in names:
+        b = face[name]
+        d.rectangle([(b[0] - crop[0]) * k, (b[1] - crop[1]) * k, (b[2] - crop[0]) * k, (b[3] - crop[1]) * k], outline=COLS[name], width=3)
+    return pv
+
+
+def preview(path, face, out):
+    &quot;&quot;&quot;out:顔の全体(細い線 10 画素、黒い線と数字は 50 ごと)。
+    out の名前に _zoom を足した絵:左目・右目・口の拡大(細い線 5 画素、黒い線と数字は 20 ごと)&quot;&quot;&quot;
+    im = Image.open(path).convert(&#x27;RGBA&#x27;)
+    img = Image.new(&#x27;RGBA&#x27;, im.size, (255, 255, 255, 255)); img.alpha_composite(im); img = img.convert(&#x27;RGB&#x27;)
+    D = (face[&#x27;eye_r&#x27;][0] + face[&#x27;eye_r&#x27;][2]) / 2 - (face[&#x27;eye_l&#x27;][0] + face[&#x27;eye_l&#x27;][2]) / 2
+    cx = (face[&#x27;eye_l&#x27;][0] + face[&#x27;eye_r&#x27;][2]) / 2; cy = (face[&#x27;eye_l&#x27;][1] + face[&#x27;eye_l&#x27;][3]) / 2
+    clip = lambda c: (max(0, int(c[0])), max(0, int(c[1])), min(im.width, int(c[2])), min(im.height, int(c[3])))
+    if not face.get(&#x27;eyes_found&#x27;, True) and not face.get(&#x27;fixed&#x27;):
+        # 目が見つからなかった:見当の枠で切り出すと顔が外れるので、絵の全体に目盛りを付けて出す(細い線 10 画素、数字は 50 ごと)
+        panel(img, face, (0, 0, im.width, im.height), 1600, 10, 50, COLS).save(out)
+        zp = Path(out).with_name(Path(out).stem + &#x27;_zoom.png&#x27;)
+        if face.get(&#x27;face_box&#x27;):                              # 肌のかたまりの上半分を拡大(顔のことが多い)
+            x0, y0, x1, y1 = face[&#x27;face_box&#x27;]; fw = x1 - x0
+            panel(img, face, clip((x0 - 0.1 * fw, y0, x1 + 0.1 * fw, y0 + 1.1 * fw)), 1400, 5, 20, COLS).save(zp)
+        return zp
+    panel(img, face, clip((cx - 1.0 * D, cy - 0.6 * D, cx + 1.0 * D, cy + 1.1 * D)), 1400, 10, 50, COLS).save(out)
+    zooms = []
+    for name in (&#x27;eye_l&#x27;, &#x27;eye_r&#x27;, &#x27;mouth&#x27;):
+        b = face[name]; c = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        z = panel(img, face, clip((c[0] - 0.42 * D, c[1] - 0.3 * D, c[0] + 0.42 * D, c[1] + 0.3 * D)), 700, 5, 20, [name])
+        d = ImageDraw.Draw(z); d.rectangle([0, z.height - 22, 330, z.height], fill=(255, 255, 255))
+        d.text((6, z.height - 20), f&#x27;{name} {b}&#x27;, fill=COLS[name], font=font(15))
+        zooms.append(z)
+    hz = max(z.height for z in zooms)
+    sheet = Image.new(&#x27;RGB&#x27;, (1400 + 8, hz * 2 + 8), &#x27;white&#x27;)
+    for i, z in enumerate(zooms): sheet.paste(z, ((i % 2) * 708, (i // 2) * (hz + 8)))
+    zp = Path(out).with_name(Path(out).stem + &#x27;_zoom.png&#x27;)
+    sheet.save(zp)
+    return zp
+
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;image&#x27;); ap.add_argument(&#x27;--out&#x27;, default=&#x27;face.json&#x27;); ap.add_argument(&#x27;--preview&#x27;, default=&#x27;face_preview.png&#x27;)
+    ap.add_argument(&#x27;--redraw&#x27;, action=&#x27;store_true&#x27;, help=&#x27;探し直さず、いまの face.json の枠で確かめる絵だけ描き直す(手で直したあとに使う)&#x27;)
+    a = ap.parse_args()
+    if a.redraw:
+        f = json.load(open(a.out)); f[&#x27;fixed&#x27;] = True       # 手で直した枠:枠のまわりを切り出して描く
+    else:
+        f = find(a.image)
+        json.dump(f, open(a.out, &#x27;w&#x27;), ensure_ascii=False, indent=1)
+    zp = preview(a.image, f, a.preview)
+    print(json.dumps(f, ensure_ascii=False))
+    if not f.get(&#x27;eyes_found&#x27;, True): print(&#x27;注意: 目が自動で見つからず、3 つの枠を見当で置きました。確かめる絵の目盛りを読んで、face.json の eye_l・eye_r・mouth を書き直してください&#x27;)
+    elif not f.get(&#x27;mouth_found&#x27;, True): print(&#x27;注意: 口の線が見つからず、目の位置から見当で置きました。確かめる絵を見て直してください&#x27;)
+    print(f&#x27;→ {a.out} / 確かめる絵 {a.preview}(全体)と {zp}(拡大)。必ず見る。ずれていたら face.json を直して --redraw&#x27;)
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/key_bg.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;単色の背景で描いたキャラの絵から背景を抜き、透過 PNG(セル)にする。
+
+  python3 key_bg.py in.png out.png [--lo 28 --hi 70] [--no-holes] [--choke 1] [--check check.png]
+
+背景の色は画像の縁から拾う(緑でも青でも灰色でもよい。キャラに使っていない色にする)。
+- 縁とつながった背景を抜く。髪と首のあいだのような「囲まれた背景」も、背景の色にごく近ければ抜く(--no-holes で止める)
+- 縁を 1 画素内側へ削る(--choke 0 で止める。細い髪の先は少しやせる)
+- 縁の半透明の所は、混ざった背景の色を引いて元の色に戻す(抜け残りの色を減らす)
+- --check を付けると、赤紫の地に重ねた絵を書き出す。抜け残り・抜けすぎを目で確かめる
+要るもの: Python 3、Pillow、numpy
+&quot;&quot;&quot;
+import argparse
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+
+def key(src, dst, lo=28.0, hi=70.0, holes=True, choke=1):
+    im = np.asarray(Image.open(src).convert(&#x27;RGB&#x27;)).astype(np.float32)
+    H, W = im.shape[:2]
+    edge = np.concatenate([im[:6].reshape(-1, 3), im[-6:].reshape(-1, 3),
+                           im[:, :6].reshape(-1, 3), im[:, -6:].reshape(-1, 3)])
+    bg = np.median(edge, axis=0)
+    d = np.sqrt(((im - bg) ** 2).sum(-1))            # 背景の色からの距離
+    soft = np.clip((d - lo) / (hi - lo), 0, 1)       # 0=背景 1=人物
+    m = Image.fromarray(((d &lt; hi) * 255).astype(np.uint8)).copy()
+    seeds = [(x, 0) for x in range(0, W, 8)] + [(x, H - 1) for x in range(0, W, 8)] + \
+            [(0, y) for y in range(0, H, 8)] + [(W - 1, y) for y in range(0, H, 8)]
+    if holes:                                        # 囲まれた背景:背景の色に近い画素が 3×3 でまとまっている所から広げる(髪の束のすき間の細い所も)
+        core = np.asarray(Image.fromarray(((d &lt; lo * 1.3) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) &gt; 0
+        ys, xs = np.nonzero(core[::2, ::2])
+        seeds += [(int(x) * 2, int(y) * 2) for x, y in zip(xs, ys)]
+    for x, y in seeds:
+        if m.getpixel((x, y)) == 255:
+            ImageDraw.floodfill(m, (x, y), 128, thresh=0)
+    conn = np.asarray(m) == 128                      # 背景とみなす範囲
+    a = Image.fromarray((np.where(conn, soft, 1.0) * 255).astype(np.uint8))
+    for _ in range(choke):                           # 縁を 1 画素ずつ内側へ削る(輪郭の線に混ざった背景の色を落とす)
+        a = a.filter(ImageFilter.MinFilter(3))
+    a = np.asarray(a.filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255.0
+    # 縁のすぐ内側(3 画素)に残った、背景の色に近い画素を消す(髪のまとまりの境目などに残る細い筋)
+    out_m = Image.fromarray(((a &lt; 0.5) * 255).astype(np.uint8))
+    for _ in range(3): out_m = out_m.filter(ImageFilter.MaxFilter(3))
+    band = (np.asarray(out_m) &gt; 0) &amp; (a &gt;= 0.5)
+    a = np.where(band, a * np.clip((d - lo) / (hi * 1.6 - lo), 0, 1), a)
+    # 半透明の縁から背景の色を引く(見えている色 = 元の色×a + 背景×(1-a))
+    aa = np.clip(a, 0.25, 1)[..., None]
+    rgb = np.where(a[..., None] &lt; 0.999, (im - bg * (1 - aa)) / aa, im).clip(0, 255)
+    out = np.dstack([rgb, a[..., None] * 255]).clip(0, 255).astype(np.uint8)
+    Image.fromarray(out, &#x27;RGBA&#x27;).save(dst)
+    return bg, float((a &gt; 0.5).mean())
+
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser(description=&#x27;単色の背景を抜いて透過 PNG にする&#x27;)
+    ap.add_argument(&#x27;src&#x27;); ap.add_argument(&#x27;dst&#x27;)
+    ap.add_argument(&#x27;--lo&#x27;, type=float, default=28, help=&#x27;これより背景の色に近い所は完全に抜く&#x27;)
+    ap.add_argument(&#x27;--hi&#x27;, type=float, default=70, help=&#x27;これより遠い所は完全に残す&#x27;)
+    ap.add_argument(&#x27;--no-holes&#x27;, action=&#x27;store_true&#x27;, help=&#x27;囲まれた背景(髪と首のあいだ等)を抜かない&#x27;)
+    ap.add_argument(&#x27;--choke&#x27;, type=int, default=1, help=&#x27;縁を内側へ削る画素数&#x27;)
+    ap.add_argument(&#x27;--check&#x27;, help=&#x27;赤紫の地に重ねた確かめ用の絵を書き出す&#x27;)
+    a = ap.parse_args()
+    bg, cover = key(a.src, a.dst, a.lo, a.hi, not a.no_holes, a.choke)
+    if max(bg) - min(bg) &lt; 40:
+        print(&#x27;注意: 背景が白・灰色・黒に近い色です。白目・光の点・白い服・銀髪が一緒に抜けたり、髪のすき間に背景が残ったりします。&#x27;
+              &#x27;キャラに使っていない濃い色(緑・青・赤紫)の単色背景で描き直すのが確実です&#x27;)
+    print(f&#x27;背景の色 RGB={tuple(int(v) for v in bg)}  人物が占める割合={cover:.0%}  → {a.dst}&#x27;)
+    if a.check:
+        im = Image.open(a.dst); base = Image.new(&#x27;RGBA&#x27;, im.size, (255, 0, 255, 255)); base.alpha_composite(im)
+        base.convert(&#x27;RGB&#x27;).save(a.check); print(f&#x27;確かめる絵 → {a.check}&#x27;)
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/make_cels.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;キャラの絵 1 枚と face.json から、口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替え用のセルを作る。
+
+  python3 make_cels.py chara.png --face face.json --out cels/
+
+元の絵は「口=閉」「目=開」としてそのまま使う。ほかは、元の口・目を肌の色で埋めてから、コードで描く。
+できた 6 通りを cels/cels_sheet.png に並べるので、必ず見て確かめる。
+要るもの: Python 3、Pillow、numpy
+&quot;&quot;&quot;
+import argparse, json
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageChops, ImageFilter
+from celutil import load_rgba, fill, dilate, feather_alpha, label
+
+SS = 4   # 描くときの拡大(縁のギザギザを減らす)
+
+
+def patch_rect(box, padx, pady, W, H):
+    return [max(0, int(box[0] - padx)), max(0, int(box[1] - pady)), min(W, int(box[2] + padx)), min(H, int(box[3] + pady))]
+
+
+def skin_dist(p, skin):
+    &quot;&quot;&quot;肌の色からの距離。skin が色の並び(明るい肌と、影の肌)なら、近いほうまでの距離&quot;&quot;&quot;
+    tones = np.array(skin, np.float32).reshape(-1, 3)
+    return np.min([np.sqrt(((p - t) ** 2).sum(-1)) for t in tones], axis=0)
+
+
+def shadow_skin(rgb, face, op):
+    &quot;&quot;&quot;顔の中の「影の肌」の色を探す(肌と色あいが近くて暗い、平らな色)。無ければ None&quot;&quot;&quot;
+    x0, y0, x1, y1 = face[&#x27;face_box&#x27;]; skin = np.array(face[&#x27;skin&#x27;], np.float32)
+    p = rgb[y0:y1, x0:x1]; o = op[y0:y1, x0:x1]
+    d = np.sqrt(((p - skin) ** 2).sum(-1))
+    ratio = p / np.maximum(skin, 1)                               # 影=肌に 0.55〜0.9 倍をかけた色
+    m = o &amp; (d &gt; 40) &amp; (ratio.max(-1) &lt; 0.95) &amp; (ratio.min(-1) &gt; 0.45) &amp; ((ratio.max(-1) - ratio.min(-1)) &lt; 0.22)
+    if m.sum() &lt; 0.01 * o.sum(): return None
+    q = (p[m] // 8).astype(np.int32); keys = q[:, 0] * 1024 + q[:, 1] * 32 + q[:, 2]
+    vals, cnt = np.unique(keys, return_counts=True)
+    top = vals[np.argmax(cnt)]
+    return [float(v) for v in np.median(p[m][keys == top], axis=0)]
+
+
+def erase(rgb, rect, box, skin, thr=40, grow=2, seeded=False, op=None):
+    &quot;&quot;&quot;rect の中で、box の中の「肌でない所」を周りの肌で埋める。返り値: 埋めた絵(rect の大きさ)と、埋めた所。
+    seeded=True のときは、box の中央とつながっている所だけを埋める(枠に入りこんだ髪や耳の線を消さないため)&quot;&quot;&quot;
+    x0, y0, x1, y1 = rect
+    p = rgb[y0:y1, x0:x1].copy()
+    d = skin_dist(p, skin)
+    bx0, by0, bx1, by1 = max(0, box[0] - x0), max(0, box[1] - y0), box[2] - x0, box[3] - y0
+    inbox = np.zeros(p.shape[:2], bool); inbox[by0:by1, bx0:bx1] = True
+    # 白目(白に近く色みのない所)は、肌の色に近くても肌ではない(肌として残すと、閉じた目に白い跡が残る)
+    whiteish = (p.min(-1) &gt; 232) &amp; ((p.max(-1) - p.min(-1)) &lt; 24)
+    d = np.where(whiteish, np.maximum(d, thr + 30), d)
+    hole = (d &gt; thr) &amp; inbox
+    opq = np.ones(p.shape[:2], bool) if op is None else op[y0:y1, x0:x1]
+    hole &amp;= ~dilate(~opq, 4)                       # 透明な所と、顔の輪郭の線(透明な所から 4 画素)は埋めない(横顔に近い絵で輪郭が消えるのを防ぐ)
+    if seeded:
+        # 枠を上下に突き抜ける「肌でない所」(髪・顔の輪郭)は目ではないので、埋めない
+        nons = d &gt; thr
+        for x in range(bx0, min(bx1, p.shape[1])):
+            col_ = nons[:, x]
+            if col_[0]:
+                e = np.argmin(col_) if not col_.all() else len(col_)
+                hole[:e, x] = False
+            if col_[-1]:
+                e = np.argmin(col_[::-1]) if not col_.all() else len(col_)
+                hole[len(col_) - e:, x] = False
+        seed = np.zeros_like(inbox)
+        w, h = bx1 - bx0, by1 - by0
+        seed[by0 + int(h * 0.2):by1 - int(h * 0.2), bx0 + int(w * 0.25):bx1 - int(w * 0.25)] = True
+        lab, comps = label(hole)
+        keep = set(np.unique(lab[seed &amp; hole])) - {0}
+        hole = np.isin(lab, list(keep))
+    lab, comps = label(~hole)                      # 目の中に囲まれた肌に近い色(白目の影など)も埋める
+    H, W = hole.shape
+    for c in comps:
+        bx = c[&#x27;box&#x27;]
+        if bx[0] &gt; 0 and bx[1] &gt; 0 and bx[2] &lt; W and bx[3] &lt; H: hole |= lab == c[&#x27;id&#x27;]
+    hole = dilate(hole, grow)
+    src = (d &lt;= min(thr, 26)) &amp; ~hole &amp; opq          # 埋める色のもとは、肌の色にごく近い所だけ(白目の影の灰色を拾わない)
+    if src.sum() &lt; 20: src = (d &lt;= thr) &amp; ~hole &amp; opq
+    out = fill(p, hole, src)
+    tones = np.array(skin, np.float32).reshape(-1, 3)
+    if len(tones) &gt; 1:
+        # 影のある顔:埋めた所を「明るい肌」か「影の肌」の近いほうへそろえる(2 色がにじんで混ざると、汚れに見える)。境目は 1 画素だけぼかす
+        dd = np.stack([np.sqrt(((out - t) ** 2).sum(-1)) for t in tones])
+        snap = tones[np.argmin(dd, axis=0)]
+        sm = np.asarray(Image.fromarray(snap.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))).astype(np.float32)
+        out[hole] = (out[hole] * 0.15 + sm[hole] * 0.85)
+    return out, hole
+
+
+def draw_layer(w, h, fn):
+    im = Image.new(&#x27;RGBA&#x27;, (w * SS, h * SS), (0, 0, 0, 0))
+    fn(ImageDraw.Draw(im), im)
+    return np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32)
+
+
+def over(base_rgb, layer):
+    a = layer[..., 3:4] / 255.0
+    return base_rgb * (1 - a) + layer[..., :3] * a
+
+
+def col(c, a=255):
+    return tuple(int(max(0, min(255, v))) for v in c) + (a,)
+
+
+def mouth_cels(rgb, face, D, neutral_closed=True, op=None):
+    &quot;&quot;&quot;口:元の線を肌で埋め、開いた口を描く。中と開は同じ描き方(線+口の中の色)で、閉 &lt; 中 &lt; 開 の順に大きくする。
+    口の中心=枠の中心、開く向き=下(上あごは動かない)。neutral_closed=True なら「閉」も一文字の線で描き直す&quot;&quot;&quot;
+    H, W = rgb.shape[:2]
+    mb = face[&#x27;mouth&#x27;]; mw = mb[2] - mb[0]; mx = (mb[0] + mb[2]) / 2
+    rect = patch_rect(mb, 0.12 * D, 0.34 * D, W, H)
+    # 口の線と、そのすぐ下の唇の光の点(白い点)も一緒に消す(残ると塗り残しに見える)
+    base, hole = erase(rgb, rect, [mb[0], mb[1], mb[2], int(mb[3] + 0.07 * D)], face[&#x27;skin&#x27;], thr=24, op=op)
+    orig = rgb[rect[1]:rect[3], rect[0]:rect[2]]
+    # 線の色と太さは顔の線に合わせる(顔の中のいちばん暗い色。口だけ線が薄いと、貼ったシールに見える)
+    x0f, y0f, x1f, y1f = face[&#x27;face_box&#x27;]
+    fp = rgb[y0f:y1f, x0f:x1f].reshape(-1, 3); fl = fp.mean(-1)
+    line = fp[fl &lt;= np.percentile(fl, 3)].mean(0)
+    line = np.minimum(line * 0.6 + np.array([60, 25, 25]) * 0.4, np.array([70, 45, 45]))   # 少し赤みのある濃い色
+    skin = np.array(face[&#x27;skin&#x27;], np.float32).reshape(-1, 3)[0]
+    inner = np.array([62, 20, 24]); tongue = np.array([196, 96, 92])
+    w, h = rect[2] - rect[0], rect[3] - rect[1]
+    cx = mx - rect[0]; top = mb[1] + (mb[3] - mb[1]) * 0.5 - rect[1]    # 閉じた口の線の高さ。中・開の上の線もここ(下だけ開く)
+    a_open = float(np.clip(0.32 * mw, 0.10 * D, 0.165 * D))      # 口の半分の幅(閉・中・開で同じ)
+    lw = max(int(2.2 * SS), int(0.016 * D * SS))
+    # 顔の向き:左右の目の幅の差から、奥の側(幅が狭い目の側)を見分け、口の奥の側の半分を短くする
+    wl = face[&#x27;eye_l&#x27;][2] - face[&#x27;eye_l&#x27;][0]; wr = face[&#x27;eye_r&#x27;][2] - face[&#x27;eye_r&#x27;][0]
+    asym = (wr - wl) / max(1, wr + wl)                           # +=画面の左が奥、-=右が奥
+    kl = float(np.clip(1 - max(0, asym) * 1.6, 0.55, 1)); kr = float(np.clip(1 - max(0, -asym) * 1.6, 0.55, 1))
+    # 口のまわりの肌が影の色なら、口の色も同じだけ暗くする(顔の影が口にもかかる)
+    bl = np.asarray(Image.fromarray(base.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(2, 0.03 * D)))).astype(np.float32)
+    shade = np.clip(bl.mean(-1) / max(1.0, skin.mean()), 0.45, 1.0)[..., None]
+
+    def lip(u):                                                  # 上の線(上唇):端から端へ、真ん中がわずかに上
+        return (cx + a_open * u * (kr if u &gt; 0 else kl), top - 0.008 * D * (1 - u * u))
+
+    out = {}
+    for name, hh in ((&#x27;mid&#x27;, 0.075 * D), (&#x27;open&#x27;, 0.2 * D)):     # 中は、開を縦につぶした同じ形
+        def fn(d, im, hh=hh):
+            up = [lip(u) for u in np.linspace(-1, 1, 40)]
+            dn = [(cx + a_open * u * (kr if u &gt; 0 else kl), top + hh * (1 - abs(u) ** 2.2) ** 0.5) for u in np.linspace(1, -1, 60)]
+            pts = [(x * SS, y * SS) for x, y in up + dn]
+            d.polygon(pts, fill=col(inner))
+            m = Image.new(&#x27;L&#x27;, im.size, 0); ImageDraw.Draw(m).polygon(pts, fill=255)
+            tm = Image.new(&#x27;L&#x27;, im.size, 0)                      # 舌(下のほう)
+            ImageDraw.Draw(tm).ellipse([(cx - a_open * 0.62) * SS, (top + hh * 0.5) * SS, (cx + a_open * 0.62) * SS, (top + hh * 1.6) * SS], fill=255)
+            im.paste(Image.new(&#x27;RGBA&#x27;, im.size, col(tongue)), (0, 0), ImageChops.multiply(m, tm))
+            d.line(pts + pts[:2], fill=col(line), width=lw, joint=&#x27;curve&#x27;)
+            d.line([(x * SS, y * SS) for x, y in up], fill=col(line), width=int(lw * 1.3), joint=&#x27;curve&#x27;)   # 上唇の線は少し太く
+        lay = draw_layer(w, h, fn); lay[..., :3] *= shade
+        out[name] = over(base, lay)
+    if neutral_closed:
+        def fn(d, im):
+            d.line([(x * SS, y * SS) for x, y in [lip(u * 0.95) for u in np.linspace(-1, 1, 30)]], fill=col(line), width=int(lw * 1.1), joint=&#x27;curve&#x27;)
+        lay = draw_layer(w, h, fn); lay[..., :3] *= shade
+        out[&#x27;closed&#x27;] = over(base, lay)
+    return rect, out
+
+
+def brow_shift(rgb, face, key, D, dy):
+    &quot;&quot;&quot;目の上の範囲(眉のあたり)を、なめらかに dy 画素下げた絵を返す。眉を探さず、範囲の真ん中ほど大きく・縁では 0 になるように
+    全体をずらすので、髪の影とつながった眉でも動き、継ぎ目が出ない。返り値: 矩形と絵&quot;&quot;&quot;
+    H, W = rgb.shape[:2]
+    eb = face[key]
+    rect = [max(0, int(eb[0] - 0.1 * D)), max(0, int(eb[1] - 0.4 * D)), min(W, int(eb[2] + 0.1 * D)), max(1, eb[1] - 1)]
+    h, w = rect[3] - rect[1], rect[2] - rect[0]
+    if h &lt; 8 or w &lt; 8: return None, None
+    p = rgb[rect[1]:rect[3], rect[0]:rect[2]]
+    wx = np.sin(np.pi * (np.arange(w) + 0.5) / w) ** 2
+    wy = np.sin(np.pi * (np.arange(h) + 0.5) / h) ** 1.5
+    shift = dy * np.outer(wy, wx)                                # その画素を何画素下げるか
+    yy = np.arange(h)[:, None] - shift                           # 元の絵のどの高さを見るか
+    y0 = np.clip(np.floor(yy).astype(int), 0, h - 1); y1 = np.clip(y0 + 1, 0, h - 1); f = (yy - np.floor(yy))[..., None]
+    xs = np.arange(w)[None, :].repeat(h, 0)
+    return rect, p[y0, xs] * (1 - f) + p[y1, xs] * f
+
+
+def eye_cels(rgb, face, key, D, outer_left, op=None):
+    &quot;&quot;&quot;目:閉=元の目を肌で埋めて、ほぼまっすぐのまぶたの線を描く(笑った目に見えないよう、弧を浅くする)。
+    半=元の上まぶたの形のまま、目の高さの 4 割ぶん下げる(線より上は肌、下は元の目)&quot;&quot;&quot;
+    H, W = rgb.shape[:2]
+    eb = face[key]; ew = eb[2] - eb[0]; eh = eb[3] - eb[1]
+    rect = patch_rect(eb, 0.3 * eh, 0.35 * eh, W, H)
+    base, hole = erase(rgb, rect, eb, face[&#x27;skin&#x27;], seeded=True, op=op)
+    orig = rgb[rect[1]:rect[3], rect[0]:rect[2]]
+    # 消し残しをなくす:目の近くの白い点(光・白目のかけら)と、目のすぐ上の二重の線(細い線)も埋める
+    dsk = skin_dist(orig, face[&#x27;skin&#x27;])
+    near = dilate(hole, max(2, int(0.05 * D)))
+    white = (orig.min(-1) &gt; 235) &amp; (dsk &gt; 30) &amp; near
+    lab_, comps_ = label((dsk &gt; 40) &amp; ~hole)
+    crease = np.zeros_like(hole)
+    hh_, ww_ = hole.shape; ytop_box = eb[1] - rect[1]
+    for c in comps_:
+        bx = c[&#x27;box&#x27;]
+        thin = (bx[3] - bx[1]) &lt; 0.07 * D and (bx[2] - bx[0]) &gt; 0.08 * D
+        inside = bx[0] &gt; 0 and bx[1] &gt; 0 and bx[2] &lt; ww_ and bx[3] &lt; hh_
+        # 二重の線=目の枠の上の端のすぐ近く(上へ 14%・下へ 12% まで)にある細い線。眉はもっと上にあるので入らない
+        if thin and inside and bx[1] &gt;= ytop_box - 0.14 * D and bx[3] &lt;= ytop_box + 0.12 * D: crease |= lab_ == c[&#x27;id&#x27;]
+    extra = dilate(white | crease, 2) &amp; ~hole
+    if extra.any():
+        base = fill(base, extra, (dsk &lt;= 26) &amp; ~extra &amp; ~hole)
+    hole_draw = hole | extra
+    px = orig[hole]; lum = px.mean(-1)
+    lash = px[lum &lt;= np.percentile(lum, 10)].mean(0)
+    w, h = rect[2] - rect[0], rect[3] - rect[1]
+    x0 = eb[0] - rect[0]; y0 = eb[1] - rect[1]
+    xs = np.flatnonzero(hole.any(0)); ex0, ex1 = (xs[0], xs[-1]) if len(xs) else (x0, x0 + ew)
+    # 目の上の輪郭(列ごとのいちばん上)と下の端。ならしてから使う
+    cols_ = np.arange(ex0, ex1 + 1)
+    ytop = np.array([np.flatnonzero(hole[:, x])[0] if hole[:, x].any() else np.nan for x in cols_], np.float32)
+    ybot_all = np.array([np.flatnonzero(hole[:, x])[-1] if hole[:, x].any() else np.nan for x in cols_], np.float32)
+    ok = ~np.isnan(ytop); ytop_raw = ytop.copy()
+    ytop = np.interp(cols_, cols_[ok], ytop[ok]); ybot = float(np.nanpercentile(ybot_all, 85))
+    k = max(3, int(len(cols_) * 0.15)) | 1                    # ならしは弱く(目尻のはね上げの形を残す)
+    pad = np.pad(ytop, k // 2, mode=&#x27;edge&#x27;)
+    ytop = np.array([np.median(pad[i:i + k]) for i in range(len(cols_))])
+    ytop = np.convolve(np.pad(ytop, k // 2, mode=&#x27;edge&#x27;), np.ones(k) / k, mode=&#x27;valid&#x27;)
+    ytop_min = float(ytop.min())
+
+    def band(curve, tmax):
+        def fn(d, im):
+            up, dn = [], []
+            n = len(curve)
+            for i, (x, y) in enumerate(curve):
+                u = i / max(1, n - 1); uo = u if outer_left else 1 - u          # 0=目尻 1=目頭
+                t = tmax * (0.45 + 0.55 * np.sin(np.pi * min(1, uo * 0.8 + 0.2)) ** 0.7)
+                up.append((x * SS, (y - t * 0.5) * SS)); dn.append((x * SS, (y + t * 0.5) * SS))
+            d.polygon(up + dn[::-1], fill=col(lash))
+        return fn
+
+    # 閉:下まぶたの少し上に、浅くたわんだ線(たわみは目の高さの 6%)。目尻に短いまつげ 2 本
+    yl = y0 + 0.74 * eh
+    us = np.linspace(0.04, 0.96, 50)
+    # 目の傾き(顔が傾いた絵):目の上下の真ん中の高さが、左右でどれだけ違うかから求め、閉じた線も同じだけ傾ける
+    mid_y = (ytop + np.interp(cols_, cols_[ok], np.nan_to_num(ybot_all[ok], nan=ybot))) / 2 if ok.sum() &gt; 4 else None
+    slope = float(np.clip(np.polyfit(cols_[ok], ((ytop_raw[ok] + ybot_all[ok]) / 2), 1)[0], -0.4, 0.4)) if ok.sum() &gt; 8 else 0.0
+    xc = (ex0 + ex1) / 2
+    ccurve = [(ex0 + u * (ex1 - ex0), yl + slope * (ex0 + u * (ex1 - ex0) - xc) + 0.06 * eh * (1 - (2 * u - 1) ** 2)) for u in us]
+
+    shadow = np.array(face[&#x27;skin&#x27;], np.float32).reshape(-1, 3)[0] * np.array([0.86, 0.76, 0.76])    # まぶたの影の色(肌を少し暗く赤く)
+
+    def closed(d, im):
+        # まぶたのふくらみ:線の上に、うすい影の帯(上へ向かって消える)
+        up = [(x * SS, (y - 0.10 * eh) * SS) for x, y in ccurve]; dn = [(x * SS, y * SS) for x, y in ccurve]
+        d.polygon(up + dn[::-1], fill=col(shadow, 90))
+        band(ccurve, max(2.5, 0.024 * D))(d, im)
+        sgn = -1 if outer_left else 1
+        for u, ln in ((0.05, 0.11), (0.17, 0.08)):
+            uu = u if outer_left else 1 - u
+            x, y = ccurve[int(uu * (len(ccurve) - 1))]
+            d.line([x * SS, y * SS, (x + sgn * ln * eh * 0.7) * SS, (y + ln * eh) * SS], fill=col(lash), width=int(max(2, 0.012 * D) * SS))
+    cbase = base
+    tones = np.array(face[&#x27;skin&#x27;], np.float32).reshape(-1, 3)
+    if len(tones) &gt; 1:
+        # 開いた目のための影(まぶたの上下・目頭の影)が、閉じた目に残らないようにする:
+        # 目の枠のまわり(両目の間隔の 8%)の中に収まっている「影の肌」のかたまりを、目のすぐ下の肌の色にそろえる。
+        # 枠の外まで続く大きな影(顔の半分の影・髪の影)はそのまま
+        dl = np.sqrt(((base - tones[0]) ** 2).sum(-1)); ds = np.sqrt(((base - tones[1]) ** 2).sum(-1))
+        shadow_m = (ds &lt; dl) &amp; (ds &lt; 45)
+        g = int(0.08 * D)
+        zone = np.zeros_like(hole); zone[max(0, y0 - g):y0 + eh + g, max(0, x0 - g):x0 + ew + g] = True
+        strip = base[min(h - 1, y0 + eh + 2):min(h, y0 + eh + 2 + max(3, g // 2)), x0:x0 + ew].reshape(-1, 3)
+        if len(strip):
+            below = tones[int(np.argmin([np.sqrt(((np.median(strip, axis=0) - t) ** 2).sum()) for t in tones]))]
+            lab_s, comps_s = label(shadow_m)
+            fix = np.zeros_like(hole)
+            for c in comps_s:
+                m = lab_s == c[&#x27;id&#x27;]
+                bx = c[&#x27;box&#x27;]; inside = bx[0] &gt; 0 and bx[1] &gt; 0 and bx[2] &lt; w and bx[3] &lt; h      # この切り出しの外まで続く影は触らない
+                if inside and (m &amp; zone).sum() &gt;= 0.85 * m.sum() and (m &amp; near).any(): fix |= dilate(m, 2)
+            if fix.any() and not np.allclose(below, tones[1]):
+                fm = np.asarray(Image.fromarray((fix * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))).astype(np.float32)[..., None] / 255.0
+                cbase = base * (1 - fm) + below * fm
+    out = {&#x27;closed&#x27;: over(cbase, draw_layer(w, h, closed))}
+
+    # 半:元の上まぶたの形を、そのまま下へ(下の端は越えない)
+    shift = 0.42 * (ybot - ytop_min)
+    hcurve = [(float(x), float(min(y + shift, ybot - 2))) for x, y in zip(cols_, ytop)]
+    hcurve = [(hcurve[0][0] - 3, hcurve[0][1])] + hcurve + [(hcurve[-1][0] + 3, hcurve[-1][1])]
+
+    def above(d, im):
+        d.polygon([(0, 0)] + [(x * SS, y * SS) for x, y in hcurve] + [(w * SS, 0)], fill=(255, 255, 255, 255))
+    m = draw_layer(w, h, above)[..., 3:4] / 255.0
+    half = orig * (1 - m) + base * m
+    out[&#x27;half&#x27;] = over(half, draw_layer(w, h, band(hcurve[1:-1], max(2.5, 0.024 * D))))
+    return rect, out
+
+
+def save_patch(arr, rect, path, f=3):
+    h, w = arr.shape[:2]
+    a = feather_alpha(h, w, f) * 255
+    Image.fromarray(np.dstack([arr, a]).clip(0, 255).astype(np.uint8), &#x27;RGBA&#x27;).save(path)
+
+
+def apply(base, cels, cdir, mouth=&#x27;closed&#x27;, eye=&#x27;open&#x27;):
+    &quot;&quot;&quot;元の絵(RGBA の PIL)に、口と目(と眉)のセルを貼った 1 枚を返す&quot;&quot;&quot;
+    im = base.copy()
+    parts = [(&#x27;mouth&#x27;, mouth), (&#x27;eye_l&#x27;, eye), (&#x27;eye_r&#x27;, eye)] + [(k, eye) for k in (&#x27;brow_l&#x27;, &#x27;brow_r&#x27;) if k in cels]
+    for part, state in parts:
+        f = cels[part][&#x27;files&#x27;].get(state)
+        if f:
+            p = Image.open(Path(cdir) / f).convert(&#x27;RGBA&#x27;)
+            x, y = cels[part][&#x27;rect&#x27;][:2]
+            tmp = Image.new(&#x27;RGBA&#x27;, im.size, (0, 0, 0, 0)); tmp.paste(p, (x, y))
+            a0 = im.getchannel(&#x27;A&#x27;)
+            im = Image.alpha_composite(im, tmp); im.putalpha(a0)     # 元の絵の輪郭(アルファ)は変えない
+    return im
+
+
+def sheet(base, cels, cdir, face, out):
+    D = face[&#x27;eye_r&#x27;][0] - face[&#x27;eye_l&#x27;][0]
+    cx = (face[&#x27;eye_l&#x27;][0] + face[&#x27;eye_r&#x27;][2]) // 2; cy = (face[&#x27;eye_l&#x27;][1] + face[&#x27;eye_l&#x27;][3]) // 2
+    crop = (max(0, int(cx - 1.1 * D)), max(0, int(cy - 0.8 * D)), min(base.width, int(cx + 1.1 * D)), min(base.height, int(cy + 1.5 * D)))
+    combos = [(&#x27;closed&#x27;, &#x27;open&#x27;), (&#x27;mid&#x27;, &#x27;open&#x27;), (&#x27;open&#x27;, &#x27;open&#x27;), (&#x27;closed&#x27;, &#x27;half&#x27;), (&#x27;closed&#x27;, &#x27;closed&#x27;), (&#x27;open&#x27;, &#x27;closed&#x27;)]
+    tw = 400; th = int(tw * (crop[3] - crop[1]) / (crop[2] - crop[0]))
+    sh = Image.new(&#x27;RGB&#x27;, (tw * 3, (th + 22) * 2), &#x27;white&#x27;); d = ImageDraw.Draw(sh)
+    for i, (m, e) in enumerate(combos):
+        im = Image.new(&#x27;RGBA&#x27;, base.size, (255, 255, 255, 255)); im.alpha_composite(apply(base, cels, cdir, m, e))
+        x, y = (i % 3) * tw, (i // 3) * (th + 22)
+        sh.paste(im.crop(crop).resize((tw, th), Image.LANCZOS).convert(&#x27;RGB&#x27;), (x, y + 22))
+        d.text((x + 6, y + 4), f&#x27;mouth={m} eye={e}&#x27;, fill=(0, 0, 0))
+    sh.save(out)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;image&#x27;); ap.add_argument(&#x27;--face&#x27;, default=&#x27;face.json&#x27;); ap.add_argument(&#x27;--out&#x27;, default=&#x27;cels&#x27;)
+    ap.add_argument(&#x27;--keep-closed&#x27;, action=&#x27;store_true&#x27;, help=&#x27;「閉」の口を元の絵のままにする(既定は、中・開と同じ線で一文字に描き直す)&#x27;)
+    ap.add_argument(&#x27;--no-shadow-skin&#x27;, action=&#x27;store_true&#x27;, help=&#x27;顔の影の色を肌として扱わない(影の色の見分けが外れて、髪や頬が茶色く埋まるとき)&#x27;)
+    ap.add_argument(&#x27;--no-brow&#x27;, action=&#x27;store_true&#x27;, help=&#x27;目を閉じるコマで眉を下げない&#x27;)
+    a = ap.parse_args()
+    face = json.load(open(a.face))
+    im = load_rgba(a.image); rgb = im[..., :3]
+    D = (face[&#x27;eye_r&#x27;][0] + face[&#x27;eye_r&#x27;][2]) / 2 - (face[&#x27;eye_l&#x27;][0] + face[&#x27;eye_l&#x27;][2]) / 2
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    for pat in (&#x27;mouth_*.png&#x27;, &#x27;eye_[lr]_*.png&#x27;, &#x27;brow_[lr]_*.png&#x27;):   # 前に作ったセルだけ消す(ほかの絵は消さない)
+        for old in out.glob(pat): old.unlink()
+    cels = {}
+    op = im[..., 3] &gt; 128
+    sh = None if a.no_shadow_skin else shadow_skin(rgb, face, op)
+    if sh is not None:
+        # 髪の色と近いなら、影の肌ではなく髪を拾っている(薄茶・金の髪)。髪を肌として埋めると崩れるので使わない
+        fx0, fy0, fx1, fy1 = face[&#x27;face_box&#x27;]; band = max(8, int(0.15 * (fy1 - fy0)))
+        hp = rgb[max(0, fy0 - band):max(1, fy0), fx0:fx1][op[max(0, fy0 - band):max(1, fy0), fx0:fx1]]
+        if len(hp) &gt; 50 and np.sqrt(((np.median(hp, axis=0) - np.array(sh)) ** 2).sum()) &lt; 50:
+            print(f&#x27;影の肌らしい色 RGB={tuple(int(v) for v in sh)} は髪の色に近いので使いません(髪を肌として埋めないため)&#x27;); sh = None                           # 顔に影の形がある絵:影の肌の色も「肌」として扱う(影の中の目を明るい肌色で埋めない)
+    if sh is not None:
+        print(f&#x27;影の肌の色を見つけました RGB={tuple(int(v) for v in sh)}(目・口を埋めるとき、影の所は影の色で埋めます)&#x27;)
+        face = dict(face, skin=[list(face[&#x27;skin&#x27;]), sh])
+    rect, m = mouth_cels(rgb, face, D, not a.keep_closed, op)
+    cels[&#x27;mouth&#x27;] = {&#x27;rect&#x27;: rect, &#x27;files&#x27;: {&#x27;closed&#x27;: &#x27;mouth_closed.png&#x27; if &#x27;closed&#x27; in m else None, &#x27;mid&#x27;: &#x27;mouth_mid.png&#x27;, &#x27;open&#x27;: &#x27;mouth_open.png&#x27;}}
+    for k, v in m.items(): save_patch(v, rect, out / f&#x27;mouth_{k}.png&#x27;)
+    for key, ol in ((&#x27;eye_l&#x27;, True), (&#x27;eye_r&#x27;, False)):
+        rect, e = eye_cels(rgb, face, key, D, ol, op)
+        cels[key] = {&#x27;rect&#x27;: rect, &#x27;files&#x27;: {&#x27;open&#x27;: None, &#x27;half&#x27;: f&#x27;{key}_half.png&#x27;, &#x27;closed&#x27;: f&#x27;{key}_closed.png&#x27;}}
+        for k, v in e.items(): save_patch(v, rect, out / f&#x27;{key}_{k}.png&#x27;)
+        if not a.no_brow:                                    # 閉じるコマで眉のあたりをわずかに下げる(半=1 段、閉=2 段)
+            bk = key.replace(&#x27;eye&#x27;, &#x27;brow&#x27;); files = {&#x27;open&#x27;: None}
+            step = max(1.0, 0.014 * D)
+            for st, dy in ((&#x27;half&#x27;, step), (&#x27;closed&#x27;, 2 * step)):
+                tmp = rgb.copy(); tmp[rect[1]:rect[3], rect[0]:rect[2]] = e[st]      # その状態の目を貼った絵から作る(目のセルの上の端と食い違わない)
+                br, bimg = brow_shift(tmp, face, key, D, dy)
+                if br is None: break
+                save_patch(bimg, br, out / f&#x27;{bk}_{st}.png&#x27;, f=1); files[st] = f&#x27;{bk}_{st}.png&#x27;
+            if len(files) == 3: cels[bk] = {&#x27;rect&#x27;: br, &#x27;files&#x27;: files}
+    if (&#x27;brow_l&#x27; in cels) != (&#x27;brow_r&#x27; in cels):             # 片方の眉だけ動くと変なので、両方見つかったときだけ動かす
+        cels.pop(&#x27;brow_l&#x27;, None); cels.pop(&#x27;brow_r&#x27;, None)
+    json.dump(cels, open(out / &#x27;cels.json&#x27;, &#x27;w&#x27;), indent=1)
+    sheet(Image.open(a.image).convert(&#x27;RGBA&#x27;), cels, out, face, out / &#x27;cels_sheet.png&#x27;)
+    print(f&#x27;セルと cels.json → {out}/  確かめる絵 {out}/cels_sheet.png&#x27;)
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/render_cels.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;タイムシート(CSV)に沿って、口と目のセルを差し替えたキャラだけの連番 PNG(透過)を書き出す。確かめ用の mp4 も作れる。
+
+  python3 render_cels.py chara.png --cels cels/ --sheet sheet.csv --out frames/ [--mp4 check.mp4 --audio voice.wav --bg &quot;#7f8fa0&quot;]
+
+要るもの: Python 3、Pillow、numpy、ffmpeg(mp4 を作るときだけ)
+&quot;&quot;&quot;
+import argparse, csv, json, shutil, subprocess
+from pathlib import Path
+from PIL import Image
+from make_cels import apply
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;image&#x27;); ap.add_argument(&#x27;--cels&#x27;, default=&#x27;cels&#x27;); ap.add_argument(&#x27;--sheet&#x27;, default=&#x27;sheet.csv&#x27;)
+    ap.add_argument(&#x27;--out&#x27;, default=&#x27;frames&#x27;); ap.add_argument(&#x27;--fps&#x27;, type=int, default=24)
+    ap.add_argument(&#x27;--mp4&#x27;); ap.add_argument(&#x27;--audio&#x27;); ap.add_argument(&#x27;--bg&#x27;, default=&#x27;#7f8fa0&#x27;)
+    a = ap.parse_args()
+    base = Image.open(a.image).convert(&#x27;RGBA&#x27;)
+    cels = json.load(open(Path(a.cels) / &#x27;cels.json&#x27;))
+    rows = list(csv.DictReader(open(a.sheet)))
+    out = Path(a.out)
+    if out.exists(): shutil.rmtree(out)
+    out.mkdir(parents=True)
+    made = {}
+    for i, r in enumerate(rows):
+        key = (r[&#x27;mouth&#x27;], r[&#x27;eye&#x27;])
+        dst = out / f&#x27;{i:05d}.png&#x27;
+        if key not in made:
+            apply(base, cels, a.cels, *key).save(dst); made[key] = dst
+        else:
+            shutil.copyfile(made[key], dst)
+    print(f&#x27;{len(rows)} 枚(絵は {len(made)} 通り)→ {out}/&#x27;)
+    if a.mp4:
+        cmd = [&#x27;ffmpeg&#x27;, &#x27;-y&#x27;, &#x27;-loglevel&#x27;, &#x27;error&#x27;, &#x27;-f&#x27;, &#x27;lavfi&#x27;, &#x27;-i&#x27;, f&#x27;color={a.bg.replace(&quot;#&quot;, &quot;0x&quot;)}:s={base.width}x{base.height}:r={a.fps}&#x27;,
+               &#x27;-framerate&#x27;, str(a.fps), &#x27;-i&#x27;, str(out / &#x27;%05d.png&#x27;)]
+        if a.audio: cmd += [&#x27;-i&#x27;, a.audio]
+        cmd += [&#x27;-filter_complex&#x27;, &#x27;[0][1]overlay=shortest=1,scale=trunc(iw/2)*2:trunc(ih/2)*2&#x27;, &#x27;-c:v&#x27;, &#x27;libx264&#x27;, &#x27;-pix_fmt&#x27;, &#x27;yuv420p&#x27;, &#x27;-crf&#x27;, &#x27;18&#x27;]
+        if a.audio: cmd += [&#x27;-c:a&#x27;, &#x27;aac&#x27;]
+        subprocess.run(cmd + [a.mp4], check=True)
+        print(f&#x27;確かめ用の動画 → {a.mp4}&#x27;)
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-lipsync-blink/timesheet.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;声(wav など)の大きさから、口のタイムシート(コマごとに 閉・中・開)を作り、まばたきを入れて CSV に書く。
+
+  python3 timesheet.py voice.wav --out sheet.csv [--fps 24 --step 3 --seed 1 --tail 0.5]
+  python3 timesheet.py voice.wav --check sheet.csv        # 手で直した CSV と声のずれを測るだけ
+
+CSV の列: frame,time,mouth,eye(mouth = closed/mid/open、eye = open/half/closed)。手で直してよい。
+- 3 コマ撮り(--step 3):口は 3 フレームごとにしか変わらない(24fps なら 1 秒に 8 枚)。2 コマ撮りは --step 2
+- 口の決め方:コマの中でいちばん大きい音量が、声全体の大きいほう(95% 点)の hi 倍より上=開、lo 倍より上=中、下=閉。
+  開が 3 コマ以上続いたら、音量の谷のコマを中にする(口が音に合わせて動いて見える)。声の切れ目の最後の 1 コマは中にして閉じる
+- まばたき:半(2 フレーム)→ 閉(3 フレーム)→ 半(2 フレーム)。2.4〜4.2 秒おき。台詞の切れ目が近ければそこへ寄せる
+- 最後に、声と口のずれを測って書く(声の出だしと口が開くコマの差、声があるのに口が閉じている時間)
+要るもの: Python 3、numpy、ffmpeg(声を読むのに使う)
+&quot;&quot;&quot;
+import argparse, csv, random, subprocess, sys
+import numpy as np
+
+SR = 16000
+
+
+def read_audio(path):
+    r = subprocess.run([&#x27;ffmpeg&#x27;, &#x27;-v&#x27;, &#x27;error&#x27;, &#x27;-i&#x27;, path, &#x27;-f&#x27;, &#x27;s16le&#x27;, &#x27;-ac&#x27;, &#x27;1&#x27;, &#x27;-ar&#x27;, str(SR), &#x27;-&#x27;], capture_output=True)
+    if r.returncode != 0: sys.exit(&#x27;声を読めません: &#x27; + r.stderr.decode()[:300])
+    return np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768.0
+
+
+def frame_rms(x, fps):
+    hop = SR / fps
+    n = int(np.ceil(len(x) / hop))
+    return np.array([np.sqrt(np.mean(x[int(i * hop):int((i + 1) * hop)] ** 2) + 1e-12) for i in range(n)])
+
+
+def mouth_track(rms, step, lo=0.10, hi=0.40):
+    ref = np.percentile(rms, 95)
+    ks = [rms[k:k + step].max() / ref for k in range(0, len(rms), step)]
+    st = [&#x27;open&#x27; if m &gt; hi else &#x27;mid&#x27; if m &gt; lo else &#x27;closed&#x27; for m in ks]
+    i = 0
+    while i &lt; len(st):                                   # 開が続く所は 1 コマおきに中をはさむ
+        if st[i] == &#x27;open&#x27;:
+            j = i
+            while j &lt; len(st) and st[j] == &#x27;open&#x27;: j += 1
+            if j - i &gt;= 3:                               # 音量の谷(音の切れ目)を中にする。谷が無ければ 1 コマおき
+                dips = [k for k in range(i + 1, j - 1) if ks[k] &lt; ks[k - 1] and ks[k] &lt;= ks[k + 1]]
+                if j - i &gt;= 4 and not dips: dips = list(range(i + 1, j - 1, 2))
+                last = -9
+                for k in dips:
+                    if k - last &gt;= 2: st[k] = &#x27;mid&#x27;; last = k
+                k = i                                     # それでも開が 3 コマ続く所は真ん中を中にする
+                while k &lt; j:
+                    if st[k] == &#x27;open&#x27; and k + 2 &lt; j and st[k + 1] == &#x27;open&#x27; and st[k + 2] == &#x27;open&#x27;: st[k + 1] = &#x27;mid&#x27;
+                    k += 1
+            i = j
+        else: i += 1
+    for i in range(1, len(st) - 1):                      # 開 → 閉 と急に閉じる所は、最後の開を中にする(2 コマ以上開いていたとき)
+        if st[i] == &#x27;open&#x27; and st[i + 1] == &#x27;closed&#x27; and st[i - 1] != &#x27;closed&#x27;: st[i] = &#x27;mid&#x27;
+    out = []
+    for s in st: out += [s] * step
+    return out[:len(rms)]
+
+
+def blink_track(mouth, fps, seed, first=(0.8, 1.6), every=(2.4, 4.2)):
+    n = len(mouth); rnd = random.Random(seed)
+    eye = [&#x27;open&#x27;] * n
+    # 台詞の切れ目(口が 0.25 秒以上閉じている所の始まり)
+    gaps = [i for i in range(1, n) if mouth[i] == &#x27;closed&#x27; and mouth[i - 1] != &#x27;closed&#x27;
+            and all(m == &#x27;closed&#x27; for m in mouth[i:i + int(0.25 * fps)])]
+    t = rnd.uniform(*first)
+    while t &lt; n / fps - 0.5:
+        f = int(t * fps)
+        near = [g for g in gaps if abs(g - f) &lt;= 0.5 * fps]
+        if near: f = min(near, key=lambda g: abs(g - f)) + 1
+        for i, s in enumerate([&#x27;half&#x27;] * 2 + [&#x27;closed&#x27;] * 3 + [&#x27;half&#x27;] * 2):
+            if f + i &lt; n: eye[f + i] = s
+        t = f / fps + rnd.uniform(*every)
+    return eye
+
+
+def report(x, mouth, fps):
+    &quot;&quot;&quot;声と口のずれを測る。10 ミリ秒ごとの音量で「声がある」を決め、口のコマと比べる&quot;&quot;&quot;
+    hop = SR // 100
+    r = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2) + 1e-12) for i in range(0, len(x) - hop, hop)])
+    voiced = r &gt; 0.1 * np.percentile(r, 95)
+    onsets = [i for i in range(len(voiced)) if voiced[i] and not voiced[max(0, i - 20):i].any()]
+    diffs = []
+    for i in onsets:
+        # 声の出だしのコマで口がもう開いていれば、その開きの始まり。閉じていれば、そのあと最初に開くコマ。
+        # 前の文の終わりの口(0.15 秒より前から開いたままのもの)は拾わない
+        t = i * 0.01; f = min(len(mouth) - 1, int(t * fps))
+        if mouth[f] != &#x27;closed&#x27;:
+            g = f
+            while g &gt; 0 and mouth[g - 1] != &#x27;closed&#x27;: g -= 1
+            if t - g / fps &gt; 0.15:                       # 前から開いたまま:次に閉じて開く所ではなく「ずれなし」と数える
+                diffs.append(0.0); continue
+            diffs.append(g / fps - t)
+        else:
+            g = next((j for j in range(f, len(mouth)) if mouth[j] != &#x27;closed&#x27;), None)
+            diffs.append(g / fps - t if g is not None else float(&#x27;nan&#x27;))
+    mo = np.array([mouth[min(len(mouth) - 1, int(i * 0.01 * fps))] != &#x27;closed&#x27; for i in range(len(voiced))])
+    print(&#x27;声と口のずれ:&#x27;)
+    for i, d in zip(onsets, diffs): print(f&#x27;  声の出だし {i * 0.01:.2f} 秒 → 口が開く {i * 0.01 + d:.3f} 秒(差 {d:+.3f} 秒)&#x27;)
+    worst = max((abs(d) for d in diffs if d == d), default=0)
+    print(f&#x27;  出だしの差のいちばん大きい値 {worst:.3f} 秒(0.2 秒を超えたら見て分かるずれ)&#x27;)
+    print(f&#x27;  声があるのに口が閉じている {np.sum(voiced &amp; ~mo) * 0.01:.2f} 秒 / 声がないのに口が開いている {np.sum(~voiced &amp; mo) * 0.01:.2f} 秒 / 声がある時間 {voiced.sum() * 0.01:.2f} 秒&#x27;)
+    return worst
+
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;audio&#x27;); ap.add_argument(&#x27;--out&#x27;, default=&#x27;sheet.csv&#x27;)
+    ap.add_argument(&#x27;--fps&#x27;, type=int, default=24); ap.add_argument(&#x27;--step&#x27;, type=int, default=3, help=&#x27;何コマ撮りか(3=1 秒 8 枚)&#x27;)
+    ap.add_argument(&#x27;--seed&#x27;, type=int, default=1, help=&#x27;まばたきの時刻の種&#x27;)
+    ap.add_argument(&#x27;--tail&#x27;, type=float, default=0.0, help=&#x27;声のあとに足す秒数&#x27;)
+    ap.add_argument(&#x27;--lo&#x27;, type=float, default=0.10); ap.add_argument(&#x27;--hi&#x27;, type=float, default=0.40)
+    ap.add_argument(&#x27;--no-blink&#x27;, action=&#x27;store_true&#x27;)
+    ap.add_argument(&#x27;--check&#x27;, help=&#x27;この CSV と声のずれを測るだけ(CSV は書き換えない)&#x27;)
+    a = ap.parse_args()
+    x = read_audio(a.audio)
+    if a.check:
+        rows = list(csv.DictReader(open(a.check)))
+        report(x, [r[&#x27;mouth&#x27;] for r in rows], a.fps); sys.exit(0)
+    rms = frame_rms(x, a.fps)
+    rms = np.concatenate([rms, np.full(int(a.tail * a.fps), 1e-6)])
+    mouth = mouth_track(rms, a.step, a.lo, a.hi)
+    eye = [&#x27;open&#x27;] * len(mouth) if a.no_blink else blink_track(mouth, a.fps, a.seed)
+    with open(a.out, &#x27;w&#x27;, newline=&#x27;&#x27;) as f:
+        w = csv.writer(f); w.writerow([&#x27;frame&#x27;, &#x27;time&#x27;, &#x27;mouth&#x27;, &#x27;eye&#x27;])
+        for i, (m, e) in enumerate(zip(mouth, eye)): w.writerow([i, f&#x27;{i / a.fps:.3f}&#x27;, m, e])
+    nb = sum(1 for i in range(1, len(eye)) if eye[i] == &#x27;closed&#x27; and eye[i - 1] != &#x27;closed&#x27;)
+    print(f&#x27;{len(mouth)} フレーム {len(mouth) / a.fps:.2f} 秒  開={mouth.count(&quot;open&quot;)} 中={mouth.count(&quot;mid&quot;)} 閉={mouth.count(&quot;closed&quot;)}  まばたき {nb} 回  → {a.out}&#x27;)
+    report(x, mouth, a.fps)
+===== ここまで =====
+</pre></div>
+<h2>この動画から出したほかのスキル</h2><div class="sib"><a href="/anime/skills/cel-compose-camera/">セル重ね撮影(背景+キャラを重ねてカメラと撮影処理)</a><span class="bug">⚠ バグ多め</span></div>
+
+<p class="muted">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p>
+</main><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body></html>

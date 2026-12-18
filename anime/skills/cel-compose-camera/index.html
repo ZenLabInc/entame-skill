@@ -1,0 +1,616 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/anime/favicon.ico" sizes="48x48"><link rel="icon" href="/anime/icon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/anime/apple-touch-icon.png">
+<title>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理) (バグ多め) | AIアニメ・漫画スキル研究所</title><style>
+:root{--ink:#1c1917;--accent:#ba0025;--accent-dark:#7a0019;--bg:#fff7f7}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;gap:16px;align-items:center;margin-bottom:24px}header img{width:96px;height:96px}
+h1{font-size:28px;margin:0}h2{font-size:22px;margin:32px 0 12px}a{color:var(--accent-dark)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:16px 0;box-shadow:5px 6px 0 var(--ink)}
+.copy{display:inline-block;background:var(--accent-dark);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:10px 26px;font-size:18px;font-weight:900;cursor:pointer}
+pre{background:#1c1917;color:#fecdd3;border-radius:12px;padding:16px;overflow:auto;max-height:360px;font-size:13px;white-space:pre-wrap}
+ol li{margin:6px 0}.lead{font-size:18px;background:#fdecee;border-radius:12px;padding:12px 16px}.muted{color:#6b7280;font-size:14px}
+.bug{display:inline-block;background:#fde68a;color:#78350f;border:2px solid #b45309;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:900;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.warn{background:#fef3c7;color:#78350f;border:3px solid #b45309;border-radius:14px;padding:12px 16px;margin:12px 0}.warn h2{margin:0 0 6px;font-size:18px;color:#78350f}.warn p{margin:6px 0}
+.sib{margin:8px 0}.sib a{font-weight:700}
+</style></head><body><main>
+<header><a href="/anime/"><img src="/anime/chara.png" alt="一覧へ"></a><div><h1>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理) (バグ多め)</h1><div class="muted"><a href="/anime/">AIアニメ・漫画スキル研究所</a>(YouTube <a href="https://www.youtube.com/@miniboxch">@miniboxch</a>)</div></div></header>
+<div class="warn"><h2><span class="bug">⚠ バグ多め</span> このスキルはバグ多めです</h2><p><b>不安定な所:</b>背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。</p><p><b>どう確かめたか:</b>この回を知らない AI に、別のお題・絵で 3 回ずつ 2 度試させました(直す前の版で 3 回中 2 回、直した版で 3 回中 1 回きれいに通った)。動画は 6 回とも最後まで書き出せ、崩れはどれも背景抜きと端で切れた絵でした。</p><p>動画で作り込んだ部分のうち、まだ安定していない所をそのまま出しています。できたものを必ず目で確かめてから使ってください。</p></div><div class="card"><p>背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。</p>
+<p class="lead">下のボタンでコピーして、<b>Claude Code のチャットに貼り付けて送るだけ</b>で、このスキルが作られます。</p>
+<h2>つかい方</h2><ol><li>「スキルをコピーする」を押す</li><li>Claude Code のチャットに貼り付けて、Enter で送る → Claude Code がスキルを作ります(<code>~/.claude/skills/cel-compose-camera/</code>)</li><li>できたら、Claude Code に「この背景(bg.png)とキャラ(chara.png、緑の背景)を重ねて、ゆっくり寄る 8 秒のアニメのカットにして」と頼む</li></ol>
+<h2>必要なもの(すべて無料)</h2><ul><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul>
+<p><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('t').textContent).then(()=>this.textContent='コピーしました!')">スキルをコピーする</button></p>
+<pre id="t">Claude Code のスキル「cel-compose-camera」を作ってください。
+(このスキルは「バグ多め」です。不安定な所:背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。 使うときは、できたものを必ず目で確かめてください。)
+下の各ファイルを、~/.claude/skills/cel-compose-camera/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
+作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
+
+===== ファイル: ~/.claude/skills/cel-compose-camera/SKILL.md =====
+---
+name: cel-compose-camera
+description: 背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。
+---
+
+# セル重ね撮影(背景+セル+カメラ+撮影処理 → mp4)
+
+TV アニメの撮影と同じ順番で、絵を 1 カットの動画にする。動画生成 AI は使わない。全部この PC の中で動き、費用はかからない。
+
+- **セル処理**:セルの縁を整える → 線の黒をやわらげる → 色を背景の光に寄せる → 光の側の縁を光らせる(リム)→ 光と反対の側を落とす → 背景の明るさを縁ににじませる
+- **ライティング**:背景のぼけ(奥行き)→ 入射光 → にじみ(グロー・ディフュージョン)→ 画面の隅を落とす(パラ・周辺減光)→ 粒子
+- **カメラ**:寄り(zoom)とパン(x・y)。背景はセルより少なく動かす(密着マルチ)。カメラは毎フレーム滑らかに動く
+
+## 要るもの(無料)
+
+```bash
+brew install ffmpeg            # Windows: winget install ffmpeg / Linux: apt install ffmpeg
+python3 -m pip install pillow numpy
+# 確かめる
+ffmpeg -version | head -1 &amp;&amp; python3 -c &quot;import PIL, numpy; print(&#x27;ok&#x27;, PIL.__version__, numpy.__version__)&quot;
+```
+
+Python は 3.9 以上。スクリプトはこの SKILL.md と同じフォルダにある(`compose.py`・`key_bg.py`・`sheet.example.json`)。下の `SKILL_DIR` はそのフォルダの場所に読み替える。
+
+## 入れる物
+
+| 物 | 条件 |
+|---|---|
+| 背景 `bg.png` | 人物のいない絵 1 枚。横長(16:9 でなくてよい。画面いっぱいに敷いて、はみ出しは切る)。幅 1200 画素以上 |
+| セル `chara.png` | 背景が透明の PNG 1 枚。**または**連番 PNG のフォルダ(`00000.png`, `00001.png`…。1 フレーム 1 枚、名前の順に使う。足りないコマは最後の絵で止める)。**頭の上と左右が画像の端で切れていない絵**(傘・帽子のつば・髪・肩が上や横の端で切れた絵は、まっすぐな切り口が写るので使えない。下の端で切れるのはよい)。描くときは頭の上と左右に余白を付ける |
+| 声・音(あれば) | wav・mp3・m4a など。そのまま mp4 に入れる |
+
+キャラの絵が単色の背景つきなら、先に背景を抜く:
+
+```bash
+python3 SKILL_DIR/key_bg.py chara_src.png chara.png --check key_check.png
+```
+
+`key_check.png`(赤紫の地に重ねた絵)を **Read で見て**、(1) 背景の色が残っていないか(髪のすき間・腕と体のあいだ・編み目)、(2) 人物が欠けていないか(瞳・白目・光の点・服)を確かめる。
+
+**キャラは、緑か青(キャラに無い濃い色。赤紫も可)の単色背景で描く。白・灰色・黒の背景は不可**(白目・光の点・白い服・銀髪が一緒に抜け、髪のすき間の白は残る。`key_bg.py` が「注意:」を出す)。画像生成で描くときのタグの例:`simple background, green background`(緑の服・緑の髪のキャラなら `blue background`)。頭の上と左右に余白が要るので `upper body` と書き、`cropped head` などを除く語に入れる。
+
+| 見えること | 直し方 |
+|---|---|
+| 編み目・髪の束のすき間に背景の色が残る | **`--lo` を上げる**(`--lo 40`。背景に近い色を広く背景とみなす)。`--hi` を上げても効かない(`--hi` は縁の半透明の幅) |
+| 輪郭に背景の色の細い縁取り | `--choke 2`(縁を 2 画素削る。細い髪の先はやせる) |
+| 瞳・服など、人物の中の背景に近い色に穴があく | `--no-holes`(縁とつながった背景だけ抜く。囲まれたすき間は残る)。両方は立たないので、穴もすき間も出るなら背景の色を替えて描き直す |
+| 人物の縁が欠ける・薄くなる | `--lo 20 --hi 50` のように下げる |
+| 白い服の影が青っぽく、青の背景と一緒に抜ける | 背景の色を、服の影にも無い色に替えて描き直す(白い服のキャラは緑か赤紫)。抜けた所が画面の外になるよう置くこともできる |
+
+## 手順
+
+1. **タイムシートを書く**。`SKILL_DIR/sheet.example.json` を写して `sheet.json` にし、`duration`(秒)・`cel`(置き場所)・`camera`(カメラの動き)を決める。ほかの項目は消してよい(既定値が入る)
+2. **絵だけ試す**(1 枚 1〜2 秒)。始め・真ん中・終わりの秒をカンマで渡す
+   ```bash
+   python3 SKILL_DIR/compose.py --bg bg.png --cel chara.png --sheet sheet.json --out cut.mp4 --preview 0,4,8
+   ```
+   `cut_preview_00.00s.png`・`cut_preview_04.00s.png`…(秒ごとに別の名前)を **Read で見て**、下の「見る所と直し方」で `sheet.json` を直す。「注意:」が出たら従う
+3. **書き出す**(8〜10 秒のカットで 77〜118 秒かかった。M シリーズの Mac、1 コマ 0.4〜0.5 秒)
+   ```bash
+   python3 SKILL_DIR/compose.py --bg bg.png --cel chara.png --sheet sheet.json --out cut.mp4 --audio voice.wav --stills 0.5,3,6
+   ```
+   mp4 が大きすぎるときは `--crf 23`(粒子 `grain` が強いほど大きくなる)。`--cel` に連番のフォルダを渡すと、口パクなどの動くセルになる。`--stills` の時刻の静止画が `still_00.50s.png` のように mp4 の隣に出る
+4. **確かめる**。静止画を Read で見る。動画の形は次で確かめる(1920×1080・24fps・秒数)
+   ```bash
+   ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of csv=p=0 cut.mp4
+   ```
+
+## タイムシート(sheet.json)の項目
+
+場所は全部「画面に対する割合」(左上が 0,0、右下が 1,1)。
+
+| 項目 | 意味 | 既定 |
+|---|---|---|
+| `size`・`fps`・`duration` | 画面の大きさ・フレーム数・秒数 | 1920×1080・24・6.0 |
+| `bg.blur` | 背景のぼけ(画素)。大きいほど奥に見える。0 でぼかさない | 5 |
+| `bg.flip` | `true` で背景を左右反転する。**キャラの絵に描かれた影の向きと、背景の光の向きを合わせる**ため(影が顔の左にあるなら、光は右から) | false |
+| `bg.depth` | 背景がカメラにつられて動く割合。1=セルと同じ、0=動かない | 0.6 |
+| `cel.x` | セルの左右の中心 | 0.5 |
+| `cel.bottom` | セルの下の端の高さ。1.0 より大きくすると、下が画面の外へ出る(胸から上の絵に使う) | 1.0 |
+| `cel.height` | セルの絵の高さ(画面の高さの何倍か) | 1.0 |
+| `cel.breath`・`breath_period` | 呼吸:セルを縦に伸び縮みさせる量(0.004=0.4%。下の端は止まり、頭が 3〜5 画素上下する)・1 回の秒数。0 で止める。口と目しか動かない止め絵に見えるのを防ぐ | 0.004・3.6 |
+| (目安) | 胸から上の絵:`height` 1.15〜1.25、`bottom` は `height` と同じか少し小さく(頭の上が画面の上の端〜3% に来る)。全身の絵:`height` 0.9、`bottom` 0.98。顔の高さは画面の上から 35〜50% に |
+| `camera` | キーの並び。`t`(秒)・`zoom`(1=等倍)・`x`・`y`(画面の中心に来る場所)。キーのあいだは自動で埋める | 動かない |
+| `camera_ease` | `inout`=ゆっくり始まりゆっくり止まる、`linear`=一定 | inout |
+| `cel_process.choke` | セルの縁を内側へ削る強さ(0〜1)。上げすぎると輪郭の線が消えて、切り抜いた跡に見える | 0.5 |
+| `cel_process.soft` | セルをほんの少しぼかす(画素) | 0.5 |
+| `cel_process.line` | 線の黒を近くの色に寄せる強さ | 0.4 |
+| `cel_process.tint`・`dim` | 色を背景の光に寄せる強さ(寄せる先=背景の平均の色と光の色を半分ずつ)・全体を暗くする量 | 0.7・0.2 |
+| `cel_process.rim`・`rim_width` | 光の側の縁の光の強さ・太さ(画素)。光の来る側の外側の輪郭だけに、光の色をそのまま足すので、黒い髪・暗い服の縁でも見える | 1.0・5 |
+| `cel_process.shade`・`shade_color` | 光と反対の側に乗せる影の強さ・影の色 | 0.7・`#8f7fb0` |
+| `cel_process.light_gain` | 光の側に、光の色をうすく足す強さ(照り返し) | 0.14 |
+| `cel_process.shade_at`・`shade_width` | 影の境目が通る場所(セルの絵の中の割合 `[x, y]`。**顔の中心に合わせる**と、顔に光の側と影の側ができる)・境目のぼけ幅(セルの幅に対する割合) | `[0.5, 0.4]`・0.35 |
+| `cel_process.wrap` | 背景の明るさをセルの縁ににじませる強さ(光の側だけ) | 0.3 |
+| `cel_process.auto` | 背景の明るさに合わせて、`dim`・`tint`・`rim`・`wrap`・`shade` を自動で弱める(昼の明るい背景では 0 倍に近づく。書き出しの最初に「背景の明るさ … 倍」と出る)。`false` で止める | true |
+| `lighting.light` | 光の場所。`&quot;auto&quot;`=背景でいちばん明るい所。`[x, y]`(背景の絵の中の割合)で指定もできる | auto |
+| `lighting.light_color` | 光の色(`&quot;#ffb060&quot;` のように)。書かなければ、光の場所のまわりのにじみの色あいを背景から拾い、彩度を 1.5 倍にする(リム・回り込み・照り返し・入射光がこの色になる) | 背景から |
+| `lighting.flare`・`glow`・`diffusion` | 入射光(主の光源 1 つだけ)・明るい所のにじみ・全体のうすいにじみ | 0.2・0.3・0.18 |
+| `lighting.para`・`vignette` | 光と反対の隅を落とす・四隅を落とす | 0.3・0.25 |
+| `lighting.grain` | 粒子の強さ。0.03 を超えると肌がざらついて見える | 0.012 |
+
+## 見る所と直し方
+
+| 見えること | 直し方 |
+|---|---|
+| セルが背景から浮く(貼ったように見える)・服の色が元の色のまま | `tint` を 0.8〜0.9、`dim` を 0.25〜0.3 に上げる。光の色が白っぽく拾われたときは `lighting.light_color` を書く(夕日 `#ff9a40`、ランプ `#ffb060`) |
+| 縁の光が灰色・紫がかって、切り抜きのにじみに見える | 光の色が背景から正しく拾えていない。`lighting.light_color` を書く。`wrap` を 0.15 に |
+| セルの輪郭に背景の色の縁取り・ギザギザ | `key_bg.py` をやり直す(`--choke 2`) |
+| 輪郭の全部に白っぽい縁が出て、切り抜いた跡に見える | `rim_width` を 3〜4、`wrap` を 0.3 以下に。`choke` を 0.5 より上げない(輪郭の黒い線が消える) |
+| 顔の左右で光の差がない(逆光なのに平らに明るい) | `shade_at` を顔の中心(セルの絵の中の割合)に、`shade_width` を 0.2 前後に |
+| 背景のランプなどに付いた光の筋が、主の光より目立つ | 背景の絵に描かれた光の筋は消せない。背景を描き直す(プロンプトから lens flare・lamp を除く) |
+| 頭や肩がまっすぐ切れて写る(「注意:」が出る) | セルの絵が端で切れている。`cel.height` を大きく、`cel.bottom` を下げて、切れた端を画面の外へ。出せないなら余白のある絵に替える(注意は、切り口が画面の中に写るときだけ出る) |
+| 昼の明るい背景で、輪郭に白い細い線が出る・肌や白い服が青灰色に沈む | `cel_process.auto` が `true` か確かめる(既定)。まだ出るなら `rim` 0.2、`tint` 0.15、`dim` 0 |
+| 光の向きが絵と合わない | `lighting.light` を `[x, y]` で書く。出力の「光の場所」を見て決める |
+| 顔が白く飛ぶ・まぶしい | `flare`・`glow` を 0.2 に下げる |
+| 寄りで酔う・速い | `zoom` の差を 0.1 以内に(10 秒で 1.0 → 1.1 が「ゆっくりした寄り」)。パンは 10 秒で 0.05 まで |
+| 背景の端が切れて黒が出る | 出ない作り(背景は画面の中に収まる所で止まる)。パンが途中で止まって見えたら `zoom` を上げるか、パンを小さく |
+
+## 会話のカットに見える絵にする(素材の選び方)
+
+知らない人に採点させたとき、いちばん点を落としたのは撮影処理ではなく絵の構図だった。
+
+- **カメラ目線の正面・左右対称の胸から上は、会話のカットではなく立ち絵・証明写真に見える**。会話のカットの人物はレンズを見ない。**斜め(3/4)の向きで、画面の外の話し相手を見ている絵**にし、見ている側に余白を空けて置く(`cel.x` を中心からずらす)
+- 顔に影の形がある絵にする(あごの下・髪の影。タグの例:`cel shading, hard shadows, shadow under chin, face shadow`)。影のない平らな顔は、撮影処理で影の色を乗せても素人っぽく見える
+- 入射光は丸いにじみだけ(横に長く伸びるレンズの光の筋は付けない。特定の作品の撮影の雰囲気に寄るため)。背景にも描かせない(除く語:`lens flare, light streak, anamorphic`)
+- 塗りの細かさをそろえる(小物だけ細密で服が走り書き、だと 1 枚の中でばらついて見える)。画像生成で描くなら、タグの例:`upper body, three-quarter view, head turned slightly to the right, both eyes visible, looking to the side, closed mouth, expressionless, anime coloring, flat color, simple cel shading, uniform line weight, clean lineart, simple background, pink background`(背景の色はキャラに使っていない色に)。除く語の例:`looking at viewer, profile, from side, smile, open mouth, hair over eyes`
+- 背景は、光がどちらから来るかが分かる絵を選ぶ。ランプ・レンズフレアが描かれた背景は、主の光と向きが合わず安っぽく見える
+
+## できないこと・注意
+
+- キャラの影を床や壁に落とす処理はない(胸から上のカット向け)
+- セルを途中で動かす(歩く・横切る)ことはできない。動くのはカメラだけ
+- 影は、光と反対の側へ色を乗せるぼかしの影(グラデーション)。鼻や髪の形に沿った影の形は描かない
+- 光は 1 つ。光の色・場所は背景の「いちばん明るい所」から決めるので、明るい所が 2 つある背景では `lighting.light` を書いて決める
+- 絵は自分で描いたもの・使ってよいものを使う。既存の作品の画面やキャラをそのまま使わない
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-compose-camera/compose.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;セル重ね撮影:背景 1 枚+キャラのセル(透過 PNG。1 枚か、連番 PNG のフォルダ)を、タイムシート(JSON)に沿って
+カメラを動かしながら重ね、撮影処理(セル処理 → ライティング)をかけて mp4 に書き出す。
+
+  python3 compose.py --bg bg.png --cel chara.png --sheet sheet.json --out cut.mp4 [--audio voice.wav] [--stills 0.5,3,6]
+  python3 compose.py --bg bg.png --cel chara.png --sheet sheet.json --out cut.mp4 --preview 0,4,8   # その秒の絵だけ(cut_preview_00.00s.png …)
+
+撮影は 2 段:
+  セル処理   … セルの縁を整える・線の黒をやわらげる・色を背景の光に寄せる・光の側の縁を光らせる(リム)・
+               光と反対の側を落とす(影のグラデーション)・背景の明るさを縁ににじませる(回り込み)
+  ライティング … 背景のぼけ(奥行き)・入射光・明るい所のにじみ(グロー)・全体のうすいにじみ(ディフュージョン)・
+               画面の隅を落とす(パラ・周辺減光)・粒子
+カメラ:寄り(zoom)とパン(x, y)。背景はセルより少なく動かす(密着マルチ。bg.depth)。
+要るもの: Python 3、Pillow、numpy、ffmpeg
+&quot;&quot;&quot;
+import argparse, hashlib, json, subprocess, sys, time
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageFilter
+
+DEFAULT = {
+    &#x27;size&#x27;: [1920, 1080], &#x27;fps&#x27;: 24, &#x27;duration&#x27;: 6.0,
+    &#x27;bg&#x27;: {&#x27;blur&#x27;: 5, &#x27;depth&#x27;: 0.6, &#x27;flip&#x27;: False},
+    &#x27;cel&#x27;: {&#x27;x&#x27;: 0.5, &#x27;bottom&#x27;: 1.0, &#x27;height&#x27;: 1.0, &#x27;breath&#x27;: 0.004, &#x27;breath_period&#x27;: 3.6},
+    &#x27;camera&#x27;: [{&#x27;t&#x27;: 0, &#x27;zoom&#x27;: 1.0, &#x27;x&#x27;: 0.5, &#x27;y&#x27;: 0.5}],
+    &#x27;camera_ease&#x27;: &#x27;inout&#x27;,
+    &#x27;cel_process&#x27;: {&#x27;choke&#x27;: 0.5, &#x27;soft&#x27;: 0.5, &#x27;line&#x27;: 0.4, &#x27;tint&#x27;: 0.7, &#x27;dim&#x27;: 0.2,
+                    &#x27;rim&#x27;: 1.0, &#x27;rim_width&#x27;: 5, &#x27;light_gain&#x27;: 0.14, &#x27;shade&#x27;: 0.7, &#x27;shade_color&#x27;: &#x27;#8f7fb0&#x27;, &#x27;shade_at&#x27;: [0.5, 0.4], &#x27;shade_width&#x27;: 0.35, &#x27;auto&#x27;: True, &#x27;wrap&#x27;: 0.3},
+    &#x27;lighting&#x27;: {&#x27;light&#x27;: &#x27;auto&#x27;, &#x27;flare&#x27;: 0.2, &#x27;glow&#x27;: 0.3, &#x27;diffusion&#x27;: 0.18, &#x27;para&#x27;: 0.3, &#x27;vignette&#x27;: 0.25, &#x27;grain&#x27;: 0.012},
+}
+CAM0 = {&#x27;zoom&#x27;: 1.0, &#x27;x&#x27;: 0.5, &#x27;y&#x27;: 0.5}
+
+
+def merge(base, over):
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = merge(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return out
+
+
+def ease(u, kind):
+    return u * u * (3 - 2 * u) if kind == &#x27;inout&#x27; else u
+
+
+def camera_at(keys, t, kind):
+    keys = sorted(keys, key=lambda k: k[&#x27;t&#x27;])
+    full = []
+    last = dict(CAM0)
+    for k in keys:
+        last = {**last, **{n: k[n] for n in CAM0 if n in k}}; full.append({&#x27;t&#x27;: k[&#x27;t&#x27;], **last})
+    if t &lt;= full[0][&#x27;t&#x27;]: return full[0]
+    for a, b in zip(full, full[1:]):
+        if t &lt;= b[&#x27;t&#x27;]:
+            u = ease((t - a[&#x27;t&#x27;]) / max(1e-6, b[&#x27;t&#x27;] - a[&#x27;t&#x27;]), kind)
+            return {n: a[n] * (1 - u) + b[n] * u for n in CAM0}
+    return full[-1]
+
+
+def view(img, W, H, zoom, cx, cy, s, ox, oy, ys=1.0):
+    &quot;&quot;&quot;世界(画面と同じ大きさの座標)に置いた絵を、カメラ越しに W×H へ写す。s=絵の拡大率、ox,oy=絵の左上の世界座標&quot;&quot;&quot;
+    sy = s * ys                                               # ys=縦だけの伸び縮み(呼吸)。下の端を止めて上が動く
+    oy = oy + img.height * (s - sy)
+    a = 1 / (zoom * s); e = 1 / (zoom * sy)
+    c = (cx * W - W / 2 / zoom - ox) / s
+    f = (cy * H - H / 2 / zoom - oy) / sy
+    return img.transform((W, H), Image.AFFINE, (a, 0, c, 0, e, f), resample=Image.BICUBIC)
+
+
+def blur(arr01, r):
+    &quot;&quot;&quot;0〜1 の配列(H×W か H×W×3)をぼかす&quot;&quot;&quot;
+    im = Image.fromarray((np.clip(arr01, 0, 1) * 255).astype(np.uint8))
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255.0
+
+
+def lum(rgb):
+    return rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+
+
+def light_color(bg_small, lx, ly):
+    &quot;&quot;&quot;光の色:光の場所のまわり(大きくぼかした背景)の色あい。芯は白く飛んでいることが多いので、まわりのにじみから取り、彩度を 1.5 倍にする&quot;&quot;&quot;
+    a = np.asarray(bg_small.filter(ImageFilter.GaussianBlur(bg_small.width / 6))).astype(np.float32) / 255.0
+    y = min(a.shape[0] - 1, max(0, int(ly * a.shape[0]))); x = min(a.shape[1] - 1, max(0, int(lx * a.shape[1])))
+    c = a[y, x]; g = c.mean()
+    c = np.clip(g + (c - g) * 1.5, 0.02, None)
+    return c / c.max()
+
+
+def find_light(bg_small):
+    &quot;&quot;&quot;背景でいちばん明るい所(ぼかしてから探す)と、その色&quot;&quot;&quot;
+    a = np.asarray(bg_small.filter(ImageFilter.GaussianBlur(bg_small.width / 16))).astype(np.float32) / 255.0
+    l = lum(a); y, x = np.unravel_index(np.argmax(l), l.shape)
+    lx, ly = (x + 0.5) / bg_small.width, (y + 0.5) / bg_small.height
+    return lx, ly, light_color(bg_small, lx, ly)
+
+
+def prep_cel(path, P, amb):
+    &quot;&quot;&quot;セル処理のうち、セルの絵だけで決まる所(縁・線・色)。セル 1 枚につき 1 回&quot;&quot;&quot;
+    im = np.asarray(Image.open(path).convert(&#x27;RGBA&#x27;)).astype(np.float32) / 255.0
+    rgb, a = im[..., :3].copy(), im[..., 3].copy()
+    if P[&#x27;choke&#x27;] &gt; 0:                      # 縁を少し内側へ削り、抜け残りの色を消す
+        a_in = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255.0
+        # 縁の色は置き換えない(輪郭の黒い線が消えて、切り抜いた跡に見えるため。v4)
+        a = blur(a_in * P[&#x27;choke&#x27;] + a * (1 - P[&#x27;choke&#x27;]), 0.6)
+    if P[&#x27;line&#x27;] &gt; 0:                       # 線の黒をやわらげる(近くの色の暗い版に寄せる)
+        l = lum(rgb)
+        near = blur(rgb, 6)
+        m = (np.clip((0.3 - l) / 0.2, 0, 1) * P[&#x27;line&#x27;])[..., None]
+        rgb = rgb * (1 - m) + (near * 0.45 + rgb * 0.55) * m
+    t = P[&#x27;tint&#x27;]                           # 色を背景の光に寄せる
+    mult = (1 - t) + t * amb / max(1e-6, amb.max())      # amb=背景の平均の色と光の色を半分ずつ混ぜた色
+    rgb = rgb * mult * (1 - P[&#x27;dim&#x27;])
+    if P[&#x27;soft&#x27;] &gt; 0:                       # セルのくっきりしすぎをほんの少しやわらげる
+        pm = blur(rgb * a[..., None], P[&#x27;soft&#x27;]); pa = blur(a, P[&#x27;soft&#x27;])
+        rgb = pm / np.maximum(pa[..., None], 1e-3); a = pa
+    return Image.fromarray((np.dstack([rgb, a]).clip(0, 1) * 255).astype(np.uint8), &#x27;RGBA&#x27;)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&#x27;--bg&#x27;, required=True, help=&#x27;背景の絵(人物なし)&#x27;)
+    ap.add_argument(&#x27;--cel&#x27;, required=True, help=&#x27;キャラのセル。透過 PNG 1 枚か、連番 PNG のフォルダ(1 フレーム 1 枚)&#x27;)
+    ap.add_argument(&#x27;--sheet&#x27;, required=True, help=&#x27;タイムシート(JSON)&#x27;)
+    ap.add_argument(&#x27;--out&#x27;, required=True)
+    ap.add_argument(&#x27;--audio&#x27;, help=&#x27;声や音(mp4 に入れる)&#x27;)
+    ap.add_argument(&#x27;--stills&#x27;, default=&#x27;&#x27;, help=&#x27;静止画を書き出す時刻(秒、カンマ区切り)&#x27;)
+    ap.add_argument(&#x27;--crf&#x27;, type=int, default=20, help=&#x27;mp4 の画質(小さいほどきれいで大きい。18〜23)&#x27;)
+    ap.add_argument(&#x27;--preview&#x27;, help=&#x27;この時刻(秒。カンマ区切りで複数)の絵だけ書き出す(mp4 は作らない)。例: --preview 0,4,8&#x27;)
+    a = ap.parse_args()
+    for what, f in ((&#x27;背景&#x27;, a.bg), (&#x27;セル&#x27;, a.cel), (&#x27;タイムシート&#x27;, a.sheet)) + (((&#x27;声&#x27;, a.audio),) if a.audio else ()):
+        if not Path(f).exists(): sys.exit(f&#x27;{what}が見つかりません: {f}&#x27;)
+    S = merge(DEFAULT, json.loads(Path(a.sheet).read_text()))
+    W, H = S[&#x27;size&#x27;]; fps = S[&#x27;fps&#x27;]; n = int(round(S[&#x27;duration&#x27;] * fps))
+    P, L = S[&#x27;cel_process&#x27;], S[&#x27;lighting&#x27;]
+    t0 = time.time()
+
+    bg = Image.open(a.bg).convert(&#x27;RGB&#x27;)
+    if S[&#x27;bg&#x27;].get(&#x27;flip&#x27;): bg = bg.transpose(Image.FLIP_LEFT_RIGHT)   # 背景を左右反転(絵の影の向きと光の向きを合わせる)
+    bs = max(W / bg.width, H / bg.height)                     # 画面いっぱいに敷く
+    bg_ox = (W - bg.width * bs) / 2; bg_oy = (H - bg.height * bs) / 2
+    small = bg.resize((160, max(1, round(160 * bg.height / bg.width))))
+    amb = np.asarray(small).reshape(-1, 3).mean(0).astype(np.float32) / 255.0
+    if L[&#x27;light&#x27;] == &#x27;auto&#x27;: lx, ly, lcol = find_light(small)
+    else:
+        lx, ly = L[&#x27;light&#x27;][:2]; lcol = light_color(small, lx, ly)
+    if &#x27;light_color&#x27; in L: lcol = np.array([int(L[&#x27;light_color&#x27;][i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255.0
+    amb_mix = 0.5 * amb / max(1e-6, amb.max()) + 0.5 * lcol   # セルの色を寄せる先(背景の平均の色+光の色)
+    # 光の場所を世界座標へ(背景の絵の中の割合 → 画面の割合)
+    lwx = (bg_ox + lx * bg.width * bs) / W; lwy = (bg_oy + ly * bg.height * bs) / H
+    bright = float(lum(np.asarray(small).astype(np.float32) / 255.0).mean())      # 背景の明るさ(0〜1)
+    if P.get(&#x27;auto&#x27;, True):
+        # 昼の明るい背景では、暗くする量・色の寄せ・縁の光・影を弱める(強いままだと、肌や白い服が青灰色に沈み、輪郭に白い線が出る)
+        k = float(np.clip((0.62 - bright) / 0.27, 0, 1))
+        P = dict(P, dim=P[&#x27;dim&#x27;] * k, tint=P[&#x27;tint&#x27;] * (0.3 + 0.7 * k), rim=P[&#x27;rim&#x27;] * (0.2 + 0.8 * k),
+                 wrap=P[&#x27;wrap&#x27;] * (0.3 + 0.7 * k), shade=P[&#x27;shade&#x27;] * (0.4 + 0.6 * k), light_gain=P[&#x27;light_gain&#x27;] * k)
+        print(f&#x27;背景の明るさ {bright:.2f} → セル処理の強さ {k:.2f} 倍(1=夕方・夜の強さ、0=昼の弱さ。止めるには cel_process.auto を false)&#x27;)
+    bg_wrap = bg.filter(ImageFilter.GaussianBlur(24 / bs))    # 回り込み用(大きくぼかした背景)
+    if S[&#x27;bg&#x27;][&#x27;blur&#x27;]: bg = bg.filter(ImageFilter.GaussianBlur(S[&#x27;bg&#x27;][&#x27;blur&#x27;] / bs))
+
+    cp = Path(a.cel)
+    cels = sorted(cp.glob(&#x27;*.png&#x27;)) if cp.is_dir() else [cp]
+    if not cels: sys.exit(f&#x27;セルが見つかりません: {a.cel}&#x27;)
+    cache = {}
+
+    def cel_at(i):
+        p = cels[min(i, len(cels) - 1)]
+        key = hashlib.md5(p.read_bytes()).hexdigest()         # 同じ絵のコマは 1 回だけ処理する
+        if key not in cache: cache[key] = prep_cel(p, P, amb_mix)
+        return cache[key]
+
+    c0 = cel_at(0)
+    cs = S[&#x27;cel&#x27;][&#x27;height&#x27;] * H / c0.height
+    c_ox = S[&#x27;cel&#x27;][&#x27;x&#x27;] * W - c0.width * cs / 2; c_oy = S[&#x27;cel&#x27;][&#x27;bottom&#x27;] * H - c0.height * cs
+
+    # 絵の端で切れているセル(頭のてっぺんが画像の上端で切れている等)の切り口が、画面の中に写るか(画面の外にある切り口は数えない)
+    a0 = np.asarray(c0.getchannel(&#x27;A&#x27;)) &gt; 128
+    ch, cw = a0.shape
+    def seen(rows_or_cols, along_x):
+        idx = np.flatnonzero(rows_or_cols)
+        if len(idx) &lt; 3: return False
+        pos = (c_ox + idx * cs) if along_x else (c_oy + idx * cs)
+        return bool(((pos &gt; 2) &amp; (pos &lt; (W if along_x else H) - 2)).sum() &gt;= 3)
+    cuts = ((&#x27;上&#x27;, seen(a0[:3].any(0), True) and 1 &lt; c_oy &lt; H - 1),
+            (&#x27;左&#x27;, seen(a0[:, :3].any(1), False) and 1 &lt; c_ox &lt; W - 1),
+            (&#x27;右&#x27;, seen(a0[:, -3:].any(1), False) and 1 &lt; c_ox + cw * cs &lt; W - 1))
+    for name, hit in cuts:
+        if hit:
+            print(f&#x27;注意: セルの絵が{name}の端で切れていて、その切り口が画面の中に写ります(まっすぐな切り口が見える)。&#x27;
+                  f&#x27;cel の height を大きくするか bottom・x を動かして、切れた端を画面の外へ出してください&#x27;)
+
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    vig = 1 - L[&#x27;vignette&#x27;] * np.clip((((xx / W - 0.5) ** 2 + (yy / H - 0.5) ** 2) ** 0.5 - 0.35) / 0.4, 0, 1)
+    q = 4; qy, qx = np.mgrid[0:H // q, 0:W // q].astype(np.float32); qx = (qx + 0.5) * q; qy = (qy + 0.5) * q
+    diag = (W * W + H * H) ** 0.5
+    shade_col = np.array([int(P[&#x27;shade_color&#x27;][i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255.0
+
+    def up(arr):                                               # 1/4 の大きさで作った絵を画面の大きさへ
+        im = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
+        return np.asarray(im).astype(np.float32) / 255.0
+
+    def frame(i):
+        t = i / fps
+        cam = camera_at(S[&#x27;camera&#x27;], t, S[&#x27;camera_ease&#x27;])
+        z, cx, cy = cam[&#x27;zoom&#x27;], cam[&#x27;x&#x27;], cam[&#x27;y&#x27;]
+        d = S[&#x27;bg&#x27;][&#x27;depth&#x27;]
+        zb = 1 + (z - 1) * d                                   # 背景はセルより少なく動く(奥にあるように見える)
+        hb = 0.5 / zb
+        cxb = min(max(0.5 + (cx - 0.5) * d, hb), 1 - hb); cyb = min(max(0.5 + (cy - 0.5) * d, hb), 1 - hb)
+        B = np.asarray(view(bg, W, H, zb, cxb, cyb, bs, bg_ox, bg_oy)).astype(np.float32) / 255.0
+        # 呼吸:セルを縦にほんの少し伸び縮みさせる(下の端は動かない。止め絵に見えないための小さな動き)
+        br = 1 + S[&#x27;cel&#x27;][&#x27;breath&#x27;] * np.sin(2 * np.pi * t / max(0.5, S[&#x27;cel&#x27;][&#x27;breath_period&#x27;]))
+        C = np.asarray(view(cel_at(i), W, H, z, cx, cy, cs, c_ox, c_oy, br)).astype(np.float32) / 255.0
+        crgb, ca = C[..., :3], C[..., 3]
+        # 光の場所(画面の画素)
+        sx = ((lwx - cxb) * zb + 0.5) * W; sy = ((lwy - cyb) * zb + 0.5) * H
+        dist = np.sqrt((xx - sx) ** 2 + (yy - sy) ** 2)
+        # --- セル処理(光との関係で決まる所) ---
+        csx = ((c_ox + c0.width * cs / 2) / W - cx) * z * W + W / 2          # セルの中心(画面の画素)
+        csy = ((c_oy + c0.height * cs * 0.4) / H - cy) * z * H + H / 2
+        vx, vy = sx - csx, sy - csy
+        nrm = max(1e-6, (vx * vx + vy * vy) ** 0.5)
+        if P[&#x27;shade&#x27;] &gt; 0:                                     # 光と反対の側に影の色を乗せる(顔にも光の側と影の側の差が出る)
+            # 影の境目は shade_at(セルの絵の中の割合。顔の中心に合わせると、顔に光の側と影の側ができる)を通る
+            fx, fy = P[&#x27;shade_at&#x27;]
+            px = ((c_ox + c0.width * cs * fx) / W - cx) * z * W + W / 2
+            py = ((c_oy + c0.height * cs * fy) / H - cy) * z * H + H / 2
+            R = max(1.0, c0.width * cs * z * P[&#x27;shade_width&#x27;])
+            proj = ((xx - px) * vx + (yy - py) * vy) / nrm / R         # 光の側が +、反対の側が -
+            t = np.clip(0.5 - proj, 0, 1); t = t * t * (3 - 2 * t)
+            crgb = crgb * (1 - (P[&#x27;shade&#x27;] * t)[..., None] * (1 - shade_col))
+            if P[&#x27;light_gain&#x27;] &gt; 0:                            # 光の側には、光の色をうすく足す(照り返し)
+                crgb = 1 - (1 - crgb) * (1 - ((1 - t) * P[&#x27;light_gain&#x27;])[..., None] * lcol)
+        if P[&#x27;rim&#x27;] &gt; 0:                                       # 光の側の縁を光らせる
+            w = P[&#x27;rim_width&#x27;] * z
+            sh = np.asarray(Image.fromarray((ca * 255).astype(np.uint8)).transform(
+                (W, H), Image.AFFINE, (1, 0, vx / nrm * w, 0, 1, vy / nrm * w), resample=Image.BILINEAR)).astype(np.float32) / 255.0
+            # 光の側に人物がたくさんある所(髪の束のすき間・光と反対の側の縁)には付けない。外側の輪郭だけ光らせる
+            far = np.asarray(Image.fromarray((ca * 255).astype(np.uint8)).resize((W // q, H // q), Image.BILINEAR).transform(
+                (W // q, H // q), Image.AFFINE, (1, 0, vx / nrm * 16 * z, 0, 1, vy / nrm * 16 * z), resample=Image.BILINEAR)
+                .filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255.0
+            lit = np.clip(1 - far * 1.6, 0, 1) ** 2
+            # 画面の端:光の側へずらして見た先が画面の外だと「外は透明」と数えてしまい、画面の縁に沿って光の線が出る。そこには付けない
+            dx_, dy_ = vx / nrm * w, vy / nrm * w
+            ins = np.ones((H, W), np.float32)
+            if dx_ &gt; 0: ins[:, W - int(np.ceil(dx_)) - 1:] = 0
+            if dx_ &lt; 0: ins[:, :int(np.ceil(-dx_)) + 1] = 0
+            if dy_ &gt; 0: ins[H - int(np.ceil(dy_)) - 1:, :] = 0
+            if dy_ &lt; 0: ins[:int(np.ceil(-dy_)) + 1, :] = 0
+            lit = lit * ins
+            # 輪郭の黒い線の上には乗せない(線の内側の色の所だけ光らせる)
+            rim = blur(np.clip(ca - sh, 0, 1), 0.8) * ca * P[&#x27;rim&#x27;] * lit
+            # 暗い髪・黒い服の縁でも見えるように、光の色をそのまま足す(明るい所は飛ばないようスクリーンと半々)
+            add = rim[..., None] * lcol
+            crgb = 0.5 * np.clip(crgb + add * 0.8, 0, 1) + 0.5 * (1 - (1 - crgb) * (1 - add))
+        if P[&#x27;wrap&#x27;] &gt; 0:                                      # 背景の明るさを縁ににじませる(回り込み)
+            Bw = np.asarray(view(bg_wrap, W, H, zb, cxb, cyb, bs, bg_ox, bg_oy)).astype(np.float32) / 255.0
+            edge = np.clip(1 - blur(ca, 14 * z), 0, 1) * ca
+            if P[&#x27;rim&#x27;] &lt;= 0:
+                lit = 1.0
+            Bl = Bw * 0.3 + lum(Bw)[..., None] * lcol * 0.7      # にじませる色は光の色に寄せる(背景の紫や灰色がそのまま乗ると、切り抜きのにじみに見える)
+            crgb = 1 - (1 - crgb) * (1 - Bl * (edge * P[&#x27;wrap&#x27;] * lit)[..., None])   # 光の側だけ(反対の側に付くと白い縁取りに見える)
+        f = B * (1 - ca[..., None]) + crgb * ca[..., None]
+        # --- ライティング ---
+        if L[&#x27;flare&#x27;] &gt; 0:                                     # 入射光
+            dq = np.sqrt((qx - sx) ** 2 + (qy - sy) ** 2) / diag
+            fl = np.clip(1 - dq / 0.75, 0, 1) ** 2.2 * L[&#x27;flare&#x27;]
+            f = 1 - (1 - f) * (1 - up(fl[..., None] * lcol))
+        if L[&#x27;para&#x27;] &gt; 0:                                      # 光と反対の隅を落とす(パラ)
+            dq = np.sqrt((qx - sx) ** 2 + (qy - sy) ** 2) / diag
+            f = f * (1 - L[&#x27;para&#x27;] * up(np.clip((dq - 0.45) / 0.6, 0, 1)))[..., None]
+        if L[&#x27;glow&#x27;] &gt; 0:                                      # 明るい所をにじませる
+            sm = Image.fromarray((np.clip((f - 0.6) / 0.4, 0, 1) * 255).astype(np.uint8)).resize((W // q, H // q), Image.BILINEAR)
+            g = np.asarray(sm.filter(ImageFilter.GaussianBlur(10)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255.0
+            f = 1 - (1 - f) * (1 - L[&#x27;glow&#x27;] * g)
+        if L[&#x27;diffusion&#x27;] &gt; 0:                                 # 全体をうすくにじませる(ディフュージョン)
+            sm = Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8)).resize((W // q, H // q), Image.BILINEAR)
+            g = np.asarray(sm.filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255.0
+            f = f * (1 - L[&#x27;diffusion&#x27;]) + (1 - (1 - f) * (1 - g * 0.6)) * L[&#x27;diffusion&#x27;]
+        f = f * vig[..., None]
+        if L[&#x27;grain&#x27;] &gt; 0:
+            f = f + np.random.default_rng(1000 + i).normal(0, L[&#x27;grain&#x27;], (H, W, 1)).astype(np.float32)
+        return (f.clip(0, 1) * 255).astype(np.uint8)
+
+    out = Path(a.out)
+    if a.preview is not None:
+        for ts in [float(x) for x in str(a.preview).split(&#x27;,&#x27;) if x.strip() != &#x27;&#x27;]:
+            p = out.with_name(f&#x27;{out.stem}_preview_{ts:05.2f}s.png&#x27;)
+            Image.fromarray(frame(min(n - 1, int(round(ts * fps))))).save(p)
+            print(p)
+        print(f&#x27;光の場所(背景の中の割合)x={lx:.2f} y={ly:.2f}  {time.time() - t0:.0f} 秒かかった&#x27;); return
+    stills = [float(x) for x in a.stills.split(&#x27;,&#x27;) if x]
+    cmd = [&#x27;ffmpeg&#x27;, &#x27;-y&#x27;, &#x27;-loglevel&#x27;, &#x27;error&#x27;, &#x27;-f&#x27;, &#x27;rawvideo&#x27;, &#x27;-pix_fmt&#x27;, &#x27;rgb24&#x27;, &#x27;-s&#x27;, f&#x27;{W}x{H}&#x27;, &#x27;-r&#x27;, str(fps), &#x27;-i&#x27;, &#x27;-&#x27;]
+    if a.audio: cmd += [&#x27;-i&#x27;, a.audio, &#x27;-c:a&#x27;, &#x27;aac&#x27;, &#x27;-b:a&#x27;, &#x27;192k&#x27;]
+    cmd += [&#x27;-c:v&#x27;, &#x27;libx264&#x27;, &#x27;-pix_fmt&#x27;, &#x27;yuv420p&#x27;, &#x27;-crf&#x27;, str(a.crf), &#x27;-movflags&#x27;, &#x27;+faststart&#x27;, &#x27;-t&#x27;, f&#x27;{n / fps:.3f}&#x27;, str(out)]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for i in range(n):
+        b = frame(i)
+        ff.stdin.write(b.tobytes())
+        for st in stills:
+            if int(round(st * fps)) == i:
+                Image.fromarray(b).save(out.with_name(f&#x27;still_{st:05.2f}s.png&#x27;))
+    ff.stdin.close()
+    if ff.wait() != 0: sys.exit(&#x27;ffmpeg が失敗しました&#x27;)
+    mb = out.stat().st_size / 1e6
+    print(f&#x27;{out}  {mb:.1f}MB  {W}x{H} {fps}fps {n} コマ {n / fps:.2f} 秒  光の場所 x={lx:.2f} y={ly:.2f}  {time.time() - t0:.0f} 秒かかった&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+    main()
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-compose-camera/key_bg.py =====
+#!/usr/bin/env python3
+&quot;&quot;&quot;単色の背景で描いたキャラの絵から背景を抜き、透過 PNG(セル)にする。
+
+  python3 key_bg.py in.png out.png [--lo 28 --hi 70] [--no-holes] [--choke 1] [--check check.png]
+
+背景の色は画像の縁から拾う(緑でも青でも灰色でもよい。キャラに使っていない色にする)。
+- 縁とつながった背景を抜く。髪と首のあいだのような「囲まれた背景」も、背景の色にごく近ければ抜く(--no-holes で止める)
+- 縁を 1 画素内側へ削る(--choke 0 で止める。細い髪の先は少しやせる)
+- 縁の半透明の所は、混ざった背景の色を引いて元の色に戻す(抜け残りの色を減らす)
+- --check を付けると、赤紫の地に重ねた絵を書き出す。抜け残り・抜けすぎを目で確かめる
+要るもの: Python 3、Pillow、numpy
+&quot;&quot;&quot;
+import argparse
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+
+def key(src, dst, lo=28.0, hi=70.0, holes=True, choke=1):
+    im = np.asarray(Image.open(src).convert(&#x27;RGB&#x27;)).astype(np.float32)
+    H, W = im.shape[:2]
+    edge = np.concatenate([im[:6].reshape(-1, 3), im[-6:].reshape(-1, 3),
+                           im[:, :6].reshape(-1, 3), im[:, -6:].reshape(-1, 3)])
+    bg = np.median(edge, axis=0)
+    d = np.sqrt(((im - bg) ** 2).sum(-1))            # 背景の色からの距離
+    soft = np.clip((d - lo) / (hi - lo), 0, 1)       # 0=背景 1=人物
+    m = Image.fromarray(((d &lt; hi) * 255).astype(np.uint8)).copy()
+    seeds = [(x, 0) for x in range(0, W, 8)] + [(x, H - 1) for x in range(0, W, 8)] + \
+            [(0, y) for y in range(0, H, 8)] + [(W - 1, y) for y in range(0, H, 8)]
+    if holes:                                        # 囲まれた背景:背景の色に近い画素が 3×3 でまとまっている所から広げる(髪の束のすき間の細い所も)
+        core = np.asarray(Image.fromarray(((d &lt; lo * 1.3) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) &gt; 0
+        ys, xs = np.nonzero(core[::2, ::2])
+        seeds += [(int(x) * 2, int(y) * 2) for x, y in zip(xs, ys)]
+    for x, y in seeds:
+        if m.getpixel((x, y)) == 255:
+            ImageDraw.floodfill(m, (x, y), 128, thresh=0)
+    conn = np.asarray(m) == 128                      # 背景とみなす範囲
+    a = Image.fromarray((np.where(conn, soft, 1.0) * 255).astype(np.uint8))
+    for _ in range(choke):                           # 縁を 1 画素ずつ内側へ削る(輪郭の線に混ざった背景の色を落とす)
+        a = a.filter(ImageFilter.MinFilter(3))
+    a = np.asarray(a.filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255.0
+    # 縁のすぐ内側(3 画素)に残った、背景の色に近い画素を消す(髪のまとまりの境目などに残る細い筋)
+    out_m = Image.fromarray(((a &lt; 0.5) * 255).astype(np.uint8))
+    for _ in range(3): out_m = out_m.filter(ImageFilter.MaxFilter(3))
+    band = (np.asarray(out_m) &gt; 0) &amp; (a &gt;= 0.5)
+    a = np.where(band, a * np.clip((d - lo) / (hi * 1.6 - lo), 0, 1), a)
+    # 半透明の縁から背景の色を引く(見えている色 = 元の色×a + 背景×(1-a))
+    aa = np.clip(a, 0.25, 1)[..., None]
+    rgb = np.where(a[..., None] &lt; 0.999, (im - bg * (1 - aa)) / aa, im).clip(0, 255)
+    out = np.dstack([rgb, a[..., None] * 255]).clip(0, 255).astype(np.uint8)
+    Image.fromarray(out, &#x27;RGBA&#x27;).save(dst)
+    return bg, float((a &gt; 0.5).mean())
+
+
+if __name__ == &#x27;__main__&#x27;:
+    ap = argparse.ArgumentParser(description=&#x27;単色の背景を抜いて透過 PNG にする&#x27;)
+    ap.add_argument(&#x27;src&#x27;); ap.add_argument(&#x27;dst&#x27;)
+    ap.add_argument(&#x27;--lo&#x27;, type=float, default=28, help=&#x27;これより背景の色に近い所は完全に抜く&#x27;)
+    ap.add_argument(&#x27;--hi&#x27;, type=float, default=70, help=&#x27;これより遠い所は完全に残す&#x27;)
+    ap.add_argument(&#x27;--no-holes&#x27;, action=&#x27;store_true&#x27;, help=&#x27;囲まれた背景(髪と首のあいだ等)を抜かない&#x27;)
+    ap.add_argument(&#x27;--choke&#x27;, type=int, default=1, help=&#x27;縁を内側へ削る画素数&#x27;)
+    ap.add_argument(&#x27;--check&#x27;, help=&#x27;赤紫の地に重ねた確かめ用の絵を書き出す&#x27;)
+    a = ap.parse_args()
+    bg, cover = key(a.src, a.dst, a.lo, a.hi, not a.no_holes, a.choke)
+    if max(bg) - min(bg) &lt; 40:
+        print(&#x27;注意: 背景が白・灰色・黒に近い色です。白目・光の点・白い服・銀髪が一緒に抜けたり、髪のすき間に背景が残ったりします。&#x27;
+              &#x27;キャラに使っていない濃い色(緑・青・赤紫)の単色背景で描き直すのが確実です&#x27;)
+    print(f&#x27;背景の色 RGB={tuple(int(v) for v in bg)}  人物が占める割合={cover:.0%}  → {a.dst}&#x27;)
+    if a.check:
+        im = Image.open(a.dst); base = Image.new(&#x27;RGBA&#x27;, im.size, (255, 0, 255, 255)); base.alpha_composite(im)
+        base.convert(&#x27;RGB&#x27;).save(a.check); print(f&#x27;確かめる絵 → {a.check}&#x27;)
+===== ここまで =====
+
+===== ファイル: ~/.claude/skills/cel-compose-camera/sheet.example.json =====
+{
+ &quot;size&quot;: [
+  1920,
+  1080
+ ],
+ &quot;fps&quot;: 24,
+ &quot;duration&quot;: 8.0,
+ &quot;bg&quot;: {
+  &quot;blur&quot;: 5,
+  &quot;depth&quot;: 0.6
+ },
+ &quot;cel&quot;: {
+  &quot;x&quot;: 0.58,
+  &quot;bottom&quot;: 1.2,
+  &quot;height&quot;: 1.2
+ },
+ &quot;camera&quot;: [
+  {
+   &quot;t&quot;: 0,
+   &quot;zoom&quot;: 1.0,
+   &quot;x&quot;: 0.5,
+   &quot;y&quot;: 0.5
+  },
+  {
+   &quot;t&quot;: 8.0,
+   &quot;zoom&quot;: 1.1,
+   &quot;x&quot;: 0.5,
+   &quot;y&quot;: 0.47
+  }
+ ],
+ &quot;camera_ease&quot;: &quot;inout&quot;,
+ &quot;cel_process&quot;: {
+  &quot;choke&quot;: 0.5,
+  &quot;soft&quot;: 0.5,
+  &quot;line&quot;: 0.4,
+  &quot;tint&quot;: 0.7,
+  &quot;dim&quot;: 0.2,
+  &quot;rim&quot;: 1.0,
+  &quot;rim_width&quot;: 5,
+  &quot;shade&quot;: 0.7,
+  &quot;shade_color&quot;: &quot;#8f7fb0&quot;,
+  &quot;shade_at&quot;: [
+   0.5,
+   0.4
+  ],
+  &quot;shade_width&quot;: 0.35,
+  &quot;wrap&quot;: 0.3,
+  &quot;auto&quot;: true,
+  &quot;light_gain&quot;: 0.14
+ },
+ &quot;lighting&quot;: {
+  &quot;light&quot;: &quot;auto&quot;,
+  &quot;flare&quot;: 0.2,
+  &quot;glow&quot;: 0.3,
+  &quot;diffusion&quot;: 0.18,
+  &quot;para&quot;: 0.3,
+  &quot;vignette&quot;: 0.25,
+  &quot;grain&quot;: 0.012
+ }
+}
+===== ここまで =====
+</pre></div>
+<h2>この動画から出したほかのスキル</h2><div class="sib"><a href="/anime/skills/cel-lipsync-blink/">口パクとまばたきのセル(絵 1 枚+声でしゃべらせる)</a><span class="bug">⚠ バグ多め</span></div>
+
+<p class="muted">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p>
+</main><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body></html>
