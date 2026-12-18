@@ -1,0 +1,38 @@
+{
+ "channel": {
+  "path": "music-video",
+  "label": "音楽・映像",
+  "name": "AI音楽・映像スキル研究所",
+  "youtube": "https://www.youtube.com/@claudecode-douga",
+  "accent": "#8b66d4",
+  "icon": "/music-video/icon.png",
+  "mascot": "/music-video/reel.png",
+  "url": "/music-video/"
+ },
+ "skills": [
+  {
+   "slug": "blender-3d-anime",
+   "title": "一言で 3D アニメーション",
+   "summary": "日本語の一言から、Blender で短い 3D アニメーション(キャラや物が動く数秒〜十数秒の動画)を作り、mp4 に書き出す。",
+   "description": "日本語の一言から、Blender で短い 3D アニメーション(キャラや物が動く数秒〜十数秒の動画)を作り、mp4 に書き出す。「3D アニメを作って」「〇〇が跳ねる 3D 動画」「Blender で動画にして」と頼まれたら使う。Blender と ffmpeg だけで、手元の PC で無料で動く。",
+   "url": "/music-video/skills/blender-3d-anime/",
+   "episode": 2,
+   "buggy": false,
+   "date": "2026-12-18",
+   "image": "https://i.ytimg.com/vi/Ej5ZHp9mz9Y/hq720.jpg",
+   "video": "https://youtu.be/Ej5ZHp9mz9Y"
+  },
+  {
+   "slug": "jetcut-jimaku",
+   "title": "ジェットカット+字幕",
+   "summary": "話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。",
+   "description": "話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。",
+   "url": "/music-video/skills/jetcut-jimaku/",
+   "episode": 1,
+   "buggy": false,
+   "date": "2026-12-17",
+   "image": "https://i.ytimg.com/vi/70vW91Y1d1I/hq720.jpg",
+   "video": "https://youtu.be/70vW91Y1d1I"
+  }
+ ]
+}

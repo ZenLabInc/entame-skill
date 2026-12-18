@@ -1,23 +1,52 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/music-video/favicon.ico" sizes="48x48"><link rel="icon" href="/music-video/icon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/music-video/apple-touch-icon.png">
-<title>ジェットカット+字幕(jetcut-jimaku) | AI動画スキル研究所</title><style>
-:root{--ink:#1e1b4b;--pink:#f472b6;--lav:#c4b4fc;--lav-dark:#8b66d4;--bg:#f5f1ff}
-*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
-header{display:flex;gap:16px;align-items:center;margin-bottom:24px}header img{width:96px;height:96px}
-h1{font-size:28px;margin:0}h2{font-size:22px;margin:32px 0 12px}a{color:var(--lav-dark)}
-.card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:20px;margin:16px 0;box-shadow:5px 6px 0 var(--ink)}
-.copy{display:inline-block;background:var(--lav-dark);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:10px 26px;font-size:18px;font-weight:900;cursor:pointer}
-pre{background:#1e1b4b;color:var(--lav);border-radius:12px;padding:16px;overflow:auto;max-height:360px;font-size:13px;white-space:pre-wrap}
-ol li{margin:6px 0}.lead{font-size:18px;background:#ede9fe;border-radius:12px;padding:12px 16px}.muted{color:#6b7280;font-size:14px}
-</style></head><body><main>
-<header><a href="/music-video/"><img src="/music-video/reel.png" alt="一覧へ"></a><div><h1>ジェットカット+字幕(jetcut-jimaku)</h1><div class="muted"><a href="/music-video/">AI動画スキル研究所</a>(YouTube <a href="https://www.youtube.com/@claudecode-douga">@claudecode-douga</a>)</div></div></header>
-<div class="card"><p>話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。</p>
-<p class="lead">下のボタンでコピーして、<b>Claude Code のチャットに貼り付けて送るだけ</b>で、このスキルが作られます。</p>
-<h2>つかい方</h2><ol><li>「スキルをコピーする」を押す</li><li>Claude Code のチャットに貼り付けて、Enter で送る → Claude Code がスキルを作ります(<code>~/.claude/skills/jetcut-jimaku/</code>)</li><li>できたら、Claude Code に「この動画の無音をカットして、字幕をつけて」と頼む</li></ol>
-<h2>必要なもの(すべて無料)</h2><ul><li>Claude Code</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install Gyan.FFmpeg)</li><li>Whisper(無料。Apple シリコンの Mac は pip install mlx-whisper、ほかは pip install faster-whisper)。初回だけモデル約 1.6 GB を自動で取得</li></ul>
-<p><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('t').textContent).then(()=>this.textContent='コピーしました!')">スキルをコピーする</button></p>
-<pre id="t">Claude Code のスキル「jetcut-jimaku」を作ってください。
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ジェットカット+字幕 | 音楽・映像のスキル | エンタメスキル</title>
+<meta name="description" content="話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の P…">
+<link rel="canonical" href="https://entame-skill.jp/music-video/skills/jetcut-jimaku/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="エンタメスキル">
+<meta property="og:title" content="ジェットカット+字幕">
+<meta property="og:description" content="話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の P…">
+<meta property="og:url" content="https://entame-skill.jp/music-video/skills/jetcut-jimaku/">
+<meta property="og:image" content="https://i.ytimg.com/vi/70vW91Y1d1I/hq720.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/music-video/favicon.ico" sizes="48x48">
+<link rel="icon" href="/music-video/icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/music-video/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script defer src="/assets/site.js"></script>
+</head>
+<body style="--acc:#8b66d4">
+<a class="skip" href="#main">本文へ</a>
+<header class="hd"><div class="wrap hd-in">
+<a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a>
+<nav class="nav" aria-label="分野"><a href="/game/">ゲーム</a><a href="/anime/">アニメ・漫画</a><a href="/music-video/" aria-current="page">音楽・映像</a></nav>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>さがす</span></button></div>
+</div></header>
+<main id="main">
+<div class="wrap narrow">
+<a class="back" href="/music-video/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>音楽・映像</a>
+<section class="dhero">
+
+<h1>ジェットカット+字幕</h1><p class="lead">話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。</p>
+<div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピーする</span></button><span class="copy-msg" data-copy-msg role="status" aria-live="polite"></span></div>
+</section>
+<div class="detail">
+
+<section class="use" id="install"><h2>つかい方</h2>
+<div class="use-item"><ol class="steps"><li>コピーする</li><li>Claude Code に貼る</li><li>こうお願いする<div class="say"><q id="say">この動画の無音をカットして、字幕をつけて</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
+<section><h2>つくるところ</h2><a class="video" href="https://youtu.be/70vW91Y1d1I" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/70vW91Y1d1I/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
+<section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install Gyan.FFmpeg)</li><li>Whisper(無料。Apple シリコンの Mac は pip install mlx-whisper、ほかは pip install faster-whisper)。初回だけモデル約 1.6 GB を自動で取得</li></ul></section>
+
+<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">Claude Code のスキル「jetcut-jimaku」を作ってください。
 下の各ファイルを、~/.claude/skills/jetcut-jimaku/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
 作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
 
@@ -227,7 +256,16 @@ if __name__ == &quot;__main__&quot;:
     a = p.parse_args()
     {&quot;cut&quot;: cut, &quot;srt&quot;: srt, &quot;burn&quot;: burn}[a.cmd](a)
 ===== ここまで =====
-</pre></div>
-<p>この回の動画:<a href="https://youtu.be/70vW91Y1d1I">https://youtu.be/70vW91Y1d1I</a></p>
-<p class="muted">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p>
-</main><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script></body></html>
+</pre></details>
+<details><summary>くわしい情報</summary><dl><div><dt>料金</dt><dd>無料</dd></div><div><dt>作者</dt><dd><a href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">AI音楽・映像スキル研究所</a></dd></div><div><dt>分野</dt><dd><a href="/music-video/">音楽・映像</a></dd></div><div><dt>動画の回</dt><dd>#1</dd></div><div><dt>追加した日</dt><dd>2026-12-17</dd></div><div><dt>スキルの名前</dt><dd>jetcut-jimaku</dd></div><div><dt>ファイル</dt><dd>2 個</dd></div><div><dt>説明</dt><dd>話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。</dd></div></dl></details>
+<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p></section>
+</div></div>
+</main>
+<footer class="ft"><div class="wrap ft-in">
+<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
+<ul class="ft-links"><li><a href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">YouTube AI音楽・映像スキル研究所</a></li></ul>
+<div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
+</div></footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>
+</body>
+</html>
