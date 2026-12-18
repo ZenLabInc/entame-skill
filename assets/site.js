@@ -1,7 +1,7 @@
 /* エンタメスキルの共通の動き(ビルドなし・ライブラリなし)。
    1. コピーのボタン:data-copy="#id" の要素を押すと、その id の要素の文字をそのままコピーする
    2. さがす:data-search のボタンで開く(キーは ⌘K・Ctrl+K・/ も効く。画面には出さない)。各分野の skills.json から、題・説明・名前でさがす
-   3. トップの一覧:data-catalog-grid のある節に、新しいスキルを並べる。分野のカードの本数と YouTube のリンクも入れる
+   3. さがす場所(data-find):検索の箱と分野の切り替えで、カードをその場でしぼる。トップは skills.json からカードを作り、分野のページは HTML にあるカードをしぼる
    4. YouTube のサムネイル:大きい絵(hq720)が無い動画は、小さい絵(mqdefault)に替える
    skills.json は、制作リポジトリの tools/site.py が書き出す。 */
 (function () {
@@ -71,7 +71,10 @@
   function fixThumb(img) {
     if (!img.naturalWidth || img.naturalWidth > 120) return;   // 120px の絵は「サムネイルなし」の印
     if (/\/hq720\.jpg$/.test(img.src)) { img.addEventListener('load', function () { fixThumb(img); }, { once: true }); img.src = img.src.replace('hq720.jpg', 'mqdefault.jpg'); }
-    else if (img.parentNode) img.parentNode.classList.add('no-thumb');   // 小さい絵も無ければ、絵を出さない
+    else if (img.parentNode) {   // 小さい絵も無ければ、案内役の表紙にする(data-cover)。それも無ければ、絵を出さない
+      var m = img.parentNode, cover = m.getAttribute('data-cover');
+      if (cover) { m.classList.add('cover'); img.src = cover; } else m.classList.add('no-thumb');
+    }
   }
   function watchThumbs(root) {
     root.querySelectorAll('img[src*="i.ytimg.com"]').forEach(function (img) {
@@ -137,7 +140,7 @@
     palInput.setAttribute('aria-activedescendant', 'pal-' + palSel);
   }
   function palOpen() {
-    if (!window.HTMLDialogElement) { location.href = '/#categories'; return; }
+    if (!window.HTMLDialogElement) { location.href = '/#find'; return; }
     if (!pal) {
       pal = el('dialog', 'pal'); pal.setAttribute('aria-label', 'スキルをさがす');
       var top = el('div', 'pal-in'); top.appendChild(icon('search'));
@@ -164,18 +167,26 @@
     pal.showModal(); palInput.focus();
   }
   document.addEventListener('click', function (ev) {
-    if (ev.target.closest && ev.target.closest('[data-search]')) palOpen();
+    if (ev.target.closest && ev.target.closest('[data-search]')) openSearch();
   });
   document.addEventListener('keydown', function (e) {
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) || e.target.isContentEditable;
-    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); palOpen(); }
-    else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); palOpen(); }
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); openSearch(); }
+    else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openSearch(); }
   });
-  // ---- 3. トップの一覧 ----
+  // ページに検索の箱があれば、そこへ。なければ「さがす」の窓を開く
+  function openSearch() {
+    var q = document.querySelector('[data-find-q]');
+    if (!q) { palOpen(); return; }
+    q.scrollIntoView({ block: 'start' }); q.focus({ preventScroll: true });
+  }
+
+  // ---- 3. さがす場所 ----
   function card(s, ch) {
     var a = el('article', 'card' + (s.buggy ? ' is-buggy' : ''));
     a.style.setProperty('--acc', hex(ch.accent));
     var m = el('div', 'card-media' + (s.image ? '' : ' cover')), im = el('img');
+    m.setAttribute('data-cover', ch.mascot);
     im.alt = ''; im.loading = 'lazy';
     if (s.image) { im.src = s.image; im.width = 640; im.height = 360; }
     else { im.src = ch.mascot; im.width = 160; im.height = 160; }
@@ -188,22 +199,58 @@
     a.appendChild(b);
     return a;
   }
-  var box = document.querySelector('[data-catalog]');
-  if (!box || !window.fetch) return;
-  load().then(function (d) {
-    d.chans.forEach(function (c) {
-      var key = c.channel.path;
-      document.querySelectorAll('[data-count="' + key + '"]').forEach(function (n) {
-        if (c.skills.length) { n.textContent = c.skills.length + ' 本'; n.hidden = false; }
+  function words(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
+  var find = document.querySelector('[data-find]');
+  if (!find) return;
+  var fq = find.querySelector('[data-find-q]'), fmsg = find.querySelector('[data-find-msg]');
+  var grid = find.querySelector('[data-catalog-grid]');
+  function say(text) { if (fmsg) { fmsg.textContent = text; fmsg.hidden = !text; } }
+
+  if (!grid) {   // 分野のページ:HTML にあるカードをしぼる
+    var cards = Array.prototype.slice.call(find.querySelectorAll('.card'));
+    if (fq) fq.addEventListener('input', function () {
+      var w = words(fq.value), n = 0;
+      cards.forEach(function (c) {
+        var hay = c.textContent.toLowerCase();
+        var ok = w.every(function (x) { return hay.indexOf(x) >= 0; });
+        c.hidden = !ok; if (ok) n++;
       });
-      document.querySelectorAll('[data-yt="' + key + '"]').forEach(function (n) {
+      say(n ? '' : '見つかりませんでした');
+    });
+    return;
+  }
+  if (!window.fetch) { say('準備中です'); return; }
+  load().then(function (d) {   // トップ:skills.json からカードを作る
+    d.chans.forEach(function (c) {
+      document.querySelectorAll('[data-yt="' + c.channel.path + '"]').forEach(function (n) {
         if (/^https:\/\/www\.youtube\.com\/@[\w.-]+$/.test(c.channel.youtube)) n.href = c.channel.youtube;
       });
     });
-    if (!d.all.length) return;
-    var grid = box.querySelector('[data-catalog-grid]');
-    d.all.slice(0, 12).forEach(function (x) { grid.appendChild(card(x.s, x.ch)); });
+    var items = d.all.map(function (x) {
+      var node = card(x.s, x.ch);
+      grid.appendChild(node);
+      return { node: node, cat: x.ch.path, hay: (x.s.title + ' ' + x.s.description + ' ' + x.s.slug + ' ' + x.ch.label).toLowerCase() };
+    });
     watchThumbs(grid);
-    box.hidden = false;
+    var cat = 'all';
+    function apply() {
+      var w = words(fq ? fq.value : ''), n = 0, inCat = 0;
+      items.forEach(function (it) {
+        var c = cat === 'all' || it.cat === cat;
+        if (c) inCat++;
+        var ok = c && w.every(function (x) { return it.hay.indexOf(x) >= 0; });
+        it.node.hidden = !ok; if (ok) n++;
+      });
+      say(n ? '' : (inCat ? '見つかりませんでした' : '準備中です'));
+    }
+    find.querySelectorAll('[data-chip]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        cat = b.getAttribute('data-chip');
+        find.querySelectorAll('[data-chip]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        apply();
+      });
+    });
+    if (fq) fq.addEventListener('input', apply);
+    apply();
   });
 })();

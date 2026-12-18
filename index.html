@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://entame-skill.jp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="エンタメスキル">
-<meta property="og:title" content="エンタメスキル | コピーして、貼るだけ。">
+<meta property="og:title" content="エンタメスキル | Claude Code で、ゲーム・アニメ・音楽をつくろう">
 <meta property="og:description" content="ゲーム・アニメ・音楽をつくる、Claude Code のスキル。">
 <meta property="og:url" content="https://entame-skill.jp/">
 <meta property="og:image" content="https://entame-skill.jp/assets/og.png">
@@ -33,32 +33,22 @@
 
 <main id="main">
 <section class="hero"><div class="wrap hero-in">
+<div class="crew" aria-hidden="true"><img src="/anime/chara.png" alt="" width="240" height="240"><img src="/game/chara.png" alt="" width="280" height="280"><img src="/music-video/reel.png" alt="" width="240" height="240"></div>
 <div>
-<h1>コピーして、<br>貼るだけ。</h1>
-<p class="lead">ゲーム・アニメ・音楽をつくる、Claude Code のスキル。</p>
-<a class="btn btn-primary btn-xl" href="#categories">スキルをえらぶ</a>
+<h1><span>Claude Code で、</span><span>ゲーム・アニメ・音楽を</span><span>つくろう</span></h1>
+<div class="hero-act"><a class="btn btn-primary btn-xl" href="#find">スキルをさがす</a><a class="quiet" href="#how">つかい方</a></div>
 </div>
 </div></section>
 
-<section class="sec" id="how" aria-label="つかい方"><div class="wrap">
-<ol class="how">
-<li><div class="how-pic" aria-hidden="true"><span class="pic-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>コピーする</span></div><b><i>1</i>コピー</b></li>
-<li><div class="how-pic" aria-hidden="true"><span class="pic-chat"><span></span><span></span><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></i></span></div><b><i>2</i>Claude Code に貼る</b></li>
-<li><div class="how-pic" aria-hidden="true"><span class="pic-say">字幕をつけて</span></div><b><i>3</i>お願いする</b></li>
-</ol>
-</div></section>
-
-<section class="sec" id="categories" aria-label="分野"><div class="wrap">
-<div class="cats">
-<a class="cat" href="/game/" style="--acc:#00cab9"><img src="/game/chara.png" alt="" width="168" height="168"><span><b>ゲーム</b><small data-count="game" hidden></small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-<a class="cat" href="/anime/" style="--acc:#ba0025"><img src="/anime/chara.png" alt="" width="168" height="168"><span><b>アニメ・漫画</b><small data-count="anime" hidden></small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-<a class="cat" href="/music-video/" style="--acc:#8b66d4"><img src="/music-video/reel.png" alt="" width="168" height="168"><span><b>音楽・映像</b><small data-count="music-video" hidden></small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-</div>
-</div></section>
-
-<section class="sec" data-catalog hidden><div class="wrap">
-<h2>新しいスキル</h2>
+<section class="find" id="find" data-find aria-label="スキルをさがす"><div class="wrap">
+<label class="find-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-find-q placeholder="スキルをさがす" aria-label="スキルをさがす" autocomplete="off" enterkeyhint="search"></label>
+<div class="chips" role="group" aria-label="分野"><button type="button" data-chip="all" aria-pressed="true">すべて</button><button type="button" data-chip="game" aria-pressed="false">ゲーム</button><button type="button" data-chip="anime" aria-pressed="false">アニメ・漫画</button><button type="button" data-chip="music-video" aria-pressed="false">音楽・映像</button></div>
 <div class="grid" data-catalog-grid></div>
+<p class="find-msg" data-find-msg role="status" hidden></p>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+<ol class="strip"><li class="lbl">つかい方</li><li><i>1</i>コピー</li><li><i>2</i>Claude Code に貼る</li><li><i>3</i>お願いする</li></ol>
 </div></section>
 </main>
 

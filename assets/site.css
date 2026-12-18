@@ -1,11 +1,11 @@
-/* エンタメスキル(entame-skill.jp)の共通の見た目(v3)。
+/* エンタメスキル(entame-skill.jp)の共通の見た目(v4)。
    トップ(index.html)と、3 つの制作リポジトリの tools/site.py が書き出すページの両方がこの 1 枚を使う。ビルドなし(手で書いた CSS)。
-   考え方:文字は少なく大きく。白い地に、うすい灰色の大きな角丸の面。色は indigo の 1 色だけ(分野の面だけ、うすい差し色)。
+   考え方:最初の画面は、案内役の絵・ひとこと・ボタン 1 つ(Duolingo や Apple の型)。その下は、検索・分野の切り替え・絵の大きなカード(市場の型)。文字は少なく。白い地に、うすい灰色の大きな角丸の面。色は indigo の 1 色だけ(分野の面だけ、うすい差し色)。
    線・札・飾りは足さない。絵(案内役・サムネイル)に話させる。
    色は会社のブランドガイド:白基調、indigo #4f46e5、slate #0f172a。純黒・ネオン・ガラス効果は使わない。 */
 :root{
   color-scheme:light;
-  --ink:#0f172a;--text:#475569;--muted:#64748b;--line:#e2e8f0;--tile:#f4f5f8;--bg:#fff;
+  --ink:#0f172a;--text:#475569;--muted:#64748b;--line:#e2e8f0;--tile:#f5f4f1;--bg:#fff;
   --brand:#4f46e5;--brand-dark:#4338ca;--brand-soft:#eef2ff;
   --acc:#4f46e5;
   --bug-bg:#fde68a;--bug-ink:#78350f;--bug-line:#b45309;--warn-bg:#fef3c7;
@@ -77,55 +77,55 @@ button{font:inherit;color:inherit}
 .sec-hd p{display:none}
 .sec-note{color:var(--text);font-size:14.5px;margin:-8px 0 20px}
 
-/* ---- トップの頭 ---- */
-.hero-in{text-align:center;padding-top:56px;padding-bottom:28px}
-.hero h1{font-size:clamp(44px,12vw,96px);line-height:1.12;letter-spacing:-.04em}
-.hero .lead{font-size:clamp(17px,2.6vw,22px);color:var(--text);margin-top:18px}
-.hero .btn{margin-top:28px}
-@media (min-width:860px){.hero-in{padding-top:104px;padding-bottom:56px}}
-
-/* ---- つかい方の 3 つの絵 ---- */
-.how{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.how li{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:18px;background:var(--tile);border-radius:var(--r-lg);padding:20px}
-.how-pic{height:92px;display:grid;place-items:center}
-.how b{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;line-height:1.3}
-.how b i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px}
-@media (min-width:760px){
-  .how{grid-template-columns:repeat(3,1fr);gap:16px}
-  .how li{grid-template-columns:minmax(0,1fr);padding:28px 24px 26px;gap:22px;justify-items:center;text-align:center}
-  .how-pic{height:120px}
+/* ---- トップの最初の画面:案内役の 3 人・ひとこと・ボタン 1 つ ---- */
+.hero-in{display:grid;gap:8px;justify-items:center;text-align:center;padding-top:28px;padding-bottom:44px}
+.crew{display:flex;justify-content:center;align-items:flex-end;width:min(100%,400px);padding:8% 0 2%}
+.crew img{width:38%;height:auto;margin:0 -4%;animation:bob 5s ease-in-out infinite}
+.crew img:nth-child(1){--rot:-8deg;transform:rotate(-8deg)}
+.crew img:nth-child(2){width:46%;z-index:1;margin-bottom:9%;animation-delay:-1.6s}
+.crew img:nth-child(3){--rot:8deg;transform:rotate(8deg);animation-delay:-3.2s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.hero h1{font-size:clamp(27px,7.4vw,42px);line-height:1.35;letter-spacing:-.03em}
+.hero h1 span{display:block;white-space:nowrap}
+.hero-act{display:grid;gap:6px;justify-items:center;width:min(100%,360px);margin-top:22px}
+.hero-act .btn{width:100%}
+.quiet{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);font-weight:500;font-size:15px;text-decoration:none}
+.quiet:hover{color:var(--ink)}
+@media (min-width:900px){
+  .hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;justify-items:start;text-align:left;min-height:min(580px,calc(100svh - 61px));padding-top:40px;padding-bottom:40px}
+  .crew{width:100%;max-width:520px;justify-self:center;padding:0}
+  .hero-act{justify-items:start}
+  .hero-act .quiet{justify-self:center}
 }
-/* 絵:1 ボタン、2 チャットの入力らん、3 ふきだし */
-.pic-btn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
-.pic-btn .ic{width:16px;height:16px}
-.pic-chat{width:112px;background:#fff;border-radius:16px;padding:12px;display:grid;gap:7px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
-.pic-chat span{height:7px;border-radius:4px;background:#cbd5e1}
-.pic-chat span:nth-child(2){width:70%}
-.pic-chat i{justify-self:end;width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
-.pic-chat .ic{width:15px;height:15px}
-.pic-say{position:relative;background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;font-size:14px;line-height:1.45;box-shadow:0 1px 3px rgba(15,23,42,.08);max-width:140px;text-align:left}
-.pic-say::after{content:"";position:absolute;left:20px;bottom:-7px;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:0 0 4px 0}
 
-/* ---- 分野の大きな面 ---- */
-.cats{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-.cat{position:relative;display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:var(--r-lg);background:var(--acc-soft);color:var(--ink);text-decoration:none;transition:transform .2s}
-.cat:hover{color:var(--ink);transform:translateY(-3px)}
-.cat img{width:96px;height:96px;object-fit:contain;flex:none;transition:transform .25s}
-.cat:hover img{transform:scale(1.06)}
-.cat b{display:block;font-size:24px;font-weight:800;line-height:1.3}
-.cat small{display:block;color:var(--text);font-size:14px}
-.cat .ic{margin-left:auto;color:var(--muted)}
-@media (min-width:760px){
-  .cats{grid-template-columns:repeat(3,1fr);gap:16px}
-  .cat{flex-direction:column;text-align:center;padding:32px 20px 28px;gap:12px}
-  .cat img{width:168px;height:168px}
-  .cat b{font-size:26px}
-  .cat .ic{display:none}
-}
+/* ---- さがす場所:大きな検索の箱・分野の切り替え・カード ---- */
+.find{padding:28px 0 36px}
+.find-box{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto;min-height:64px;padding:0 24px;border-radius:999px;background:var(--tile);color:var(--muted);border:2px solid transparent;transition:border-color .15s,background-color .15s}
+.find-box:focus-within{border-color:var(--brand);background:#fff}
+.find-box .ic{width:22px;height:22px}
+.find-box input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:18px;color:var(--ink);min-height:56px}
+.find-box input::placeholder{color:var(--muted)}
+.chips{display:flex;justify-content:center;gap:8px;margin:18px -20px 28px;padding:0 20px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a,.chips button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--tile);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none}
+.chips a:hover,.chips button:hover{color:var(--ink)}
+.chips [aria-pressed="true"],.chips [aria-current]{background:var(--ink);color:#fff}
+.chips [aria-pressed="true"]:hover,.chips [aria-current]:hover{color:#fff}
+@media (max-width:479px){.chips{justify-content:flex-start}}
+.find-msg{text-align:center;color:var(--text);padding:40px 16px;font-size:17px;font-weight:500}
+
+/* ---- つかい方(トップでは 1 行だけ。くわしくはスキルのページ) ---- */
+.strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;list-style:none;margin:0;padding:18px 20px;border-radius:var(--r);background:var(--tile);font-weight:700;font-size:15px}
+.strip li{display:inline-flex;align-items:center;gap:8px}
+.strip li+li::before{content:"";width:7px;height:7px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg);margin-right:8px}
+.strip i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+.strip .lbl{color:var(--muted);font-weight:500}
+.strip .lbl+li::before{display:none}
 
 /* ---- カード(スキル・ゲーム) ---- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 20px}
-.card{position:relative;display:flex;flex-direction:column;gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:12px;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
 .card-media{position:relative;aspect-ratio:16/9;background:var(--tile);border-radius:var(--r);overflow:hidden}
 .card-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .card:hover .card-media img{transform:scale(1.04)}
@@ -144,14 +144,14 @@ button{font:inherit;color:inherit}
 .badge-bug{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:700;line-height:1;background:var(--bug-bg);color:var(--bug-ink);border:1.5px solid var(--bug-line);white-space:nowrap}
 .card.is-buggy .card-media{outline:2px solid var(--bug-line)}
 
-/* ---- 分野のページの頭 ---- */
-.chero-in{display:flex;align-items:center;gap:20px;padding-top:36px;padding-bottom:12px}
-.chero h1{font-size:clamp(30px,7.4vw,56px);letter-spacing:-.035em}
-.chero .lead{font-size:clamp(16px,2.4vw,19px);color:var(--text);margin-top:8px}
-.chero .yt{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-weight:700;font-size:15px;text-decoration:none}
-.chero .yt .ic{width:16px;height:16px;fill:currentColor;stroke:none}
-.mascot{width:104px;height:104px;object-fit:contain;flex:none}
-@media (min-width:760px){.chero-in{gap:36px;padding-top:64px;padding-bottom:28px}.mascot{width:200px;height:200px}}
+/* ---- 分野のページの頭:小さな案内役・題・ひとこと ---- */
+.chero-in{display:flex;align-items:center;gap:16px;padding-top:28px;padding-bottom:0}
+.chero h1{font-size:clamp(26px,6.4vw,40px);letter-spacing:-.03em}
+.chero .lead{font-size:15.5px;color:var(--text);margin-top:2px}
+.chero .yt{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:700;font-size:14px;text-decoration:none}
+.chero .yt .ic{width:14px;height:14px;fill:currentColor;stroke:none}
+.mascot{width:84px;height:84px;object-fit:contain;flex:none}
+@media (min-width:760px){.chero-in{gap:22px;padding-top:44px}.mascot{width:112px;height:112px}}
 
 /* ---- 何もないとき ---- */
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:44px 20px;border-radius:var(--r-lg);background:var(--tile)}
@@ -232,8 +232,6 @@ button{font:inherit;color:inherit}
 .ft-co a{color:var(--muted)}
 @media (min-width:760px){.ft-in{grid-template-columns:auto 1fr;align-items:center;gap:12px 48px}.ft-links{justify-content:flex-end}.ft-co{grid-column:1/-1}}
 
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.card:hover .card-media img,.cat:hover,.cat:hover img{transform:none}}
-@media (max-width:759px){.how li{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:18px 16px}.how b{font-size:18px;gap:10px}.how b i{width:32px;height:32px;font-size:15px}.cat{padding:16px 18px;gap:14px}.cat img{width:84px;height:84px}.cat b{font-size:21px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.card:hover .card-media img,.card:hover{transform:none}}
 .no-thumb img{display:none}
-@media (max-width:759px){.how li{grid-template-columns:118px minmax(0,1fr)}.pic-btn{height:34px;padding:0 11px;font-size:12px;gap:4px}.pic-btn .ic{width:13px;height:13px}.pic-say{font-size:12.5px;padding:9px 11px;white-space:nowrap;max-width:none}
-.chero-in{flex-direction:column;text-align:center;gap:10px;padding-top:28px}.chero .mascot{width:132px;height:132px}.chero .yt{font-size:14px}}
+@media (max-width:639px){.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 10px;text-align:center;font-size:13px;line-height:1.4}.strip .lbl{display:none}.strip li{flex-direction:column;gap:6px}.strip li+li::before{display:none}}
