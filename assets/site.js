@@ -276,7 +276,7 @@
   sec.appendChild(grid); sec.appendChild(empty);
 
   var f = el('form', 'works-add'); f.setAttribute('novalidate', '');
-  var inp = el('input'); inp.type = 'url'; inp.inputMode = 'url'; inp.placeholder = 'YouTube の動画のリンクを貼る'; inp.setAttribute('aria-label', '作品の YouTube のリンク'); inp.autocomplete = 'off';
+  var inp = el('input'); inp.type = 'url'; inp.inputMode = 'url'; inp.placeholder = 'YouTube のリンク'; inp.setAttribute('aria-label', '作品の YouTube のリンク'); inp.autocomplete = 'off';
   var btn = el('button', 'btn btn-primary', 'のせる'); btn.type = 'submit';
   var row = el('div', 'works-row'); row.appendChild(inp); row.appendChild(btn); f.appendChild(row);
   var msg = el('p', 'works-msg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
