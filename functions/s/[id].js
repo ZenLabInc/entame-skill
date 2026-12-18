@@ -1,0 +1,51 @@
+// スキルのページ /s/<id>(D1 から作る)
+import { CATS, esc, page, getSkill, installText, ymd } from '../_lib.js';
+
+const I_COPY = '<svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+export async function onRequestGet({ params, env }) {
+  const s = await getSkill(env, params.id, { withFiles: true });
+  if (!s) return notFound();
+  const cat = CATS[s.category] || { label: '', acc: '#4f46e5' };
+  const bug = s.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : '';
+  const caution = s.buggy && s.caution ? `<p class="caution">${esc(s.caution)}</p>` : '';
+  const say = s.try_phrase
+    ? `<li>こうお願いする<div class="say"><q id="say">${esc(s.try_phrase)}</q><button type="button" class="mini" data-copy="#say">${I_COPY}<span data-label>コピー</span></button></div></li>`
+    : '<li>やりたいことをお願いする</li>';
+  const req = s.requirements.length ? `<section><h2>必要なもの</h2><ul class="req">${s.requirements.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>` : '';
+  const based = s.based_on && !s.based_on_hidden ? `<div><dt>元にしたスキル</dt><dd><a href="/s/${esc(s.based_on)}">${esc(s.based_on_title)}</a></dd></div>` : '';
+  const author = s.creator_url ? `<a href="/u/${esc(s.creator_id)}">${esc(s.creator_name)}</a>` : `<a href="/u/${esc(s.creator_id)}">${esc(s.creator_name)}</a>`;
+  const body = `<div class="wrap narrow">
+<a class="back" href="/?c=${esc(s.category)}#find"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>${esc(cat.label)}</a>
+<section class="dhero">
+${bug}
+<h1>${esc(s.title)}</h1><p class="lead">${esc(s.summary)}</p>${caution}
+<p class="by-line">作者 ${author}</p>
+<div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t">${I_COPY}<span data-label>コピーする</span></button><span class="copy-msg" data-copy-msg role="status" aria-live="polite"></span></div>
+</section>
+<div class="detail">
+<section class="use" id="install"><h2>つかい方</h2>
+<div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li>${say}</ol></div></section>
+${req}
+<section class="more"><details><summary>中身を見る</summary><pre id="t">${esc(installText(s))}</pre></details>
+<details><summary>くわしい情報</summary><dl>
+<div><dt>作者</dt><dd>${author}</dd></div>
+<div><dt>分野</dt><dd><a href="/?c=${esc(s.category)}#find">${esc(cat.label)}</a></dd></div>
+${based}
+<div><dt>版</dt><dd>${esc(s.version)}</dd></div>
+<div><dt>更新した日</dt><dd>${ymd(s.updated_at)}</dd></div>
+<div><dt>スキルの名前</dt><dd>${esc(s.name)}</dd></div>
+<div><dt>ファイル</dt><dd>${s.files.length} 個</dd></div>
+<div><dt>説明</dt><dd>${esc(s.description)}</dd></div>
+</dl></details>
+<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは AI のツールとお使いの環境によって変わることがあります。</p></section>
+</div></div>`;
+  return new Response(page({ title: s.title + (s.buggy ? '(バグ多め)' : ''), desc: s.summary, path: '/s/' + s.id, body, acc: cat.acc }), {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
+  });
+}
+
+export function notFound() {
+  const body = `<div class="wrap narrow"><section class="dhero"><h1>見つかりませんでした</h1><p class="lead">スキルが消されたか、URL がちがうようです。</p><p style="margin-top:24px"><a class="btn btn-primary" href="/#find">スキルをさがす</a></p></section></div>`;
+  return new Response(page({ title: '見つかりませんでした', desc: '', path: '/', body, noindex: true }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}

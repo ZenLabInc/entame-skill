@@ -1,12 +1,12 @@
 /* エンタメスキルの共通の動き(ビルドなし・ライブラリなし)。
    1. コピーのボタン:data-copy="#id" の要素を押すと、その id の要素の文字をそのままコピーする
-   2. さがす:data-search のボタンで開く(キーは ⌘K・Ctrl+K・/ も効く。画面には出さない)。各分野の skills.json から、題・説明・名前でさがす
-   3. さがす場所(data-find):検索の箱と分野の切り替えで、カードをその場でしぼる。トップは skills.json からカードを作り、分野のページは HTML にあるカードをしぼる
+   2. さがす:data-search のボタンで開く(キーは ⌘K・Ctrl+K・/ も効く。画面には出さない)。/api/skills から、題・説明・名前・作者でさがす
+   3. さがす場所(data-find):検索の箱と分野の切り替えで、カードをその場でしぼる。トップは /api/skills からカードを作る
    4. YouTube のサムネイル:大きい絵(hq720)が無い動画は、小さい絵(mqdefault)に替える
-   skills.json は、制作リポジトリの tools/site.py が書き出す。 */
+   スキルの一覧は /api/skills(functions/ の API。スキルは MCP で載せる)。 */
 (function () {
   'use strict';
-  var CATALOGS = ['/game/skills.json', '/anime/skills.json', '/music-video/skills.json'];
+  var CATS = { game: { label: 'ゲーム', accent: '#00cab9' }, anime: { label: 'アニメ・漫画', accent: '#ba0025' }, 'music-video': { label: '音楽・映像', accent: '#8b66d4' } };
   var SVG = 'http://www.w3.org/2000/svg';
   var ICON = {
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -56,7 +56,7 @@
     copyText(src.textContent).then(function () {
       lab.textContent = 'コピーしました';
       btn.classList.add('is-done');
-      if (msg) { msg.classList.remove('is-err'); msg.textContent = '次は、AI のツール(Claude Code など)に貼って送ります。'; }
+      if (msg) { msg.classList.remove('is-err'); msg.textContent = '次は、AI のツール(Claude Code・Codex・Cursor など)に貼って送ります。'; }
       clearTimeout(btn._t);
       btn._t = setTimeout(function () { lab.textContent = btn._label; btn.classList.remove('is-done'); }, 4000);
     }, function () {
@@ -83,22 +83,18 @@
   }
   watchThumbs(document);
 
-  // ---- skills.json を読む(1 回だけ) ----
+  // ---- スキルの一覧を読む(1 回だけ) ----
   var loading = null;
   function load() {
     if (!loading) {
-      loading = Promise.all(CATALOGS.map(function (u) {
-        return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-      })).then(function (list) {
-        var all = [], chans = [];
-        list.forEach(function (d) {
-          if (!d || !d.channel || !Array.isArray(d.skills)) return;
-          chans.push(d);
-          d.skills.forEach(function (s) { all.push({ s: s, ch: d.channel }); });
+      loading = fetch('/api/skills').then(function (r) { return r.ok ? r.json() : { skills: [] }; }).catch(function () { return { skills: [] }; })
+        .then(function (d) {
+          var all = (d.skills || []).map(function (s) {
+            var c = CATS[s.category] || { label: '', accent: '#4f46e5' };
+            return { s: s, ch: { path: s.category, label: c.label, accent: c.accent, name: '' } };
+          });
+          return { all: all };
         });
-        all.sort(function (x, y) { return (y.s.date || '').localeCompare(x.s.date || ''); });
-        return { all: all, chans: chans };
-      });
     }
     return loading;
   }
@@ -109,7 +105,7 @@
     load().then(function (d) {
       var words = q.toLowerCase().split(/\s+/).filter(Boolean);
       palItems = d.all.filter(function (x) {
-        var hay = (x.s.title + ' ' + x.s.description + ' ' + x.s.slug + ' ' + x.ch.label + ' ' + x.ch.name).toLowerCase();
+        var hay = (x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase();
         return words.every(function (w) { return hay.indexOf(w) >= 0; });
       });
       palSel = 0;
@@ -181,25 +177,17 @@
     q.scrollIntoView({ block: 'start' }); q.focus({ preventScroll: true });
   }
 
-  // ---- 作品の数(トップのカードに「作品 3」と出す)。/api/works/counts は functions/ の API ----
-  var counts = window.fetch ? fetch('/api/works/counts').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }) : Promise.resolve({});
-
   // ---- 3. さがす場所 ----
-  function card(s, ch) {
+  function card(s, ch) {   // 絵は使わない。分野の色の面に題名を大きく置く
     var a = el('article', 'card' + (s.buggy ? ' is-buggy' : ''));
     a.style.setProperty('--acc', hex(ch.accent));
-    var m = el('div', 'card-media' + (s.image ? '' : ' cover')), im = el('img');
-    m.setAttribute('data-cover', ch.mascot);
-    im.alt = ''; im.loading = 'lazy';
-    if (s.image) { im.src = s.image; im.width = 640; im.height = 360; }
-    else { im.src = ch.mascot; im.width = 160; im.height = 160; }
-    m.appendChild(im); a.appendChild(m);
+    var m = el('div', 'tile'), h = el('h3', 'tile-t'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); m.appendChild(h); a.appendChild(m);
     var b = el('div', 'card-body');
     if (s.buggy) b.appendChild(el('span', 'badge-bug', '⚠ バグ多め'));
-    var h = el('h3'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); b.appendChild(h);
-    b.appendChild(el('p', 'desc', s.summary || s.description));
-    var by = el('span', 'by', ch.label); b.appendChild(by);
-    counts.then(function (c) { var n = c[ch.path + '/' + s.slug]; if (n) by.appendChild(el('span', 'works-n', '作品 ' + n)); });
+    b.appendChild(el('p', 'desc', s.summary));
+    var by = el('span', 'by', ch.label + (s.creator_name ? ' · ' + s.creator_name : ''));
+    if (s.works) by.appendChild(el('span', 'works-n', '作品 ' + s.works));
+    b.appendChild(by);
     a.appendChild(b);
     return a;
   }
@@ -210,7 +198,7 @@
   var grid = find.querySelector('[data-catalog-grid]');
   function say(text) { if (fmsg) { fmsg.textContent = text; fmsg.hidden = !text; } }
 
-  if (!grid) {   // 分野のページ:HTML にあるカードをしぼる
+  if (!grid) {   // 作者のページ:HTML にあるカードをしぼる
     var cards = Array.prototype.slice.call(find.querySelectorAll('.card'));
     if (fq) fq.addEventListener('input', function () {
       var w = words(fq.value), n = 0;
@@ -224,19 +212,16 @@
     return;
   }
   if (!window.fetch) { say('準備中です'); return; }
-  load().then(function (d) {   // トップ:skills.json からカードを作る
-    d.chans.forEach(function (c) {
-      document.querySelectorAll('[data-yt="' + c.channel.path + '"]').forEach(function (n) {
-        if (/^https:\/\/www\.youtube\.com\/@[\w.-]+$/.test(c.channel.youtube)) n.href = c.channel.youtube;
-      });
-    });
+  load().then(function (d) {   // トップ:/api/skills からカードを作る
     var items = d.all.map(function (x) {
       var node = card(x.s, x.ch);
       grid.appendChild(node);
-      return { node: node, cat: x.ch.path, hay: (x.s.title + ' ' + x.s.description + ' ' + x.s.slug + ' ' + x.ch.label).toLowerCase() };
+      return { node: node, cat: x.ch.path, hay: (x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase() };
     });
     watchThumbs(grid);
-    var cat = 'all';
+    var cat = (location.search.match(/[?&]c=([a-z-]+)/) || [])[1] || 'all';
+    if (cat !== 'all' && !CATS[cat]) cat = 'all';
+    find.querySelectorAll('[data-chip]').forEach(function (o) { o.setAttribute('aria-pressed', o.getAttribute('data-chip') === cat ? 'true' : 'false'); });
     function apply() {
       var w = words(fq ? fq.value : ''), n = 0, inCat = 0;
       items.forEach(function (it) {
@@ -264,10 +249,10 @@
    「知らせる」を押すと、その作品はすぐ隠れる(運営が見て戻す)。API は functions/api/works/ */
 (function () {
   'use strict';
-  var m = /^\/(game|anime|music-video)\/skills\/([a-z0-9][a-z0-9-]*)\/?$/.exec(location.pathname);
+  var m = /^\/s\/([A-Za-z0-9]{10})\/?$/.exec(location.pathname);
   var detail = document.querySelector('.detail');
   if (!m || !detail || !window.fetch) return;
-  var key = m[1] + '/' + m[2];
+  var key = m[1];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   var sec = el('section', 'works'); sec.id = 'works';
@@ -284,8 +269,8 @@
   f.appendChild(el('p', 'works-note', 'このスキルで作った動画をのせると、ここに並びます。YouTube の題名とチャンネル名が出ます。'));
   sec.appendChild(f);
 
-  // 置き場所:動画(つくるところ)のすぐ下。無ければ「つかい方」の下
-  var vid = detail.querySelector('a.video'), anchor = vid ? vid.closest('section') : detail.querySelector('#install');
+  // 置き場所:「つかい方」のすぐ下
+  var anchor = detail.querySelector('#install');
   if (anchor && anchor.nextSibling) detail.insertBefore(sec, anchor.nextSibling); else detail.appendChild(sec);
 
   function item(w) {

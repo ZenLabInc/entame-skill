@@ -261,3 +261,18 @@ a.work-by:hover{color:var(--brand)}
 .works-msg.is-err{color:#b91c1c}
 .works-note{color:var(--muted);font-size:13px}
 .card .works-n{margin-left:8px;padding:2px 9px;border-radius:999px;background:var(--tile);color:var(--ink);font-weight:600;font-size:12px}
+/* カードの面(絵は使わない。分野の色の面に題名を置く。2026-12-18 夜 代表「YouTube のサムネを取り込まない」) */
+.tile{position:relative;isolation:isolate;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:var(--acc-soft);display:flex;align-items:flex-end;padding:22px 24px;transition:transform .2s}
+.tile::before{content:"";position:absolute;right:-28px;top:-28px;width:120px;height:120px;border-radius:50%;background:var(--acc);opacity:.14;z-index:-1}
+.card .tile-t,.tile-t{font-size:clamp(20px,2.4vw,24px);font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.is-buggy .tile{outline:2px solid var(--bug-line)}
+.card:hover .tile{transform:translateY(-2px)}
+.by-line{margin-top:14px;color:var(--muted);font-size:14.5px}
+.by-line a{color:var(--ink);font-weight:600}
+.caution{margin-top:10px;font-size:14.5px;color:var(--text)}
+.stats{margin-top:12px;color:var(--text);display:flex;gap:18px}
+.stats b{color:var(--ink);font-size:20px;margin-right:4px}
+.guide pre{margin:10px 0 0;padding:16px;border-radius:14px;background:#0f172a;color:#e2e8f0;font-family:var(--mono);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.guide h2{font-size:20px;margin:36px 0 8px}
+.guide p,.guide li{color:var(--text)}
+.card:has(.tile-t a:focus-visible) .tile{outline:3px solid var(--brand);outline-offset:3px}

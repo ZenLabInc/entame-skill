@@ -1,9 +1,16 @@
-// GET  /api/works?skill=anime/cel-lipsync-blink … そのスキルで作られた作品(新しい順、最大 60)
+// GET  /api/works?skill=<スキルの ID> … そのスキルで作られた作品(新しい順、最大 60)
 // POST /api/works {skill, url} … YouTube の動画を作品として載せる
-import { json, who, parseSkill, skillExists, videoId, oembed, POST_PER_DAY } from '../../_lib.js';
+import { json, who, videoId, oembed, POST_PER_DAY, ID_RE } from '../../_lib.js';
+
+async function skillKey(env, v) {
+  const id = String(v || '');
+  if (!ID_RE.test(id)) return null;
+  const r = await env.DB.prepare('SELECT id FROM skills WHERE id = ? AND hidden = 0').bind(id).first();
+  return r ? { key: r.id } : null;
+}
 
 export async function onRequestGet({ request, env }) {
-  const sk = parseSkill(new URL(request.url).searchParams.get('skill'));
+  const sk = await skillKey(env, new URL(request.url).searchParams.get('skill'));
   if (!sk) return json({ error: 'skill' }, 400);
   const { results } = await env.DB.prepare(
     'SELECT id, video_id, title, author, author_url, created_at FROM works WHERE skill = ? AND hidden = 0 ORDER BY created_at DESC LIMIT 60'
@@ -15,8 +22,8 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'body', message: 'うまく送れませんでした。' }, 400); }
-  const sk = parseSkill(body && body.skill);
-  if (!sk || !(await skillExists(env, request, sk))) return json({ error: 'skill', message: 'このスキルは見つかりませんでした。' }, 400);
+  const sk = await skillKey(env, body && body.skill);
+  if (!sk) return json({ error: 'skill', message: 'このスキルは見つかりませんでした。' }, 400);
   const id = videoId(body && body.url);
   if (!id) return json({ error: 'url', message: 'YouTube の動画のリンクを貼ってください。' }, 400);
   const me = await who(request);
