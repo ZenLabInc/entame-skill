@@ -1,5 +1,5 @@
 // スキルを載せる・直す(MCP の upload_skill / update_skill が使う)
-import { CATS, LIMITS, newId, sha256hex, skillUrl } from './_lib.js';
+import { CATS, GENRE, LIMITS, newId, sha256hex, skillUrl } from './_lib.js';
 
 export class UserError extends Error {}
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -63,6 +63,12 @@ function fields(a, partial) {
       throw new UserError(`requirements は ${LIMITS.req} 個までの文字の一覧です`);
     f.requirements = JSON.stringify(r.map((x) => x.trim()).filter(Boolean));
   }
+  if (a.genres != null || !partial) {
+    const g = a.genres == null ? [] : a.genres;
+    if (!Array.isArray(g) || g.length > 4 || g.some((x) => !GENRE[x]))
+      throw new UserError('genres は決まったジャンルの ID を 4 個まで(一覧は MCP の upload_skill の説明、または https://entame-skill.jp/genre/)');
+    f.genres = JSON.stringify([...new Set(g)]);
+  }
   if (a.buggy != null || !partial) f.buggy = a.buggy ? 1 : 0;
   const c = str(a.caution, LIMITS.caution, 'caution(不安定な所)', false); if (c != null || !partial) f.caution = c || '';
   return f;
@@ -97,9 +103,9 @@ export async function uploadSkill(env, creator, a) {
   const now = Date.now();
   const { stmts, report } = await saveFiles(env, id, files);
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0)`)
-      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now),
+    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0)`)
+      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now),
     ...stmts,
   ]);
   return { id, url: skillUrl(id), name, version: 1, files: report };

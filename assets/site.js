@@ -220,6 +220,11 @@
     var by = el('span', 'by', ch.label + (s.creator_name ? ' · ' + s.creator_name : ''));
     if (s.works) by.appendChild(el('span', 'works-n', '作品 ' + s.works));
     b.appendChild(by);
+    if (s.genres && s.genres.length && window.GENRE_LABELS) {
+      var gt = el('span', 'g-tags');
+      s.genres.forEach(function (g) { if (!GENRE_LABELS[g]) return; var t = el('a', 'g-tag', GENRE_LABELS[g]); t.href = '/genre/' + g; gt.appendChild(t); });
+      b.appendChild(gt);
+    }
     a.appendChild(b);
     return a;
   }
@@ -244,20 +249,43 @@
     return;
   }
   if (!window.fetch) { say('準備中です'); return; }
-  load().then(function (d) {   // トップ:/api/skills からカードを作る
+  load().then(function (d) {   // トップ:/api/skills からカードを作る(サーバーが先に入れたカードは置き換える)
+    grid.textContent = '';
     var items = d.all.map(function (x) {
       var node = card(x.s, x.ch);
       grid.appendChild(node);
-      return { node: node, cat: x.ch.path, hay: (x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase() };
+      return { node: node, cat: x.ch.path, genres: x.s.genres || [], hay: (x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase() };
     });
     watchThumbs(grid);
     var cat = (location.search.match(/[?&]c=([a-z-]+)/) || [])[1] || 'all';
     if (cat !== 'all' && !CATS[cat]) cat = 'all';
+    // ジャンル(日本のデジタルエンタメ。2026-12-19 代表依頼)。スキルがあるジャンルだけ、選んだ分野の分を出す
+    var gbox = find.querySelector('[data-genre-chips]');
+    var gbtns = gbox ? Array.prototype.slice.call(gbox.querySelectorAll('[data-g]')) : [];
+    var gHas = {}; items.forEach(function (it) { it.genres.forEach(function (g) { gHas[g] = true; }); });
+    var genre = (location.search.match(/[?&]g=([a-z0-9-]+)/) || [])[1] || '';
+    if (genre && !gHas[genre]) genre = '';
+    function showGenres() {
+      var n = 0;
+      gbtns.forEach(function (b) {
+        var on = gHas[b.getAttribute('data-g')] && (cat === 'all' || b.getAttribute('data-g-cat') === cat);
+        b.hidden = !on; if (on) n++;
+        b.setAttribute('aria-pressed', b.getAttribute('data-g') === genre ? 'true' : 'false');
+      });
+      if (gbox) gbox.hidden = n < 2;
+    }
+    gbtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        genre = genre === b.getAttribute('data-g') ? '' : b.getAttribute('data-g');
+        if (genre && cat !== 'all' && b.getAttribute('data-g-cat') !== cat) cat = 'all';
+        showGenres(); apply();
+      });
+    });
     find.querySelectorAll('[data-chip]').forEach(function (o) { o.setAttribute('aria-pressed', o.getAttribute('data-chip') === cat ? 'true' : 'false'); });
     function apply() {
       var w = words(fq ? fq.value : ''), n = 0, inCat = 0;
       items.forEach(function (it) {
-        var c = cat === 'all' || it.cat === cat;
+        var c = (cat === 'all' || it.cat === cat) && (!genre || it.genres.indexOf(genre) >= 0);
         if (c) inCat++;
         var ok = c && w.every(function (x) { return it.hay.indexOf(x) >= 0; });
         it.node.hidden = !ok; if (ok) n++;
@@ -268,11 +296,16 @@
       b.addEventListener('click', function () {
         cat = b.getAttribute('data-chip');
         find.querySelectorAll('[data-chip]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        apply();
+        if (genre && cat !== 'all' && !gbtns.some(function (g) { return g.getAttribute('data-g') === genre && g.getAttribute('data-g-cat') === cat; })) genre = '';
+        showGenres(); apply();
       });
     });
-    if (fq) fq.addEventListener('input', apply);
-    apply();
+    if (fq) {
+      var q0 = (location.search.match(/[?&]q=([^&#]+)/) || [])[1];
+      if (q0) { try { fq.value = decodeURIComponent(q0.replace(/\+/g, ' ')); } catch (e) {} }
+      fq.addEventListener('input', apply);
+    }
+    showGenres(); apply();
   });
 })();
 

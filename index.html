@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>エンタメスキル | 好きを、AI で形にしよう</title>
-<meta name="description" content="ゲーム・アニメと漫画・音楽と映像を作る AI のスキルを、みんなで共有する場所。ボタンでコピーして、Claude Code・Codex・Cursor などに貼るだけで使えます。">
+<title>AI スキル共有サイト エンタメスキル|ゲーム・アニメ・音楽を AI で作る</title>
+<meta name="description" content="ゲーム・アニメ・漫画・音楽・映像を AI で作る「AI スキル」(Agent Skills)を無料で共有。VTuber・ボカロ・ゆっくり解説・ノベルゲーム・音ゲーなど日本のエンタメのジャンルで探せて、Claude Code・Codex・Cursor に貼るだけで使えます。">
 <link rel="canonical" href="https://entame-skill.jp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="エンタメスキル">
 <meta property="og:title" content="エンタメスキル | 好きを、AI で形にしよう">
-<meta property="og:description" content="ゲーム・アニメ・音楽を作る AI のスキルを、みんなで共有する場所。">
+<meta name="keywords" content="AI スキル,AI エンタメ,Agent Skills,SKILL.md,Claude Code スキル,Codex スキル,Cursor スキル,ChatGPT,AI ゲーム制作,AI アニメ,AI 漫画,AI 音楽,AI 動画,VTuber,ボカロ">
+<meta property="og:description" content="ゲーム・アニメ・音楽を AI で作る「AI スキル」を無料で共有。Claude Code・Codex・Cursor に貼るだけ。">
 <meta property="og:url" content="https://entame-skill.jp/">
 <meta property="og:image" content="https://entame-skill.jp/assets/og.png">
 <meta property="og:locale" content="ja_JP">
@@ -39,7 +40,7 @@
 <div class="hero-copy">
 <p class="kicker">ENTAME SKILL</p>
 <h1><span><b class="em">好き</b>を、</span><span>AI で形にしよう</span></h1>
-<p class="sub">ゲーム・アニメ・音楽を作る AI のスキル</p>
+<p class="sub">ゲーム・アニメ・音楽を作る <strong>AI スキル</strong>を、無料で共有</p>
 <p class="tools">対応<b>Claude Code</b><b>Codex</b><b>Cursor</b></p>
 <div class="hero-act"><a class="btn btn-primary btn-xl" href="#find">スキルを探す</a><a class="quiet" href="#how">使い方</a></div>
 </div>
@@ -49,20 +50,25 @@
 <section class="find" id="find" data-find aria-label="スキルを探す"><div class="wrap">
 <label class="find-box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" data-find-q placeholder="スキルを探す" aria-label="スキルを探す" autocomplete="off" enterkeyhint="search"></label>
 <div class="chips" role="group" aria-label="分野"><button type="button" data-chip="all" aria-pressed="true">全部</button><button type="button" data-chip="game" aria-pressed="false">ゲーム</button><button type="button" data-chip="anime" aria-pressed="false">アニメ・漫画</button><button type="button" data-chip="music-video" aria-pressed="false">音楽・映像</button></div>
-<div class="grid" data-catalog-grid></div>
+<div class="chips chips-g" role="group" aria-label="ジャンル" data-genre-chips hidden><!--GENRE_CHIPS--></div>
+<div class="grid" data-catalog-grid><!--SSR_CARDS--></div>
+<p class="more-link"><a href="/genre/">ジャンルから探す(VTuber・ボカロ・ゆっくり解説・ノベルゲームなど)</a></p>
 <p class="find-msg" data-find-msg role="status" hidden></p>
 </div></section>
 
 <section class="sec" id="how"><div class="wrap">
 <ol class="strip"><li class="lbl">使い方</li><li><i>1</i>コピー</li><li><i>2</i>AI のツールに貼る</li><li><i>3</i>お願いする</li></ol>
 </div></section>
+<section class="sec faq" id="faq"><div class="wrap narrow"><h2>よくある質問</h2><details><summary>AI スキルとは何ですか?</summary><p>Claude Code・Codex・Cursor などの AI に、決まった作り方を覚えさせる手順書です(Agent Skills・SKILL.md という形)。一度入れると、「〇〇を作って」と頼むだけで、同じ作り方で作ってくれます。</p></details><details><summary>どうやって使いますか?</summary><p>スキルのページで「コピーする」を押し、AI のツールのチャットに貼って送るだけです。AI がスキルのファイルを作って入れてくれます。あとは、ページにある「こうお願いする」の例のように頼みます。</p></details><details><summary>ChatGPT や Claude でも使えますか?</summary><p>ファイルを作って動かせる AI のツール(Claude Code・Codex・Cursor など)で使うのが確実です。ChatGPT や Claude のチャットに貼っても、手順書として読ませれば同じ流れで作れます。プログラムを動かすスキルは、AI のコーディングツールで使ってください。</p></details><details><summary>無料ですか?</summary><p>無料です。登録もいりません。</p></details><details><summary>どんなジャンルがありますか?</summary><p>ゲーム(ガチャ・ノベルゲーム・音ゲー・RPG など)、アニメ・漫画(アニメ・Web 漫画・VTuber のモデル・イラストなど)、音楽・映像(ボカロ・歌ってみた・MV・ゆっくり解説・ゲーム実況・ショート動画など)の、日本のデジタルエンタメのジャンルで探せます。</p></details><details><summary>自分のスキルを載せられますか?</summary><p>MCP で Claude Code などからつなぐと、AI に頼むだけで載せられるようにしています(今は準備中です)。くわしくは「MCP でつなぐ」のページへ。</p></details></div></section>
 </main>
 
 <footer class="ft"><div class="wrap ft-in">
 <div><a class="logo" href="/"><img src="/assets/icon-192.png" alt="" width="32" height="32">エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
-<ul class="ft-links"><li><a href="/mcp-guide/">MCP でつなぐ</a></li></ul>
+<ul class="ft-links"><li><a href="/category/game">ゲームの AI スキル</a></li><li><a href="/category/anime">アニメ・漫画の AI スキル</a></li><li><a href="/category/music-video">音楽・映像の AI スキル</a></li><li><a href="/genre/">ジャンル</a></li><li><a href="/mcp-guide/">MCP でつなぐ</a></li></ul>
 <div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
 </div></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "エンタメスキル", "alternateName": ["entame-skill.jp", "AI スキル共有サイト エンタメスキル"], "url": "https://entame-skill.jp/", "inLanguage": "ja", "description": "ゲーム・アニメ・漫画・音楽・映像を AI で作る「AI スキル」(Agent Skills)を無料で共有。VTuber・ボカロ・ゆっくり解説・ノベルゲーム・音ゲーなど日本のエンタメのジャンルで探せて、Claude Code・Codex・Cursor に貼るだけで使えます。", "publisher": {"@type": "Organization", "name": "株式会社ZenLab", "url": "https://zenlab.co.jp"}, "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://entame-skill.jp/?q={search_term_string}#find"}, "query-input": "required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "AI スキルとは何ですか?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code・Codex・Cursor などの AI に、決まった作り方を覚えさせる手順書です(Agent Skills・SKILL.md という形)。一度入れると、「〇〇を作って」と頼むだけで、同じ作り方で作ってくれます。"}}, {"@type": "Question", "name": "どうやって使いますか?", "acceptedAnswer": {"@type": "Answer", "text": "スキルのページで「コピーする」を押し、AI のツールのチャットに貼って送るだけです。AI がスキルのファイルを作って入れてくれます。あとは、ページにある「こうお願いする」の例のように頼みます。"}}, {"@type": "Question", "name": "ChatGPT や Claude でも使えますか?", "acceptedAnswer": {"@type": "Answer", "text": "ファイルを作って動かせる AI のツール(Claude Code・Codex・Cursor など)で使うのが確実です。ChatGPT や Claude のチャットに貼っても、手順書として読ませれば同じ流れで作れます。プログラムを動かすスキルは、AI のコーディングツールで使ってください。"}}, {"@type": "Question", "name": "無料ですか?", "acceptedAnswer": {"@type": "Answer", "text": "無料です。登録もいりません。"}}, {"@type": "Question", "name": "どんなジャンルがありますか?", "acceptedAnswer": {"@type": "Answer", "text": "ゲーム(ガチャ・ノベルゲーム・音ゲー・RPG など)、アニメ・漫画(アニメ・Web 漫画・VTuber のモデル・イラストなど)、音楽・映像(ボカロ・歌ってみた・MV・ゆっくり解説・ゲーム実況・ショート動画など)の、日本のデジタルエンタメのジャンルで探せます。"}}, {"@type": "Question", "name": "自分のスキルを載せられますか?", "acceptedAnswer": {"@type": "Answer", "text": "MCP で Claude Code などからつなぐと、AI に頼むだけで載せられるようにしています(今は準備中です)。くわしくは「MCP でつなぐ」のページへ。"}}]}</script>
 </body>
 </html>

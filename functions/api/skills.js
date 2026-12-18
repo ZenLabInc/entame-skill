@@ -3,6 +3,6 @@ import { json, listSkills } from '../_lib.js';
 
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
-  const rows = await listSkills(env, { q: u.searchParams.get('q') || '', category: u.searchParams.get('category') || '' });
+  const rows = await listSkills(env, { q: u.searchParams.get('q') || '', category: u.searchParams.get('category') || '', genre: u.searchParams.get('genre') || '' });
   return json({ skills: rows }, 200, { 'cache-control': 'public, max-age=60' });
 }

@@ -1,7 +1,7 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)
 // 投稿用のキー(Authorization: Bearer)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
-import { CATS, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE } from './_lib.js';
+import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE } from './_lib.js';
 import { uploadSkill, updateSkill, UserError } from './_skills.js';
 import { addContent, removeContent, contentsOf, view } from './_contents.js';
 
@@ -14,6 +14,7 @@ const META = {
   title: { type: 'string', description: '題名(60 文字まで)。だれが見ても何ができるか分かる日本語' },
   summary: { type: 'string', description: '一言説明(140 文字まで)。カードに出る' },
   category: { type: 'string', enum: CAT_ENUM, description: '分野。game=ゲーム、anime=アニメ・漫画、music-video=音楽・映像' },
+  genres: { type: 'array', items: { type: 'string', enum: GENRES.map((g) => g.id) }, description: '日本のデジタルエンタメのジャンル(1〜4 個)。' + GENRES.map((g) => `${g.id}=${g.label}`).join('、') },
   try_phrase: { type: 'string', description: '入れたあと AI にこう頼むと使える、という例の 1 文' },
   requirements: { type: 'array', items: { type: 'string' }, description: '必要なもの(ツール名と入れ方を短く)。10 個まで' },
   buggy: { type: 'boolean', description: 'まだ不具合が多い(「バグ多め」の札が付く)' },
@@ -24,7 +25,7 @@ const TOOLS = [
   {
     name: 'search_skills',
     description: 'エンタメスキル(entame-skill.jp)で、ゲーム・アニメ・漫画・音楽・映像を作るスキルを探す。結果の id を get_skill に渡すと入れ方が返る',
-    inputSchema: { type: 'object', properties: { query: { type: 'string', description: '探す言葉(空なら新しい順)' }, category: { type: 'string', enum: CAT_ENUM }, limit: { type: 'number', description: '最大の件数(既定 20)' } } },
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: '探す言葉(空なら新しい順)' }, category: { type: 'string', enum: CAT_ENUM }, genre: { type: 'string', enum: GENRES.map((g) => g.id), description: 'ジャンルでしぼる' }, limit: { type: 'number', description: '最大の件数(既定 20)' } } },
     annotations: { readOnlyHint: true },
   },
   {
@@ -81,8 +82,8 @@ async function callTool(env, request, name, a) {
   try {
     switch (name) {
       case 'search_skills': {
-        const rows = await listSkills(env, { q: a.query || '', category: a.category || '', limit: Math.min(Number(a.limit) || 20, 100) });
-        return text(rows.map((r) => ({ id: r.id, url: skillUrl(r.id), title: r.title, summary: r.summary, category: r.category, buggy: r.buggy, author: r.creator_name, works: r.works })));
+        const rows = await listSkills(env, { q: a.query || '', category: a.category || '', genre: a.genre || '', limit: Math.min(Number(a.limit) || 20, 100) });
+        return text(rows.map((r) => ({ id: r.id, url: skillUrl(r.id), title: r.title, summary: r.summary, category: r.category, genres: r.genres, buggy: r.buggy, author: r.creator_name, works: r.works })));
       }
       case 'get_skill': {
         const id = String(a.id || '').replace(/^.*\/s\//, '').replace(/[/?#].*$/, '');
