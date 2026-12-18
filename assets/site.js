@@ -56,7 +56,7 @@
     copyText(src.textContent).then(function () {
       lab.textContent = 'コピーしました';
       btn.classList.add('is-done');
-      if (msg) { msg.classList.remove('is-err'); msg.textContent = '次は、Claude Code に貼って送ります。'; }
+      if (msg) { msg.classList.remove('is-err'); msg.textContent = '次は、AI のツール(Claude Code など)に貼って送ります。'; }
       clearTimeout(btn._t);
       btn._t = setTimeout(function () { lab.textContent = btn._label; btn.classList.remove('is-done'); }, 4000);
     }, function () {
@@ -181,6 +181,9 @@
     q.scrollIntoView({ block: 'start' }); q.focus({ preventScroll: true });
   }
 
+  // ---- 作品の数(トップのカードに「作品 3」と出す)。/api/works/counts は functions/ の API ----
+  var counts = window.fetch ? fetch('/api/works/counts').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }) : Promise.resolve({});
+
   // ---- 3. さがす場所 ----
   function card(s, ch) {
     var a = el('article', 'card' + (s.buggy ? ' is-buggy' : ''));
@@ -195,7 +198,8 @@
     if (s.buggy) b.appendChild(el('span', 'badge-bug', '⚠ バグ多め'));
     var h = el('h3'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); b.appendChild(h);
     b.appendChild(el('p', 'desc', s.summary || s.description));
-    b.appendChild(el('span', 'by', ch.label));
+    var by = el('span', 'by', ch.label); b.appendChild(by);
+    counts.then(function (c) { var n = c[ch.path + '/' + s.slug]; if (n) by.appendChild(el('span', 'works-n', '作品 ' + n)); });
     a.appendChild(b);
     return a;
   }
@@ -253,4 +257,83 @@
     if (fq) fq.addEventListener('input', apply);
     apply();
   });
+})();
+
+/* 5. このスキルで作られた作品(スキルのページだけ。2026-12-18 夜 代表「主体的にスキルをアップロードしたくなる仕組み」)
+   使った人が、できた動画の YouTube のリンクを貼ると、スキルのページに並ぶ。題名とチャンネル名は YouTube から取る。
+   「知らせる」を押すと、その作品はすぐ隠れる(運営が見て戻す)。API は functions/api/works/ */
+(function () {
+  'use strict';
+  var m = /^\/(game|anime|music-video)\/skills\/([a-z0-9][a-z0-9-]*)\/?$/.exec(location.pathname);
+  var detail = document.querySelector('.detail');
+  if (!m || !detail || !window.fetch) return;
+  var key = m[1] + '/' + m[2];
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var sec = el('section', 'works'); sec.id = 'works';
+  var h = el('h2', null, 'このスキルで作られた作品'), num = el('span', 'works-count'); h.appendChild(num); sec.appendChild(h);
+  var grid = el('div', 'works-grid'), empty = el('p', 'works-empty', 'まだありません。最初の作品をのせてみませんか？');
+  sec.appendChild(grid); sec.appendChild(empty);
+
+  var f = el('form', 'works-add'); f.setAttribute('novalidate', '');
+  var inp = el('input'); inp.type = 'url'; inp.inputMode = 'url'; inp.placeholder = 'YouTube の動画のリンクを貼る'; inp.setAttribute('aria-label', '作品の YouTube のリンク'); inp.autocomplete = 'off';
+  var btn = el('button', 'btn btn-primary', 'のせる'); btn.type = 'submit';
+  var row = el('div', 'works-row'); row.appendChild(inp); row.appendChild(btn); f.appendChild(row);
+  var msg = el('p', 'works-msg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+  f.appendChild(msg);
+  f.appendChild(el('p', 'works-note', 'このスキルで作った動画をのせると、ここに並びます。YouTube の題名とチャンネル名が出ます。'));
+  sec.appendChild(f);
+
+  // 置き場所:動画(つくるところ)のすぐ下。無ければ「つかい方」の下
+  var vid = detail.querySelector('a.video'), anchor = vid ? vid.closest('section') : detail.querySelector('#install');
+  if (anchor && anchor.nextSibling) detail.insertBefore(sec, anchor.nextSibling); else detail.appendChild(sec);
+
+  function item(w) {
+    var a = el('article', 'work');
+    var link = el('a', 'work-media'); link.href = 'https://www.youtube.com/watch?v=' + w.video_id; link.target = '_blank'; link.rel = 'noopener';
+    link.setAttribute('aria-label', w.title + '(YouTube で見る)');
+    var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.width = 320; im.height = 180; im.src = 'https://i.ytimg.com/vi/' + w.video_id + '/mqdefault.jpg';
+    link.appendChild(im); a.appendChild(link);
+    a.appendChild(el('p', 'work-title', w.title));
+    var foot = el('div', 'work-foot');
+    var by = el(w.author_url ? 'a' : 'span', 'work-by', w.author);
+    if (w.author_url) { by.href = w.author_url; by.target = '_blank'; by.rel = 'noopener'; }
+    foot.appendChild(by);
+    var rep = el('button', 'work-report', '知らせる'); rep.type = 'button'; rep.title = 'スキルと関係ない・よくない作品を知らせる';
+    rep.addEventListener('click', function () {
+      if (!confirm('この作品を隠して、運営に知らせますか？\n(スキルと関係ない・よくない作品のとき)')) return;
+      fetch('/api/works/' + w.id + '/report', { method: 'POST' }).then(function () { a.remove(); refreshCount(-1); });
+    });
+    foot.appendChild(rep); a.appendChild(foot);
+    return a;
+  }
+  var total = 0;
+  function refreshCount(d) {
+    total += d || 0;
+    num.textContent = total ? String(total) : '';
+    empty.hidden = total > 0;
+  }
+  function loadWorks() {
+    return fetch('/api/works?skill=' + encodeURIComponent(key)).then(function (r) { return r.ok ? r.json() : { works: [], count: 0 }; })
+      .then(function (d) {
+        grid.textContent = '';
+        (d.works || []).forEach(function (w) { grid.appendChild(item(w)); });
+        total = d.count || 0; refreshCount(0);
+      }).catch(function () { refreshCount(0); });
+  }
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var url = inp.value.trim();
+    if (!url) { inp.focus(); return; }
+    btn.disabled = true; msg.className = 'works-msg'; msg.textContent = 'のせています…';
+    fetch('/api/works', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ skill: key, url: url }) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (x.ok) { inp.value = ''; msg.textContent = 'のせました。ありがとうございます！'; return loadWorks(); }
+        msg.className = 'works-msg is-err'; msg.textContent = (x.d && x.d.message) || 'のせられませんでした。';
+      })
+      .catch(function () { msg.className = 'works-msg is-err'; msg.textContent = 'うまく送れませんでした。時間をおいて、もう一度どうぞ。'; })
+      .then(function () { btn.disabled = false; });
+  });
+  loadWorks();
 })();

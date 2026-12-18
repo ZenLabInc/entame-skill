@@ -11,7 +11,19 @@
 ## できること
 
 - トップ(`/`)で、スキルをさがし(言葉と分野でその場でしぼれる)、3 分野のスキルの一覧へ移れる
-- 分野ごとのスキルのページで、スキルの中身を 1 つの文にしてコピーできる(Claude Code のチャットに貼ると `~/.claude/skills/<name>/` に作られる)
+- 分野ごとのスキルのページで、スキルの中身を 1 つの文にしてコピーできる(Claude Code・Codex・Cursor などに貼ると、そのツールのスキルの場所に作られる)
+- スキルのページの「このスキルで作られた作品」に、使った人が YouTube の動画のリンクを貼って作品をのせられる(下の「作品の投稿」)
+
+## 作品の投稿(このスキルで作られた作品)
+
+2026-12-18 夜に足した(代表「主体的にスキルをアップロードしたくなる仕組み」。料金ではなく承認で動かす)。
+
+- 置き場所:Cloudflare Pages Functions(`functions/api/works/`)と D1 のデータベース `entame-skill-works`(Pages の束ね名 `DB`)
+- API:`GET /api/works?skill=<分野>/<slug>`(一覧)、`POST /api/works`(`{skill, url}`)、`GET /api/works/counts`(スキルごとの数)、`POST /api/works/<id>/report`(知らせる)
+- 受け付けるのは YouTube の公開・限定公開の動画だけ。題名・チャンネル名は YouTube の oEmbed から取り、投稿した人が書いた文字は出さない
+- 個人情報は取らない。連投と重複の通報を防ぐため、IP を一方向に変換した値だけを残す。1 日に 1 人 10 件まで
+- 「知らせる」が 1 件でも来た作品は、すぐ隠れる(`hidden = 1`)。運営が見て、問題なければ戻す(D1 で `UPDATE works SET hidden = 0 WHERE id = ?`)
+- 改造の系譜:コピーする文で作られる `SKILL.md` には `metadata.source` に元のスキルの URL が入る(各制作リポジトリの `tools/site.py`)
 
 ## 必要なもの
 
@@ -42,8 +54,9 @@ python3 -m http.server 8000
 |---|---|---|
 | `index.html` | トップ(案内役の絵とひとこと・検索の箱・分野の切り替え・スキルのカード・つかい方の 1 行) | このリポジトリで手で直す |
 | `assets/site.css` | サイト全体の見た目(トップと 3 分野で共通) | このリポジトリで手で直す |
-| `assets/site.js` | コピーのボタン、「さがす」、トップの「新しいスキル」 | このリポジトリで手で直す |
+| `assets/site.js` | コピーのボタン、「さがす」、トップのカード、作品の並びと投稿欄 | このリポジトリで手で直す |
 | `assets/favicon.svg`・`apple-touch-icon.png`・`og.png` | トップのアイコンと、SNS に出る絵 | このリポジトリで手で直す |
+| `functions/` | 作品の投稿の API(Cloudflare Pages Functions) | このリポジトリで手で直す |
 | `game/` | ゲームの部品のスキル | 制作リポジトリ `make-games-ch` の `tools/site.py --push` |
 | `anime/` | アニメ・漫画のスキル | 制作リポジトリ `anime-manga-ch` の `tools/site.py --push` |
 | `music-video/` | 音楽・映像のスキル | 制作リポジトリ `music-video-ch` の `tools/site.py --push` |
