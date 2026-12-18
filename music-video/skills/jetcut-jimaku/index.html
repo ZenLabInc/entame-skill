@@ -42,7 +42,7 @@
 <div class="detail">
 
 <section class="use" id="install"><h2>つかい方</h2>
-<div class="use-item"><ol class="steps"><li>コピーする</li><li>Claude Code に貼る</li><li>こうお願いする<div class="say"><q id="say">この動画の無音をカットして、字幕をつけて</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
+<div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li><li>こうお願いする<div class="say"><q id="say">この動画の無音をカットして、字幕をつけて</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
 <section><h2>つくるところ</h2><a class="video" href="https://youtu.be/70vW91Y1d1I" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/70vW91Y1d1I/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
 <section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install Gyan.FFmpeg)</li><li>Whisper(無料。Apple シリコンの Mac は pip install mlx-whisper、ほかは pip install faster-whisper)。初回だけモデル約 1.6 GB を自動で取得</li></ul></section>
 
@@ -59,6 +59,8 @@
 ---
 name: jetcut-jimaku
 description: 話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。
+metadata:
+  source: https://entame-skill.jp/music-video/skills/jetcut-jimaku/  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
 # ジェットカット+字幕(jetcut-jimaku)
@@ -263,7 +265,7 @@ if __name__ == &quot;__main__&quot;:
 ===== ここまで =====
 </pre></details>
 <details><summary>くわしい情報</summary><dl><div><dt>料金</dt><dd>無料</dd></div><div><dt>作者</dt><dd><a href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">AI音楽・映像スキル研究所</a></dd></div><div><dt>分野</dt><dd><a href="/music-video/">音楽・映像</a></dd></div><div><dt>動画の回</dt><dd>#1</dd></div><div><dt>追加した日</dt><dd>2026-12-17</dd></div><div><dt>スキルの名前</dt><dd>jetcut-jimaku</dd></div><div><dt>ファイル</dt><dd>2 個</dd></div><div><dt>説明</dt><dd>話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。</dd></div></dl></details>
-<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p></section>
+<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは AI のツールとお使いの環境によって変わることがあります。</p></section>
 </div></div>
 </main>
 <footer class="ft"><div class="wrap ft-in">
