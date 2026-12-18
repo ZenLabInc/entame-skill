@@ -42,7 +42,7 @@
 <div class="detail">
 <div class="warn" role="note"><span class="badge-bug">⚠ バグ多め</span><h2>このスキルはバグ多めです</h2><p>動画で作り込んだ部分のうち、まだ安定していない所をそのまま出しています。できたものを必ず目で確かめてから使ってください。</p><p><b>不安定なところ</b></p><ul><li>背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。</li></ul><p><b>どう確かめたか</b>:この回を知らない AI に、別のお題・絵で 3 回ずつ 2 度試させました(直す前の版で 3 回中 2 回、直した版で 3 回中 1 回きれいに通った)。動画は 6 回とも最後まで書き出せ、崩れはどれも背景抜きと端で切れた絵でした。</p></div>
 <section class="use" id="install"><h2>つかい方</h2>
-<div class="use-item"><ol class="steps"><li>コピーする</li><li>Claude Code に貼る</li><li>こうお願いする<div class="say"><q id="say">この背景(bg.png)とキャラ(chara.png、緑の背景)を重ねて、ゆっくり寄る 8 秒のアニメのカットにして</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
+<div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li><li>こうお願いする<div class="say"><q id="say">この背景(bg.png)とキャラ(chara.png、緑の背景)を重ねて、ゆっくり寄る 8 秒のアニメのカットにして</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
 <section><h2>つくるところ</h2><a class="video" href="https://youtu.be/rKjx_ZqzvgM" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/rKjx_ZqzvgM/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
 <section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul></section>
 <section><h2>同じ動画のスキル</h2><ul class="linklist"><li><a href="/anime/skills/cel-lipsync-blink/">口パクとまばたきのセル(絵 1 枚+声でしゃべらせる)</a><span class="badge-bug">⚠ バグ多め</span></li></ul></section>
@@ -60,6 +60,8 @@
 ---
 name: cel-compose-camera
 description: 背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。
+metadata:
+  source: https://entame-skill.jp/anime/skills/cel-compose-camera/  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
 # セル重ね撮影(背景+セル+カメラ+撮影処理 → mp4)
@@ -642,7 +644,7 @@ if __name__ == &#x27;__main__&#x27;:
 ===== ここまで =====
 </pre></details>
 <details><summary>くわしい情報</summary><dl><div><dt>料金</dt><dd>無料</dd></div><div><dt>作者</dt><dd><a href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">AIアニメ・漫画スキル研究所</a></dd></div><div><dt>分野</dt><dd><a href="/anime/">アニメ・漫画</a></dd></div><div><dt>動画の回</dt><dd>#1</dd></div><div><dt>追加した日</dt><dd>2026-12-18</dd></div><div><dt>スキルの名前</dt><dd>cel-compose-camera</dd></div><div><dt>ファイル</dt><dd>4 個</dd></div><div><dt>説明</dt><dd>背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。</dd></div></dl></details>
-<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p></section>
+<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは AI のツールとお使いの環境によって変わることがあります。</p></section>
 </div></div>
 </main>
 <footer class="ft"><div class="wrap ft-in">

@@ -42,7 +42,7 @@
 <div class="detail">
 <div class="warn" role="note"><span class="badge-bug">⚠ バグ多め</span><h2>このスキルはバグ多めです</h2><p>動画で作り込んだ部分のうち、まだ安定していない所をそのまま出しています。できたものを必ず目で確かめてから使ってください。</p><p><b>不安定なところ</b></p><ul><li>目と口の場所を自動で見つけられないことが多く、確かめ用の目盛りの絵を見て数字で直す必要があります。眼鏡・長い前髪・ひげ・顔に濃い影がある絵では、閉じた目に元の白目や瞳が四角く残ることがあります。口の形は声の大きさだけで決めるので、母音とは合いません。</li></ul><p><b>どう確かめたか</b>:この回を知らない AI に、別のキャラ・声で 3 回ずつ 2 度試させました(直す前の版で 3 回中 1 回、直した版で 3 回中 2 回通った)。毎回、目と口の枠の手直しが 2〜4 回要りました。口と声のずれは直した版で 0.03〜0.09 秒でした。</p></div>
 <section class="use" id="install"><h2>つかい方</h2>
-<div class="use-item"><ol class="steps"><li>コピーする</li><li>Claude Code に貼る</li><li>こうお願いする<div class="say"><q id="say">このキャラの絵(chara.png)を、この声(voice.wav)に合わせて口パクとまばたきさせて</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
+<div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li><li>こうお願いする<div class="say"><q id="say">このキャラの絵(chara.png)を、この声(voice.wav)に合わせて口パクとまばたきさせて</q><button type="button" class="mini" data-copy="#say"><svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-label>コピー</span></button></div></li></ol></div></section>
 <section><h2>つくるところ</h2><a class="video" href="https://youtu.be/rKjx_ZqzvgM" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/rKjx_ZqzvgM/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
 <section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul></section>
 <section><h2>同じ動画のスキル</h2><ul class="linklist"><li><a href="/anime/skills/cel-compose-camera/">セル重ね撮影(背景+キャラを重ねてカメラと撮影処理)</a><span class="badge-bug">⚠ バグ多め</span></li></ul></section>
@@ -60,6 +60,8 @@
 ---
 name: cel-lipsync-blink
 description: キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。
+metadata:
+  source: https://entame-skill.jp/anime/skills/cel-lipsync-blink/  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
 # 口パクとまばたきのセル(絵 1 枚+声 → しゃべるキャラの連番 PNG)
@@ -1148,7 +1150,7 @@ if __name__ == &#x27;__main__&#x27;:
 ===== ここまで =====
 </pre></details>
 <details><summary>くわしい情報</summary><dl><div><dt>料金</dt><dd>無料</dd></div><div><dt>作者</dt><dd><a href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">AIアニメ・漫画スキル研究所</a></dd></div><div><dt>分野</dt><dd><a href="/anime/">アニメ・漫画</a></dd></div><div><dt>動画の回</dt><dd>#1</dd></div><div><dt>追加した日</dt><dd>2026-12-18</dd></div><div><dt>スキルの名前</dt><dd>cel-lipsync-blink</dd></div><div><dt>ファイル</dt><dd>7 個</dd></div><div><dt>説明</dt><dd>キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。</dd></div></dl></details>
-<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは Claude Code とお使いの環境によって変わることがあります。</p></section>
+<p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは AI のツールとお使いの環境によって変わることがあります。</p></section>
 </div></div>
 </main>
 <footer class="ft"><div class="wrap ft-in">
