@@ -46,12 +46,17 @@
 <section><h2>つくるところ</h2><a class="video" href="https://youtu.be/rKjx_ZqzvgM" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/rKjx_ZqzvgM/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
 <section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul></section>
 <section><h2>同じ動画のスキル</h2><ul class="linklist"><li><a href="/anime/skills/cel-lipsync-blink/">口パクとまばたきのセル(絵 1 枚+声でしゃべらせる)</a><span class="badge-bug">⚠ バグ多め</span></li></ul></section>
-<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">Claude Code のスキル「cel-compose-camera」を作ってください。
+<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">AI のコーディングツール(Claude Code・Codex・Cursor など)で使うスキル「cel-compose-camera」を作ってください。
+スキルのフォルダ cel-compose-camera/ を、あなた(このツール)がスキルを読み込む場所に作ってください。
+- Claude Code:~/.claude/skills/cel-compose-camera/
+- Codex:~/.agents/skills/cel-compose-camera/(古い版の Codex は ~/.codex/skills/cel-compose-camera/)
+- Cursor:~/.claude/skills/cel-compose-camera/(Cursor はこの場所も読みます)
+- そのほか:そのツールが SKILL.md を読み込む場所。分からなければ ~/.agents/skills/cel-compose-camera/
 (このスキルは「バグ多め」です。不安定な所:背景を抜く所が不安定です。キャラの髪のすき間・つやに背景の色(緑など)のかけらが残ることがあり、白・灰色の背景で描いたキャラは抜けません。画像の端で切れた絵(頭・傘・肩)は、切り口が画面に写らないよう大きく置く必要があります。 使うときは、できたものを必ず目で確かめてください。)
-下の各ファイルを、~/.claude/skills/cel-compose-camera/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
-作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
+下の各ファイルを、そのフォルダの中の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
+作り終えたら、作った場所とファイルの一覧と、このスキルの使い方を 1 行で教えてください。
 
-===== ファイル: ~/.claude/skills/cel-compose-camera/SKILL.md =====
+===== ファイル: cel-compose-camera/SKILL.md =====
 ---
 name: cel-compose-camera
 description: 背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。
@@ -189,7 +194,7 @@ python3 SKILL_DIR/key_bg.py chara_src.png chara.png --check key_check.png
 - 絵は自分で描いたもの・使ってよいものを使う。既存の作品の画面やキャラをそのまま使わない
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-compose-camera/compose.py =====
+===== ファイル: cel-compose-camera/compose.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;セル重ね撮影:背景 1 枚+キャラのセル(透過 PNG。1 枚か、連番 PNG のフォルダ)を、タイムシート(JSON)に沿って
 カメラを動かしながら重ね、撮影処理(セル処理 → ライティング)をかけて mp4 に書き出す。
@@ -500,7 +505,7 @@ if __name__ == &#x27;__main__&#x27;:
     main()
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-compose-camera/key_bg.py =====
+===== ファイル: cel-compose-camera/key_bg.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;単色の背景で描いたキャラの絵から背景を抜き、透過 PNG(セル)にする。
 
@@ -573,7 +578,7 @@ if __name__ == &#x27;__main__&#x27;:
         base.convert(&#x27;RGB&#x27;).save(a.check); print(f&#x27;確かめる絵 → {a.check}&#x27;)
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-compose-camera/sheet.example.json =====
+===== ファイル: cel-compose-camera/sheet.example.json =====
 {
  &quot;size&quot;: [
   1920,

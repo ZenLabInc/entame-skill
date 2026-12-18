@@ -46,12 +46,17 @@
 <section><h2>つくるところ</h2><a class="video" href="https://youtu.be/rKjx_ZqzvgM" target="_blank" rel="noopener" aria-label="YouTube で動画を見る"><img src="https://i.ytimg.com/vi/rKjx_ZqzvgM/hq720.jpg" alt="" loading="lazy" width="640" height="360"></a></section>
 <section><h2>必要なもの</h2><ul class="req"><li>Claude Code</li><li>Python 3 と Pillow・numpy(無料。python3 -m pip install pillow numpy)</li><li>ffmpeg(無料。Mac は brew install ffmpeg、Windows は winget install ffmpeg)</li></ul></section>
 <section><h2>同じ動画のスキル</h2><ul class="linklist"><li><a href="/anime/skills/cel-compose-camera/">セル重ね撮影(背景+キャラを重ねてカメラと撮影処理)</a><span class="badge-bug">⚠ バグ多め</span></li></ul></section>
-<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">Claude Code のスキル「cel-lipsync-blink」を作ってください。
+<section class="more"><details><summary>中身を見る</summary><pre id="t" tabindex="0">AI のコーディングツール(Claude Code・Codex・Cursor など)で使うスキル「cel-lipsync-blink」を作ってください。
+スキルのフォルダ cel-lipsync-blink/ を、あなた(このツール)がスキルを読み込む場所に作ってください。
+- Claude Code:~/.claude/skills/cel-lipsync-blink/
+- Codex:~/.agents/skills/cel-lipsync-blink/(古い版の Codex は ~/.codex/skills/cel-lipsync-blink/)
+- Cursor:~/.claude/skills/cel-lipsync-blink/(Cursor はこの場所も読みます)
+- そのほか:そのツールが SKILL.md を読み込む場所。分からなければ ~/.agents/skills/cel-lipsync-blink/
 (このスキルは「バグ多め」です。不安定な所:目と口の場所を自動で見つけられないことが多く、確かめ用の目盛りの絵を見て数字で直す必要があります。眼鏡・長い前髪・ひげ・顔に濃い影がある絵では、閉じた目に元の白目や瞳が四角く残ることがあります。口の形は声の大きさだけで決めるので、母音とは合いません。 使うときは、できたものを必ず目で確かめてください。)
-下の各ファイルを、~/.claude/skills/cel-lipsync-blink/ の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
-作り終えたら、作ったファイルの一覧と、このスキルの使い方を 1 行で教えてください。
+下の各ファイルを、そのフォルダの中の書いてある場所に、そのままの内容で作ってください(中身を変えない)。
+作り終えたら、作った場所とファイルの一覧と、このスキルの使い方を 1 行で教えてください。
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/SKILL.md =====
+===== ファイル: cel-lipsync-blink/SKILL.md =====
 ---
 name: cel-lipsync-blink
 description: キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。
@@ -182,7 +187,7 @@ python3 SKILL_DIR/render_cels.py chara.png --cels cels --sheet sheet.csv --out f
 - 絵と声は自分で作ったもの・使ってよいものを使う。既存の作品のキャラや実在の人の声を使わない
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/celutil.py =====
+===== ファイル: cel-lipsync-blink/celutil.py =====
 &quot;&quot;&quot;cel-lipsync-blink の共通の関数(Pillow と numpy だけ)。&quot;&quot;&quot;
 import numpy as np
 from PIL import Image
@@ -290,7 +295,7 @@ def feather_alpha(h, w, f):
     return np.clip(np.minimum.outer(y, x).astype(np.float32) / max(1, f), 0, 1)
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/find_face.py =====
+===== ファイル: cel-lipsync-blink/find_face.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;キャラの絵(透過 PNG。正面〜やや斜め、口を閉じ、目を開けた顔)から、両目と口の場所を見つけて face.json に書く。
 
@@ -517,7 +522,7 @@ if __name__ == &#x27;__main__&#x27;:
     print(f&#x27;→ {a.out} / 確かめる絵 {a.preview}(全体)と {zp}(拡大)。必ず見る。ずれていたら face.json を直して --redraw&#x27;)
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/key_bg.py =====
+===== ファイル: cel-lipsync-blink/key_bg.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;単色の背景で描いたキャラの絵から背景を抜き、透過 PNG(セル)にする。
 
@@ -590,7 +595,7 @@ if __name__ == &#x27;__main__&#x27;:
         base.convert(&#x27;RGB&#x27;).save(a.check); print(f&#x27;確かめる絵 → {a.check}&#x27;)
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/make_cels.py =====
+===== ファイル: cel-lipsync-blink/make_cels.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;キャラの絵 1 枚と face.json から、口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替え用のセルを作る。
 
@@ -965,7 +970,7 @@ if __name__ == &#x27;__main__&#x27;:
     print(f&#x27;セルと cels.json → {out}/  確かめる絵 {out}/cels_sheet.png&#x27;)
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/render_cels.py =====
+===== ファイル: cel-lipsync-blink/render_cels.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;タイムシート(CSV)に沿って、口と目のセルを差し替えたキャラだけの連番 PNG(透過)を書き出す。確かめ用の mp4 も作れる。
 
@@ -1009,7 +1014,7 @@ if __name__ == &#x27;__main__&#x27;:
         print(f&#x27;確かめ用の動画 → {a.mp4}&#x27;)
 ===== ここまで =====
 
-===== ファイル: ~/.claude/skills/cel-lipsync-blink/timesheet.py =====
+===== ファイル: cel-lipsync-blink/timesheet.py =====
 #!/usr/bin/env python3
 &quot;&quot;&quot;声(wav など)の大きさから、口のタイムシート(コマごとに 閉・中・開)を作り、まばたきを入れて CSV に書く。
 
