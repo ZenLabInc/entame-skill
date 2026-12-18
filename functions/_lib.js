@@ -106,11 +106,24 @@ export async function listSkills(env, { q = '', category = '', creator = '', lim
   }
   const { results } = await env.DB.prepare(
     `SELECT s.id, s.name, s.title, s.summary, s.category, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
-            (SELECT COUNT(*) FROM works w WHERE w.skill = s.id AND w.hidden = 0) AS works
+            (SELECT COUNT(*) FROM works w WHERE w.skill = s.id AND w.hidden = 0) AS works,
+            (SELECT ct.id || '|' || ct.kind || '|' || ct.entry || '|' || ifnull(ct.thumb, '') FROM contents ct
+              WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0 ORDER BY ct.created_at ASC LIMIT 1) AS pv,
+            (SELECT COUNT(*) FROM contents ct WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0) AS contents
        FROM skills s JOIN creators c ON c.id = s.creator_id
       WHERE ${where.join(' AND ')} ORDER BY s.created_at DESC LIMIT ?`
   ).bind(...args, Math.min(Number(limit) || 200, 500)).all();
-  return (results || []).map((r) => ({ ...r, buggy: !!r.buggy, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '' }));
+  return (results || []).map(({ pv, ...r }) => ({ ...r, buggy: !!r.buggy, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
+}
+// カードに出す「このスキルで作ったもの」の 1 つ目(絵があれば絵、映像だけなら映像)
+function preview(pv) {
+  if (!pv) return null;
+  const [id, kind, entry, thumb] = pv.split('|');
+  const u = (p) => `/c/${id}/${p}`;
+  if (thumb) return { kind, img: u(thumb) };
+  if (kind === 'image') return { kind, img: u(entry) };
+  if (kind === 'video') return { kind, video: u(entry) };
+  return { kind, img: null };
 }
 
 // ---- HTML ----

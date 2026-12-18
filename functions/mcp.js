@@ -1,8 +1,9 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)
-// 投稿用のキー(Authorization: Bearer)がある作者だけ:upload_skill・update_skill・list_my_skills
+// 投稿用のキー(Authorization: Bearer)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
 import { CATS, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE } from './_lib.js';
 import { uploadSkill, updateSkill, UserError } from './_skills.js';
+import { addContent, removeContent, contentsOf, view } from './_contents.js';
 
 const CAT_ENUM = Object.keys(CATS);
 const FILE_SCHEMA = {
@@ -43,13 +44,30 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'スキルの ID か URL' }, ...META, visible: { type: 'boolean' }, files: FILE_SCHEMA }, required: ['id'] },
   },
   {
+    name: 'add_content',
+    description: 'スキルに「このスキルで作ったもの」(遊べるゲーム・映像・画像)を付ける(投稿用のキーが要る)。ここではファイルの目録(場所・大きさ・sha256)だけを渡す。返った upload の url に、各ファイルを PUT する(例:curl -sS --fail -T <ファイル> "<url>")と、全部そろった時点でスキルのページとカードに出る。url は 1 時間だけ使え、一時的な鍵が入っているので記録に残さない',
+    inputSchema: { type: 'object', properties: {
+      skill_id: { type: 'string', description: '付ける先のスキルの ID か URL(自分が載せたもの)' },
+      kind: { type: 'string', enum: ['game', 'video', 'image'], description: 'game=ブラウザで遊べるゲーム(HTML と、それが読むファイル一式)、video=映像(mp4・webm)、image=画像' },
+      title: { type: 'string', description: '見出し(60 文字まで)。例「あかね空グライダー」「作例:3 秒の歩きのアニメ」' },
+      entry: { type: 'string', description: '開くファイル。game は HTML(既定 index.html)、video は mp4 か webm' },
+      thumb: { type: 'string', description: 'カードとページに出す絵(files の中の png・jpg・webp)。game と video は付けると見栄えがよい' },
+      files: { type: 'array', description: 'ファイルの目録。中身は渡さない', items: { type: 'object', properties: { path: { type: 'string', description: 'フォルダからの場所(英数字と - _ . /)' }, bytes: { type: 'number', description: '大きさ(バイト)' }, sha256: { type: 'string', description: 'shasum -a 256 の値' } }, required: ['path', 'bytes', 'sha256'] } },
+    }, required: ['skill_id', 'kind', 'title', 'files'] },
+  },
+  {
+    name: 'remove_content',
+    description: '自分が付けた「このスキルで作ったもの」を外す(ファイルも消える)。直すときは、新しく add_content してから古いものを外す',
+    inputSchema: { type: 'object', properties: { content_id: { type: 'string' } }, required: ['content_id'] },
+  },
+  {
     name: 'list_my_skills',
     description: '自分が載せたスキルの一覧(非公開も含む)',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
   },
 ];
-const NEEDS_KEY = new Set(['upload_skill', 'update_skill', 'list_my_skills']);
+const NEEDS_KEY = new Set(['upload_skill', 'update_skill', 'list_my_skills', 'add_content', 'remove_content']);
 
 function text(t, isError = false) { return { content: [{ type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t, null, 2) }], ...(isError ? { isError: true } : {}) }; }
 
@@ -71,15 +89,23 @@ async function callTool(env, request, name, a) {
         if (!ID_RE.test(id)) return text('ID が正しくありません', true);
         const s = await getSkill(env, id, { withFiles: true });
         if (!s) return text('スキルが見つかりません', true);
-        return text(`題名:${s.title}\nURL:${skillUrl(s.id)}\n作者:${s.creator_name}\n版:${s.version}\n${s.try_phrase ? '使い方の例:「' + s.try_phrase + '」\n' : ''}${s.requirements.length ? '必要なもの:' + s.requirements.join(' / ') + '\n' : ''}\n--- 入れ方(この指示に従ってください)---\n` + installText(s));
+        const cs = await contentsOf(env, s.id);
+        return text(`題名:${s.title}\nURL:${skillUrl(s.id)}\n作者:${s.creator_name}\n版:${s.version}\n${cs.length ? 'このスキルで作ったもの:' + cs.map((c) => c.title + ' ' + c.url).join(' / ') + '\n' : ''}${s.try_phrase ? '使い方の例:「' + s.try_phrase + '」\n' : ''}${s.requirements.length ? '必要なもの:' + s.requirements.join(' / ') + '\n' : ''}\n--- 入れ方(この指示に従ってください)---\n` + installText(s));
       }
       case 'upload_skill':
         return text(await uploadSkill(env, creator, a));
       case 'update_skill':
         return text(await updateSkill(env, creator, a));
+      case 'add_content':
+        return text(await addContent(env, creator, a));
+      case 'remove_content':
+        return text(await removeContent(env, creator, a));
       case 'list_my_skills': {
         const { results } = await env.DB.prepare('SELECT id, name, title, category, buggy, version, hidden, updated_at FROM skills WHERE creator_id = ? ORDER BY created_at DESC').bind(creator.id).all();
-        return text({ author: creator.name, skills: (results || []).map((r) => ({ id: r.id, url: skillUrl(r.id), name: r.name, title: r.title, category: r.category, buggy: !!r.buggy, version: r.version, visible: !r.hidden })) });
+        const { results: cs } = await env.DB.prepare('SELECT id, skill_id, kind, title, entry, thumb, status, created_at FROM contents WHERE creator_id = ? ORDER BY created_at ASC').bind(creator.id).all();
+        const by = {};
+        for (const c of cs || []) (by[c.skill_id] = by[c.skill_id] || []).push({ content_id: c.id, kind: c.kind, title: c.title, status: c.status, url: view(c).url });
+        return text({ author: creator.name, skills: (results || []).map((r) => ({ id: r.id, url: skillUrl(r.id), name: r.name, title: r.title, category: r.category, buggy: !!r.buggy, version: r.version, visible: !r.hidden, contents: by[r.id] || [] })) });
       }
       default:
         return null;
@@ -103,7 +129,7 @@ async function handle(env, request, msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'entame-skill', title: 'エンタメスキル', version: '1.0.0' },
-        instructions: 'エンタメスキル(entame-skill.jp):ゲーム・アニメ・漫画・音楽・映像を作る AI のスキルを共有する場所。search_skills で探し、get_skill で入れる。作者は upload_skill で載せて URL を受け取る。',
+        instructions: 'エンタメスキル(entame-skill.jp):ゲーム・アニメ・漫画・音楽・映像を作る AI のスキルを共有する場所。search_skills で探し、get_skill で入れる。作者は upload_skill で載せて URL を受け取り、add_content でそのスキルで作ったゲーム・映像・画像を付ける。',
       });
     case 'ping':
       return ok({});

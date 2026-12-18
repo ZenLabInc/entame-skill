@@ -371,3 +371,40 @@ body{background:#fff;letter-spacing:.01em}
 @media (prefers-reduced-motion:reduce){.btn-primary:hover,.card:hover .tile,.search-btn:hover{transform:none}}
 .hero .sub{margin-top:10px;color:var(--text);font-weight:700;font-size:15px}
 .hero h1 b.em{font-weight:inherit;display:inline}
+
+/* ======== このスキルで作ったもの(2026-12-19 代表) ======== */
+/* カード:作ったものの絵を面に敷き、題名は下に白で重ねる */
+.tile.has-media{background:var(--night);padding:16px 18px}
+.tile.has-media::before{display:none}
+.tile-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.tile.has-media::after{z-index:1}
+.tile.has-media .tile-t{position:relative;z-index:1}
+.tile.has-media .tile-t a{color:#fff;text-shadow:0 2px 12px rgba(15,23,42,.6)}
+.tile.has-media{background-image:none}
+.tile.has-media h3::before{content:"";position:absolute;left:-18px;right:-18px;bottom:-16px;height:150%;background:linear-gradient(180deg,transparent,rgba(15,23,42,.78));z-index:-1;pointer-events:none}
+.tile-kind{position:absolute;right:12px;top:12px;z-index:1;padding:3px 10px;border:var(--edge);border-radius:999px;background:#fff;color:var(--ink);font-size:12px;font-weight:900}
+.card:hover .tile-media{transform:scale(1.04)}
+.tile-media{transition:transform .35s}
+
+/* スキルのページ */
+.showcase{padding:8px 0 28px}
+.showcase .wrap{max-width:980px}
+.showcase h2{font-size:clamp(22px,4.6vw,28px);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.showcase h2::before{content:"";width:6px;height:1.05em;border-radius:3px;background:linear-gradient(180deg,var(--brand),var(--sky))}
+.made{margin:0}
+.made-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.made-hd h3{font-size:17px;font-weight:800}
+.made-kind{flex:none;padding:2px 10px;border:var(--edge);border-radius:999px;background:#fff;font-size:12px;font-weight:900;color:var(--acc,var(--brand))}
+.made-stage{position:relative;aspect-ratio:16/9;border:var(--edge);border-radius:18px;overflow:hidden;background:var(--night);box-shadow:var(--pop)}
+.made-stage img,.made-stage video,.made-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:var(--night)}
+.made-game .made-stage img{object-fit:cover;opacity:.85}
+.made-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.made-play:hover{transform:translate(calc(-50% - 2px),calc(-50% - 2px))}
+.made-play .ic{width:22px;height:22px}
+.made-image .made-stage{background:#fff}
+.made-image .made-stage img{background:#fff}
+.made-sub{margin-top:8px;text-align:right;font-size:14px;font-weight:700}
+.made-more{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:22px;margin-top:26px}
+.made-more .made-hd h3{font-size:15px}
+.made-more .made-stage{box-shadow:var(--pop-sm)}
+.made-more .btn-xl{min-height:52px;padding:0 24px;font-size:17px}

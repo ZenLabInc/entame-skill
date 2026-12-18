@@ -1,11 +1,13 @@
 // スキルのページ /s/<id>(D1 から作る)
 import { CATS, esc, page, getSkill, installText, ymd } from '../_lib.js';
+import { contentsOf, KINDS } from '../_contents.js';
 
 const I_COPY = '<svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 export async function onRequestGet({ params, env }) {
   const s = await getSkill(env, params.id, { withFiles: true });
   if (!s) return notFound();
+  const cs = await contentsOf(env, s.id).catch(() => []);
   const cat = CATS[s.category] || { label: '', acc: '#4f46e5' };
   const bug = s.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : '';
   const caution = s.buggy && s.caution ? `<p class="caution">${esc(s.caution)}</p>` : '';
@@ -23,6 +25,9 @@ ${bug}
 <p class="by-line">作者 ${author}</p>
 <div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t">${I_COPY}<span data-label>コピーする</span></button><span class="copy-msg" data-copy-msg role="status" aria-live="polite"></span></div>
 </section>
+</div>
+${showcase(cs)}
+<div class="wrap narrow">
 <div class="detail">
 <section class="use" id="install"><h2>使い方</h2>
 <div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li>${say}</ol></div></section>
@@ -48,4 +53,25 @@ ${based}
 export function notFound() {
   const body = `<div class="wrap narrow"><section class="dhero"><h1>見つかりませんでした</h1><p class="lead">スキルが消されたか、URL が違うようです。</p><p style="margin-top:24px"><a class="btn btn-primary" href="/#find">スキルを探す</a></p></section></div>`;
   return new Response(page({ title: '見つかりませんでした', desc: '', path: '/', body, noindex: true }), { status: 404, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+// 「このスキルで作ったもの」:1 つ目を大きく、2 つ目からは下に並べる。ゲームは「遊ぶ」を押してから読み込む(重いので)
+const I_PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg>';
+function one(c, big) {
+  const head = `<div class="made-hd"><span class="made-kind">${esc(KINDS[c.kind].label)}</span><h3>${esc(c.title)}</h3></div>`;
+  if (c.kind === 'game') {
+    const poster = c.thumb_path ? `<img src="${esc(c.thumb_path)}" alt="" loading="lazy">` : '';
+    return `<figure class="made made-game${big ? ' is-big' : ''}">${head}<div class="made-stage" data-game="${esc(c.path)}">${poster}<button type="button" class="btn btn-primary btn-xl made-play">${I_PLAY}遊ぶ</button></div>
+<p class="made-sub"><a href="${esc(c.path)}" target="_blank" rel="noopener">全画面で遊ぶ</a></p></figure>`;
+  }
+  if (c.kind === 'video') {
+    return `<figure class="made made-video${big ? ' is-big' : ''}">${head}<div class="made-stage"><video src="${esc(c.path)}#t=0.1" ${c.thumb_path ? `poster="${esc(c.thumb_path)}"` : ''} controls playsinline preload="metadata"></video></div></figure>`;
+  }
+  return `<figure class="made made-image${big ? ' is-big' : ''}">${head}<div class="made-stage"><a href="${esc(c.path)}" target="_blank" rel="noopener"><img src="${esc(c.path)}" alt="${esc(c.title)}" loading="lazy"></a></div></figure>`;
+}
+function showcase(cs) {
+  if (!cs.length) return '';
+  return `<section class="showcase" id="made"><div class="wrap"><h2>このスキルで作ったもの</h2>
+${one(cs[0], true)}${cs.length > 1 ? `<div class="made-more">${cs.slice(1).map((c) => one(c, false)).join('')}</div>` : ''}
+</div></section>`;
 }

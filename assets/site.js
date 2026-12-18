@@ -6,6 +6,7 @@
    スキルの一覧は /api/skills(functions/ の API。スキルは MCP で載せる)。 */
 (function () {
   'use strict';
+  var PV_LABEL = { game: '▶ 遊べる', video: '▶ 映像', image: '画像' };
   var CAT_EN = { game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' };
   var CATS = { game: { label: 'ゲーム', accent: '#00cab9' }, anime: { label: 'アニメ・漫画', accent: '#ba0025' }, 'music-video': { label: '音楽・映像', accent: '#8b66d4' } };
   var SVG = 'http://www.w3.org/2000/svg';
@@ -26,6 +27,20 @@
     return s;
   }
   function hex(c) { return /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#4f46e5'; }
+
+  // ---- 0b. 「このスキルで作ったもの」のゲーム:「遊ぶ」を押したら、その場で読み込む(別の出どころの枠で動かす)
+  Array.prototype.forEach.call(document.querySelectorAll('[data-game]'), function (st) {
+    var b = st.querySelector('.made-play'); if (!b) return;
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = st.getAttribute('data-game');
+      f.setAttribute('sandbox', 'allow-scripts allow-pointer-lock allow-popups');
+      f.setAttribute('allow', 'fullscreen; gamepad; autoplay');
+      f.setAttribute('allowfullscreen', '');
+      f.title = 'ゲーム';
+      st.innerHTML = ''; st.appendChild(f); st.classList.add('is-playing'); f.focus();
+    });
+  });
 
   // ---- 0. 最初の画面の動画:動きを減らす設定の人には、最後の絵(poster)だけを見せる ----
   var hv = document.querySelector('.hero-video');
@@ -187,6 +202,17 @@
     var a = el('article', 'card' + (s.buggy ? ' is-buggy' : ''));
     a.style.setProperty('--acc', hex(ch.accent));
     var m = el('div', 'tile'); m.setAttribute('data-cat', CAT_EN[s.category] || '');
+    var pv = s.preview;
+    if (pv && (pv.img || pv.video)) {   // 「このスキルで作ったもの」の 1 つ目を面に敷く
+      m.className += ' has-media';
+      var media;
+      if (pv.img) { media = el('img', 'tile-media'); media.src = pv.img; media.alt = ''; media.loading = 'lazy'; }
+      else { media = el('video', 'tile-media'); media.src = pv.video + '#t=0.1'; media.muted = true; media.playsInline = true; media.preload = 'metadata'; media.loop = true;
+        a.addEventListener('mouseenter', function () { var p = media.play(); if (p && p.catch) p.catch(function () {}); });
+        a.addEventListener('mouseleave', function () { media.pause(); }); }
+      m.appendChild(media);
+      m.appendChild(el('span', 'tile-kind', PV_LABEL[pv.kind] || ''));
+    }
     var h = el('h3', 'tile-t'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); m.appendChild(h); a.appendChild(m);
     var b = el('div', 'card-body');
     if (s.buggy) b.appendChild(el('span', 'badge-bug', '⚠ バグ多め'));
@@ -262,7 +288,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   var sec = el('section', 'works'); sec.id = 'works';
-  var h = el('h2', null, 'このスキルで作られた作品'), num = el('span', 'works-count'); h.appendChild(num); sec.appendChild(h);
+  var h = el('h2', null, 'みんなの作品'), num = el('span', 'works-count'); h.appendChild(num); sec.appendChild(h);
   var grid = el('div', 'works-grid'), empty = el('p', 'works-empty', 'まだありません。最初の作品を載せてみませんか？');
   sec.appendChild(grid); sec.appendChild(empty);
 
