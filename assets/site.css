@@ -87,6 +87,7 @@ button{font:inherit;color:inherit}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
 .hero h1{font-size:clamp(27px,7.4vw,42px);line-height:1.35;letter-spacing:-.03em}
 .hero h1 span{display:block;white-space:nowrap}
+.tools{margin:14px 0 0;color:var(--text);font-size:15px}.tools b{display:inline-block;margin-left:6px;padding:4px 12px;border-radius:999px;background:var(--tile);color:var(--ink);font-weight:600}
 .hero-act{display:grid;gap:6px;justify-items:center;width:min(100%,360px);margin-top:22px}
 .hero-act .btn{width:100%}
 .quiet{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);font-weight:500;font-size:15px;text-decoration:none}
