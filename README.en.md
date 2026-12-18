@@ -10,7 +10,7 @@ Live. The top page is edited directly in this repository. Each section folder is
 
 ## Features
 
-- The top page (`/`) explains the site, shows how to use it and the newest skills, and links to the skill lists of the three sections
+- The top page (`/`) shows how to use the site and the newest skills, links to the skill lists of the three sections, and has a skill search
 - Each skill page turns the skill files into one block of text that can be copied; pasting it into Claude Code creates `~/.claude/skills/<name>/`
 
 ## Requirements
@@ -40,9 +40,9 @@ There is no configuration file. Page views are counted with Cloudflare Web Analy
 
 | Path | Purpose | Written by |
 |---|---|---|
-| `index.html` | Top page (what the site is, entrance to the three sections, new skills, how to use) | Edited by hand here |
+| `index.html` | Top page (one line, three how-to pictures, the three sections, new skills) | Edited by hand here |
 | `assets/site.css` | The design system shared by the top page and all three sections | Edited by hand here |
-| `assets/site.js` | The copy button, skill search (⌘K), and the "new skills" list on the top page | Edited by hand here |
+| `assets/site.js` | The copy button, skill search, and the "new skills" list on the top page | Edited by hand here |
 | `assets/favicon.svg`, `apple-touch-icon.png`, `og.png` | Icons and the social preview image of the top page | Edited by hand here |
 | `game/` | Skills for game parts | `tools/site.py --push` in the production repo `make-games-ch` |
 | `anime/` | Skills for anime and manga | `tools/site.py --push` in the production repo `anime-manga-ch` |
@@ -52,22 +52,24 @@ Each production repository replaces only its own folder and pushes; it never tou
 
 ### Design rules
 
-- White base, indigo `#4f46e5` / `#6366f1`, slate `#0f172a`, Noto Sans JP, JetBrains Mono for code. No pure black, neon, or glass effects (blurred translucent panels)
+- **Few words, usage obvious at a glance** (a middle-schooler should not get lost). Visible copy is short and plain. Technical terms (folder paths, file names, the skill's ASCII name, key names) stay out of the primary UI
+- White base with large, soft-gray rounded tiles. One accent color, indigo `#4f46e5`, plus a faint per-section tint on section tiles. Text is slate `#0f172a`, Noto Sans JP. No pure black, neon, or glass effects
+- No decoration (colored headline text, dotted backgrounds, rows of small badges, ornamental numbering, long explanatory paragraphs). Mascots and video thumbnails carry the page
 - The CSS and JS are hand-written, with no build step and no libraries (Cloudflare Pages serves the repository as is). Icons are Lucide (MIT) line icons inlined in the HTML
 - Section pages differ only by the accent color in `<body style="--acc:#xxxxxx">` and the mascot image. Everything else comes from `assets/site.css`
-- The production repositories emit HTML that uses the class names in `assets/site.css` (`.hd`, `.chero`, `.dhero`, `.card`, `.meta`, `.detail`, `.use`, `.src`, `.panel`, `.ft`, ...). **When you rename a class, update `tools/site.py` in all three production repositories too**
-- A copy button is any element with `data-copy="#t"`; it copies the exact text of the element with `id="t"`
+- The production repositories emit HTML that uses the class names in `assets/site.css` (`.hd`, `.chero`, `.dhero`, `.card`, `.steps`, `.use`, `.more`, `.ft`, ...). **When you rename a class, update `tools/site.py` in all three production repositories too**
+- A copy button is any element with `data-copy="#t"`; it copies the exact text of the element with `id="t"` (which sits collapsed inside the "中身を見る" disclosure)
 - The "⚠ バグ多め" (buggy) badge is `.badge-bug` (background `#fde68a`, text `#78350f`, border `#b45309`); the caution box is `.warn` (background `#fef3c7`). Shared by all sections
 
-### Skill search and "new skills" on the top page
+### Search and "new skills" on the top page
 
-The search button in the header (⌘K, Ctrl+K, or `/`) reads `skills.json` of the three sections and filters by title, description, and name (any button with `data-search` opens it).
+The search button in the header reads `skills.json` of the three sections (a list of skills written by the production repository) and filters by title and description (any button with `data-search` opens it).
 
-`assets/site.js` reads `skills.json` in each section folder (a list of skills written by the production repository) and shows up to six, newest first. The skill counts and YouTube links on the section cards also come from it. A section that cannot be read is skipped; if none can be read, the block stays hidden. There is no build step.
+The "new skills" list on the top page reads the same files via `assets/site.js` and shows up to twelve, newest first. The skill counts and YouTube links also come from them. A section that cannot be read is skipped; if none can be read, the block stays hidden. There is no build step.
 
 ### Reserved for later
 
-The site is designed to grow into a place where skills run through a paid MCP server and creators upload skills and share revenue. Only the layout slots exist today: the right side of the header (`.hd-act`, currently search and "how to use"), the badge row (`.meta`, for price and run counts), the author line under a card (`.by`), the "how to install" block on a skill page (`.use`, which holds one `.use-item` per method), and the skill information panel (`.panel`). There is no billing, login, or upload yet, and the site shows no placeholder buttons, prices, or user counts.
+The site is designed to grow into a place where skills run through a paid MCP server and creators upload skills and share revenue. Only the layout slots exist today: the right side of the header (`.hd-act`, currently just search), the area under a card (`.card-body`, for price, author, and run counts), the "how to use" block on a skill page (`.use`, which holds one `.use-item` per method), and the details disclosure. There is no billing, login, or upload yet, and the site shows no placeholder buttons, prices, or user counts.
 
 ## Verification
 
