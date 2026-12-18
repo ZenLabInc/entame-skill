@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <script defer src="/assets/site.js"></script>
 </head>
@@ -28,77 +28,93 @@
 <header class="hd"><div class="wrap hd-in">
 <a class="logo" href="/" aria-label="エンタメスキル トップ"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメ<span>スキル</span></a>
 <nav class="nav" aria-label="分野"><a href="/game/">ゲーム</a><a href="/anime/">アニメ・漫画</a><a href="/music-video/">音楽・映像</a></nav>
-<div class="hd-act"><a href="#how">つかい方</a></div>
+<div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルをさがす"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>スキルをさがす</span><kbd>⌘K</kbd></button><a href="#how">つかい方</a></div>
 </div></header>
 
 <main id="main">
 <section class="hero"><div class="wrap hero-in">
 <div>
 <p class="eyebrow">Claude Code のスキル</p>
-<h1>作品をつくるスキルを、<br>コピーして貼るだけ。</h1>
-<p class="lead">ゲーム、アニメと漫画、音楽と映像。YouTube の 3 つの「スキル研究所」で、実際に作って試したスキルを置いています。ボタンでコピーして Claude Code のチャットに貼り付けて送れば、あなたの Claude Code に同じスキルが入ります。</p>
-<p class="hero-links"><a class="btn btn-primary" href="#categories">分野からさがす</a><a class="btn btn-line" href="#how">つかい方を見る</a></p>
+<h1><span>作品をつくるスキルを、</span><br><span><em>コピーして貼るだけ。</em></span></h1>
+<p class="lead">ゲーム、アニメと漫画、音楽と映像。YouTube の 3 つの「スキル研究所」で、実際に作って試したスキルを置いています。コピーして Claude Code のチャットに貼り付けて送れば、あなたの Claude Code に同じスキルが入ります。</p>
+<p class="hero-links"><a class="btn btn-primary btn-lg" href="#categories">分野からさがす<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a><button type="button" class="btn btn-line btn-lg" data-search><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>スキルをさがす</button></p>
+<p class="hero-meta"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>いまあるスキルはすべて無料</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>中身はページで読める</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>作るところは動画で見られる</span></p>
 </div>
-<div class="trio" aria-hidden="true">
-<img src="/game/chara.png" alt="" width="150" height="150">
-<img src="/anime/chara.png" alt="" width="150" height="150">
-<img src="/music-video/reel.png" alt="" width="150" height="150">
+<div class="demo">
+<div class="demo-mascots" aria-hidden="true"><img src="/game/chara.png" alt="" width="64" height="64"><img src="/anime/chara.png" alt="" width="64" height="64"><img src="/music-video/reel.png" alt="" width="64" height="64"></div>
+<a class="demo-card" href="/music-video/skills/jetcut-jimaku/" style="--acc:#8b66d4">
+<span class="demo-step s1"><i>1</i>コピーする</span>
+<span class="meta"><span class="chip chip-cat">音楽・映像</span><span class="chip chip-free">無料</span></span>
+<b>ジェットカット+字幕(jetcut-jimaku)</b>
+<span class="demo-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>スキルをコピーする</span>
+</a>
+<div class="demo-arrow" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></div>
+<div class="term" role="img" aria-label="Claude Code のチャットに、コピーした文を貼り付けて送り、できたスキルに「この動画の無音をカットして、字幕をつけて」と頼む様子">
+<div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span>Claude Code</div>
+<div class="term-body">
+<div class="term-in has-step"><span class="demo-step s2"><i>2</i>貼り付けて送る</span>Claude Code のスキル「jetcut-jimaku」を作ってください。<small>下の各ファイルを、~/.claude/skills/jetcut-jimaku/ の書いてある場所に…</small></div>
+<div class="term-out">✓ ~/.claude/skills/jetcut-jimaku/ <span>にスキルが作られる</span></div>
+<div class="term-in has-step"><span class="demo-step s3"><i>3</i>頼む</span>この動画の無音をカットして、字幕をつけて<span class="caret"></span></div>
+</div>
+</div>
 </div>
 </div></section>
 
 <section class="sec" id="categories"><div class="wrap">
-<div class="sec-hd"><h2>分野からさがす</h2></div>
-<div class="grid">
-<article class="card cat" style="--acc:#00cab9">
-<div class="cat-top"><img src="/game/chara.png" alt="" width="72" height="72" loading="lazy"><div><h3><a href="/game/">ゲーム</a></h3><div class="ch">AIゲーム開発スキル研究所</div></div></div>
+<div class="sec-hd"><h2>分野からさがす</h2><p>分野ごとに、YouTube のチャンネルがスキルを作っています。</p></div>
+<div class="bento">
+<article class="tile" style="--acc:#00cab9">
+<div class="tile-head"><div class="meta"><span class="chip chip-cat">ゲーム</span><span class="chip chip-free" data-count="game" hidden></span></div>
+<h3><a href="/game/">ゲーム</a></h3><div class="ch">AIゲーム開発スキル研究所</div></div>
 <p class="desc">キャラの操作、シェーダー、エフェクトなど。ゲームの部品を、あなたのゲームに入れるスキル。</p>
-<div class="card-foot"><span class="go">スキルを見る →</span><span data-count="game" hidden></span><a data-yt="game" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">YouTube で見る</a></div>
+<img class="tile-art" src="/game/chara.png" alt="" width="150" height="150" loading="lazy">
+<div class="tile-foot"><span class="go">スキルを見る<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span><a data-yt="game" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">YouTube で見る</a></div>
 </article>
-<article class="card cat" style="--acc:#ba0025">
-<div class="cat-top"><img src="/anime/chara.png" alt="" width="72" height="72" loading="lazy"><div><h3><a href="/anime/">アニメ・漫画</a></h3><div class="ch">AIアニメ・漫画スキル研究所</div></div></div>
+<article class="tile" style="--acc:#ba0025">
+<div class="tile-head"><div class="meta"><span class="chip chip-cat">アニメ・漫画</span><span class="chip chip-free" data-count="anime" hidden></span></div>
+<h3><a href="/anime/">アニメ・漫画</a></h3><div class="ch">AIアニメ・漫画スキル研究所</div></div>
 <p class="desc">コマ割り、表情の差分、吹き出し、演出、声など。アニメや漫画の動画をつくる部品のスキル。</p>
-<div class="card-foot"><span class="go">スキルを見る →</span><span data-count="anime" hidden></span><a data-yt="anime" href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">YouTube で見る</a></div>
+<img class="tile-art" src="/anime/chara.png" alt="" width="150" height="150" loading="lazy">
+<div class="tile-foot"><span class="go">スキルを見る<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span><a data-yt="anime" href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">YouTube で見る</a></div>
 </article>
-<article class="card cat" style="--acc:#8b66d4">
-<div class="cat-top"><img src="/music-video/reel.png" alt="" width="72" height="72" loading="lazy"><div><h3><a href="/music-video/">音楽・映像</a></h3><div class="ch">AI音楽・映像スキル研究所</div></div></div>
+<article class="tile" style="--acc:#8b66d4">
+<div class="tile-head"><div class="meta"><span class="chip chip-cat">音楽・映像</span><span class="chip chip-free" data-count="music-video" hidden></span></div>
+<h3><a href="/music-video/">音楽・映像</a></h3><div class="ch">AI音楽・映像スキル研究所</div></div>
 <p class="desc">無音カット、字幕、3D アニメーションなど。音楽や映像をつくる手順を、そのまま使えるスキル。</p>
-<div class="card-foot"><span class="go">スキルを見る →</span><span data-count="music-video" hidden></span><a data-yt="music-video" href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">YouTube で見る</a></div>
+<img class="tile-art" src="/music-video/reel.png" alt="" width="150" height="150" loading="lazy">
+<div class="tile-foot"><span class="go">スキルを見る<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span><a data-yt="music-video" href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">YouTube で見る</a></div>
 </article>
 </div>
 </div></section>
 
-<section class="sec sec-soft" data-catalog="/game/skills.json /anime/skills.json /music-video/skills.json" hidden><div class="wrap">
+<section class="sec sec-soft" data-catalog hidden><div class="wrap">
 <div class="sec-hd"><h2>新しいスキル</h2><p>動画で作って、試したものから順に並びます。</p></div>
 <div class="grid" data-catalog-grid></div>
 </div></section>
 
 <section class="sec" id="how"><div class="wrap">
-<div class="sec-hd"><h2>つかい方</h2></div>
+<div class="sec-hd"><h2>つかい方</h2><p>入れるのに必要なのは、Claude Code だけです。</p></div>
 <ol class="flow">
-<li><b>コピーする</b><span>使いたいスキルのページを開いて、「スキルをコピーする」を押します。</span></li>
-<li><b>貼り付けて送る</b><span>Claude Code のチャットに貼り付けて送ります。<code>~/.claude/skills/</code> にスキルが作られます。</span></li>
-<li><b>頼む</b><span>ページに書いてある言葉で Claude Code に頼むと、スキルを使って作りはじめます。</span></li>
+<li><div class="num"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>01</span></div><b>コピーする</b><p>使いたいスキルのページを開いて、「スキルをコピーする」を押します。</p></li>
+<li><div class="num"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><span>02</span></div><b>貼り付けて送る</b><p>Claude Code のチャットに貼り付けて送ります。<code>~/.claude/skills/</code> にスキルが作られます。</p></li>
+<li><div class="num"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>03</span></div><b>頼む</b><p>ページに書いてある言葉で Claude Code に頼むと、スキルを使って作りはじめます。</p></li>
 </ol>
-</div></section>
-
-<section class="sec sec-soft" id="about"><div class="wrap">
-<div class="sec-hd"><h2>このサイトについて</h2></div>
-<div class="grid">
-<div class="card"><div class="card-body"><h3>動画で作ったものを、そのまま置く</h3><p class="desc" style="display:block">どのスキルも、YouTube の動画の中で Claude Code と作り、試したものです。作るところは、各スキルのページから動画で見られます。</p></div></div>
-<div class="card"><div class="card-body"><h3>中身はすべて読める</h3><p class="desc" style="display:block">コピーされる文は、ページにそのまま出ています。貼る前に読んで確かめてください。できるものは、Claude Code とお使いの環境によって変わることがあります。</p></div></div>
-<div class="card"><div class="card-body"><h3><span class="badge-bug">⚠ バグ多め</span> の札</h3><p class="desc" style="display:block">まだ安定していない部分は、札と注意書きを付けて分けて出しています。札のないスキルは、試して安定して動いたものです。</p></div></div>
+<div class="facts" id="about">
+<div class="fact"><h3>動画で作ったものを、そのまま置く</h3><p>どのスキルも、YouTube の動画の中で Claude Code と作り、試したものです。作るところは、各スキルのページから動画で見られます。</p></div>
+<div class="fact"><h3>中身はすべて読める</h3><p>コピーされる文は、ページにそのまま出ています。貼る前に読んで確かめてください。できるものは、Claude Code とお使いの環境によって変わることがあります。</p></div>
+<div class="fact"><h3><span class="badge-bug">⚠ バグ多め</span>の札</h3><p>まだ安定していない部分は、札と注意書きを付けて分けて出しています。札のないスキルは、試して安定して動いたものです。</p></div>
 </div>
 </div></section>
 </main>
 
 <footer class="ft"><div class="wrap ft-in">
-<div><a class="logo" href="/">エンタメ<span>スキル</span></a><div class="ft-by">by ZenLab</div></div>
-<ul class="ft-links">
-<li><a href="/game/">ゲーム</a></li><li><a href="/anime/">アニメ・漫画</a></li><li><a href="/music-video/">音楽・映像</a></li>
-<li><a data-yt="game" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">YouTube:ゲーム</a></li>
-<li><a data-yt="anime" href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">YouTube:アニメ・漫画</a></li>
-<li><a data-yt="music-video" href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">YouTube:音楽・映像</a></li>
-</ul>
+<div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4f46e5"/><path d="M10 9.5h12M10 16h9M10 22.5h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>エンタメ<span>スキル</span></a><div class="ft-by">by ZenLab</div><p class="ft-about">Claude Code で作品をつくるスキルを、コピーして貼るだけで使えるようにした置き場です。</p></div>
+<div class="ft-col"><h2>分野</h2><ul class="ft-links"><li><a href="/game/">ゲーム</a></li><li><a href="/anime/">アニメ・漫画</a></li><li><a href="/music-video/">音楽・映像</a></li></ul></div>
+<div class="ft-col"><h2>YouTube</h2><ul class="ft-links">
+<li><a data-yt="game" href="https://www.youtube.com/@ai-game-skills" target="_blank" rel="noopener">AIゲーム開発スキル研究所</a></li>
+<li><a data-yt="anime" href="https://www.youtube.com/@miniboxch" target="_blank" rel="noopener">AIアニメ・漫画スキル研究所</a></li>
+<li><a data-yt="music-video" href="https://www.youtube.com/@claudecode-douga" target="_blank" rel="noopener">AI音楽・映像スキル研究所</a></li>
+</ul></div>
 <div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
 </div></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>
