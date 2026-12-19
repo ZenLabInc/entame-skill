@@ -15,7 +15,7 @@ A site where anyone can share AI agent skills (Agent Skills, `SKILL.md`) for mak
 ## Architecture
 
 - Static files (`index.html`, `assets/`, `mcp-guide/`) plus Cloudflare Pages Functions (`functions/`), deployed on push to `main` with no build step
-- Skills, creators and works live in the D1 database `entame-skill-works` (binding `DB`)
+- Skills, creators and works live in the D1 database `entame-skill-works` (binding `DB`). Usage counts (copy button, MCP `get_skill`, Markdown fetch; one per person, per day, per route, with a daily-salted IP hash) are kept in the `skill_uses` table and returned by `list_my_skills`
 
 ## License
 

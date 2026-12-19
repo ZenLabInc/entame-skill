@@ -74,6 +74,12 @@
     var lab = btn.querySelector('[data-label]') || btn;
     if (!btn._label) btn._label = lab.textContent;
     copyText(src.textContent).then(function () {
+      // スキルの入れ方をコピーしたら、使われた回数として 1 回知らせる(だれかは送らない)
+      var sm = location.pathname.match(/^\/s\/([A-Za-z0-9]{10})/);
+      if (sm && btn.getAttribute('data-copy') === '#t') {
+        var body = JSON.stringify({ id: sm[1] });
+        if (!(navigator.sendBeacon && navigator.sendBeacon('/api/use', new Blob([body], { type: 'application/json' })))) fetch('/api/use', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      }
       lab.textContent = 'コピーしました';
       btn.classList.add('is-done');
       if (msg) { msg.classList.remove('is-err'); msg.textContent = '次は、AI のツール(Claude Code・Codex・Cursor など)に貼って送ります。'; }

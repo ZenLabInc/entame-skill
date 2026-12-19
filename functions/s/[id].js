@@ -1,15 +1,16 @@
 // スキルのページ /s/<id>(D1 から作る)
-import { CATS, GENRE, SITE, esc, page, getSkill, installText, ymd, parseGenres, jsonLd } from '../_lib.js';
+import { CATS, GENRE, SITE, esc, page, getSkill, installText, ymd, parseGenres, jsonLd, recordUse } from '../_lib.js';
 import { contentsOf, KINDS } from '../_contents.js';
 
 const I_COPY = '<svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-export async function onRequestGet({ params, env, request }) {
+export async function onRequestGet({ params, env, request, waitUntil }) {
   const s = await getSkill(env, params.id, { withFiles: true });
   if (!s) return notFound();
   const genres = parseGenres(s.genres);
   // AI のエージェントが Accept: text/markdown で開いたら、入れ方をそのまま Markdown で返す
   if ((request.headers.get('accept') || '').includes('text/markdown')) {
+    if (request.method === 'GET') waitUntil(recordUse(env, request, s.id, 'md').catch(() => {}));
     return new Response(`# ${s.title}\n\n${s.summary}\n\n- URL: ${SITE}/s/${s.id}\n- 作者: ${s.creator_name}\n- 版: ${s.version}\n\n## 入れ方\n\n` + installText(s), { headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'accept' } });
   }
   const cs = await contentsOf(env, s.id).catch(() => []);

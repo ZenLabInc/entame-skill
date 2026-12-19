@@ -266,3 +266,34 @@ export function cardHtml(r, { showCat = true } = {}) {
   return `<article class="card${r.buggy ? ' is-buggy' : ''}" style="--acc:${cat.acc}"><div class="tile${pv ? ' has-media' : ''}" data-cat="${CAT_EN[r.category] || ''}">${media}<h3 class="tile-t"><a href="/s/${r.id}">${esc(r.title)}</a></h3></div><div class="card-body">${r.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : ''}<p class="desc">${esc(r.summary)}</p><span class="by">${showCat ? esc(cat.label) : ''}${r.creator_name ? ' · ' + esc(r.creator_name) : ''}${r.works ? `<span class="works-n">作品 ${r.works}</span>` : ''}</span>${g ? `<span class="g-tags">${g}</span>` : ''}</div></article>`;
 }
 export function jsonLd(obj) { return `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`; }
+
+// ---- スキルが使われた回数(2026-12-19 代表依頼)----
+// 「使われた」= スキルのページで「コピーする」を押した(copy)/MCP の get_skill で入れた(mcp)/AI が Markdown で入れ方を読んだ(md)。
+// 同じ人の同じ日・同じ経路は 1 回と数える。人の印は「その日だけの塩をかけた IP のハッシュ」なので、日をまたいで同じ人を追えない。
+// 作者が自分のキーで get_skill したときは数えない(自分の試しを混ぜない)。
+const USES_DDL = 'CREATE TABLE IF NOT EXISTS skill_uses (skill_id TEXT NOT NULL, day TEXT NOT NULL, via TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (skill_id, day, via, who))';
+export const USE_VIA = ['copy', 'mcp', 'md'];
+function jstDay(t = Date.now()) { return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+export async function recordUse(env, request, skillId, via) {
+  if (!ID_RE.test(String(skillId || '')) || !USE_VIA.includes(via)) return false;
+  const day = jstDay();
+  const me = (await sha256hex(`entame-skill-use:${day}:` + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
+  const ins = () => env.DB.prepare('INSERT OR IGNORE INTO skill_uses (skill_id, day, via, who) SELECT id, ?, ?, ? FROM skills WHERE id = ?').bind(day, via, me, skillId).run();
+  try { await ins(); } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) return false;
+    await env.DB.prepare(USES_DDL).run(); await ins();
+  }
+  return true;
+}
+// スキルごとの回数 { id: { total, last7, copy, mcp, md } }
+export async function usesOf(env, ids) {
+  const out = {};
+  if (!ids.length) return out;
+  for (const id of ids) out[id] = { total: 0, last7: 0, copy: 0, mcp: 0, md: 0 };
+  const since = jstDay(Date.now() - 6 * 86400 * 1000);
+  try {
+    const { results } = await env.DB.prepare(`SELECT skill_id, via, COUNT(*) AS n, SUM(CASE WHEN day >= ? THEN 1 ELSE 0 END) AS n7 FROM skill_uses WHERE skill_id IN (${ids.map(() => '?').join(',')}) GROUP BY skill_id, via`).bind(since, ...ids).all();
+    for (const r of results || []) { const o = out[r.skill_id]; if (!o) continue; o[r.via] = r.n; o.total += r.n; o.last7 += r.n7 || 0; }
+  } catch (e) { /* 表がまだ無い = 0 回 */ }
+  return out;
+}

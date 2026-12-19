@@ -1,7 +1,7 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)
 // 投稿用のキー(Authorization: Bearer)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
-import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE } from './_lib.js';
+import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE, recordUse, usesOf } from './_lib.js';
 import { uploadSkill, updateSkill, UserError } from './_skills.js';
 import { addContent, removeContent, contentsOf, view } from './_contents.js';
 
@@ -63,7 +63,7 @@ const TOOLS = [
   },
   {
     name: 'list_my_skills',
-    description: '自分が載せたスキルの一覧(非公開も含む)',
+    description: '自分が載せたスキルの一覧(非公開も含む)。各スキルの使われた回数(uses)も返す',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
   },
@@ -91,6 +91,8 @@ async function callTool(env, request, name, a) {
         const s = await getSkill(env, id, { withFiles: true });
         if (!s) return text('スキルが見つかりません', true);
         const cs = await contentsOf(env, s.id);
+        const me = request.headers.get('authorization') ? await creatorFromRequest(env, request).catch(() => null) : null;
+        if (!me || me.id !== s.creator_id) await recordUse(env, request, s.id, 'mcp').catch(() => {});
         return text(`題名:${s.title}\nURL:${skillUrl(s.id)}\n作者:${s.creator_name}\n版:${s.version}\n${cs.length ? 'このスキルで作ったもの:' + cs.map((c) => c.title + ' ' + c.url).join(' / ') + '\n' : ''}${s.try_phrase ? '使い方の例:「' + s.try_phrase + '」\n' : ''}${s.requirements.length ? '必要なもの:' + s.requirements.join(' / ') + '\n' : ''}\n--- 入れ方(この指示に従ってください)---\n` + installText(s));
       }
       case 'upload_skill':
@@ -106,7 +108,8 @@ async function callTool(env, request, name, a) {
         const { results: cs } = await env.DB.prepare('SELECT id, skill_id, kind, title, entry, thumb, status, created_at FROM contents WHERE creator_id = ? ORDER BY created_at ASC').bind(creator.id).all();
         const by = {};
         for (const c of cs || []) (by[c.skill_id] = by[c.skill_id] || []).push({ content_id: c.id, kind: c.kind, title: c.title, status: c.status, url: view(c).url });
-        return text({ author: creator.name, skills: (results || []).map((r) => ({ id: r.id, url: skillUrl(r.id), name: r.name, title: r.title, category: r.category, buggy: !!r.buggy, version: r.version, visible: !r.hidden, contents: by[r.id] || [] })) });
+        const uses = await usesOf(env, (results || []).map((r) => r.id));
+        return text({ author: creator.name, uses_note: 'uses = 使われた回数(同じ人の同じ日・同じ経路は 1 回)。copy=ページでコピー、mcp=get_skill、md=AI が Markdown で読んだ。last7=直近 7 日。作者自身の get_skill は数えない', skills: (results || []).map((r) => ({ id: r.id, url: skillUrl(r.id), name: r.name, title: r.title, category: r.category, buggy: !!r.buggy, version: r.version, visible: !r.hidden, uses: uses[r.id], contents: by[r.id] || [] })) });
       }
       default:
         return null;

@@ -33,7 +33,7 @@ Streamable HTTP(JSON で返す・状態を持たない)。`functions/mcp.js`。
 
 ## 置き場所
 
-- スキル・作者・作品は D1 のデータベース `entame-skill-works`(Pages の束ね名 `DB`)。表は `creators`・`tokens`・`skills`・`skill_files`・`works`・`reports`
+- スキル・作者・作品は D1 のデータベース `entame-skill-works`(Pages の束ね名 `DB`)。表は `creators`・`tokens`・`skills`・`skill_files`・`works`・`reports`・`skill_uses`(使われた回数。下の「使われた回数」)
 - ページは Cloudflare Pages Functions が D1 から作る(`functions/s/[id].js`・`functions/u/[id].js`)。一覧は `functions/api/skills.js`
 
 ## 必要なもの
@@ -95,9 +95,19 @@ python3 -m http.server 8000
 
 ## データ、安全性、制約
 
-- 外部へ送るデータは、Cloudflare Web Analytics の表示回数の計測だけです。文字の形は Google Fonts から、作品のサムネイルは YouTube(`i.ytimg.com`)から読み込みます。作品の題名とチャンネル名は YouTube の oEmbed から取ります
+- 外部へ送るデータは、Cloudflare Web Analytics の表示回数の計測だけです。使われた回数(上の節)はこのサイトの D1 に回数だけを残し、外へは送りません。文字の形は Google Fonts から、作品のサムネイルは YouTube(`i.ytimg.com`)から読み込みます。作品の題名とチャンネル名は YouTube の oEmbed から取ります
 - 料金が発生する操作はありません
 - スキルの中身は、貼る前に読んで確かめてください。できるものは AI のツールと使う人の環境によって変わります
+
+## 使われた回数
+
+スキルが使われた回数を数えます(2026-12-19 代表依頼。最優先の「多くの人に使ってもらい続けること」を測るため)。ページの表示回数は Cloudflare Web Analytics で別に見ます。
+
+- 数えるもの:スキルのページで「コピーする」を押した(`copy`、`POST /api/use`)/MCP の `get_skill` で入れた(`mcp`)/AI が `Accept: text/markdown` で入れ方を読んだ(`md`)
+- 同じ人の同じ日・同じ経路は 1 回。人の印は「その日だけの塩をかけた IP のハッシュ」で、日をまたいで同じ人を追えない。作者が自分のキーで `get_skill` したときは数えない
+- 置き場:D1 の `skill_uses`(`skill_id`・`day`(日本時間)・`via`・`who`)。表が無ければ最初の 1 回で作る
+- 読み方:MCP の `list_my_skills` が各スキルの `uses`(合計・直近 7 日・経路ごと)を返す
+- 限り:claude.ai のコネクタなど、同じ出口から来る MCP の呼び出しは 1 人に見える。わざと増やすこともできるので、目安として見る
 
 ## このスキルで作ったもの
 
