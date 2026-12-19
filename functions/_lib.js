@@ -297,3 +297,12 @@ export async function usesOf(env, ids) {
   } catch (e) { /* 表がまだ無い = 0 回 */ }
   return out;
 }
+
+// HEAD で聞かれたら、GET と同じ答えの頭だけを返す(Pages Functions は onRequestGet だけだと HEAD に 404 を返すため。
+// リンクの確認やリンクのプレビューを作る仕組みの一部が HEAD を使う)。各ページで export const onRequestHead = headOf(onRequestGet)
+export function headOf(get) {
+  return async (ctx) => {
+    const res = await get(ctx);
+    return new Response(null, { status: res.status, statusText: res.statusText, headers: res.headers });
+  };
+}

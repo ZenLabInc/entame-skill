@@ -1,5 +1,5 @@
 // トップ(/)。静的な index.html に、カードとジャンルの切り替えをサーバーで差し込む(検索エンジンが JavaScript を待たずに読めるように)
-import { GENRES, listSkills, cardHtml, esc } from './_lib.js';
+import { GENRES, listSkills, cardHtml, esc, headOf } from './_lib.js';
 export async function onRequestGet({ request, env }) {
   const res = await env.ASSETS.fetch(new URL('/index.html', request.url));
   let html = await res.text();
@@ -11,3 +11,5 @@ export async function onRequestGet({ request, env }) {
   } catch (e) { /* 失敗しても静的なページを返す(カードは site.js が作る) */ }
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' } });
 }
+
+export const onRequestHead = headOf(onRequestGet);

@@ -1,5 +1,5 @@
 // 作者のページ /u/<id>(その作者が載せたスキルの一覧)
-import { esc, page, listSkills, cardHtml } from '../_lib.js';
+import { esc, page, listSkills, cardHtml, headOf } from '../_lib.js';
 import { notFound } from '../s/[id].js';
 
 export async function onRequestGet({ params, env }) {
@@ -14,3 +14,5 @@ export async function onRequestGet({ params, env }) {
 <div class="grid">${cards || '<p class="find-msg">まだスキルはありません。</p>'}</div></div>`;
   return new Response(page({ title: c.name, desc: `${c.name} が載せたスキル`, path: '/u/' + c.id, body }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' } });
 }
+
+export const onRequestHead = headOf(onRequestGet);

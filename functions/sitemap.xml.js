@@ -1,5 +1,5 @@
 // /sitemap.xml(検索エンジンに全部のページを知らせる。スキルがまだ無いジャンルは入れない)
-import { CATS, GENRES, SITE, listSkills } from './_lib.js';
+import { CATS, GENRES, SITE, listSkills, headOf } from './_lib.js';
 export async function onRequestGet({ env }) {
   const rows = await listSkills(env, { limit: 500 });
   const d = (t) => new Date(t).toISOString().slice(0, 10);
@@ -17,3 +17,5 @@ export async function onRequestGet({ env }) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, m, p]) => `<url><loc>${u}</loc><lastmod>${m}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`;
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }
+
+export const onRequestHead = headOf(onRequestGet);

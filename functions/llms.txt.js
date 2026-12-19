@@ -1,5 +1,5 @@
 // /llms.txt(AI のアシスタントや検索がこのサイトを読むための案内。https://llmstxt.org/ の形)
-import { CATS, GENRES, SITE, listSkills } from './_lib.js';
+import { CATS, GENRES, SITE, listSkills, headOf } from './_lib.js';
 export async function onRequestGet({ env }) {
   const rows = await listSkills(env, { limit: 500 });
   const t = `# エンタメスキル(entame-skill.jp)
@@ -21,3 +21,5 @@ ${rows.map((r) => `- [${r.title}](${SITE}/s/${r.id}):${r.summary}${r.buggy ? '(�
 `;
   return new Response(t, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=600' } });
 }
+
+export const onRequestHead = headOf(onRequestGet);
