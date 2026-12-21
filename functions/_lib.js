@@ -298,6 +298,35 @@ export async function usesOf(env, ids) {
   return out;
 }
 
+// ---- どこから来たか(2026-12-22 代表)----
+// 動画の概要欄のリンクに付けた ?from=yt-game などを数える。スキルごと・日ごと・人ごとに 1 回。人の印は上の使われた回数と同じ作り。
+// 使われた回数(skill_uses)とは分ける。skill_id が 'top' はトップページ。
+const VISITS_DDL = 'CREATE TABLE IF NOT EXISTS skill_visits (skill_id TEXT NOT NULL, day TEXT NOT NULL, src TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (skill_id, day, src, who))';
+export const VISIT_SRC = ['yt-game', 'yt-game-short', 'yt-anime', 'yt-anime-short', 'yt-music', 'yt-music-short'];
+export async function recordVisit(env, request, skillId, src) {
+  if (!VISIT_SRC.includes(src) || !(skillId === 'top' || ID_RE.test(String(skillId || '')))) return false;
+  const day = jstDay();
+  const me = (await sha256hex(`entame-skill-visit:${day}:` + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
+  const ins = () => (skillId === 'top'
+    ? env.DB.prepare('INSERT OR IGNORE INTO skill_visits (skill_id, day, src, who) VALUES (?, ?, ?, ?)').bind('top', day, src, me)
+    : env.DB.prepare('INSERT OR IGNORE INTO skill_visits (skill_id, day, src, who) SELECT id, ?, ?, ? FROM skills WHERE id = ?').bind(day, src, me, skillId)).run();
+  try { await ins(); } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) return false;
+    await env.DB.prepare(VISITS_DDL).run(); await ins();
+  }
+  return true;
+}
+// 来た回数 { id: { 'yt-game': { total, last7 }, … } }
+export async function visitsOf(env, ids) {
+  const out = {};
+  const since = jstDay(Date.now() - 6 * 86400 * 1000);
+  try {
+    const { results } = await env.DB.prepare('SELECT skill_id, src, COUNT(*) AS n, SUM(CASE WHEN day >= ? THEN 1 ELSE 0 END) AS n7 FROM skill_visits GROUP BY skill_id, src').bind(since).all();
+    for (const r of results || []) if (ids.includes(r.skill_id)) (out[r.skill_id] ||= {})[r.src] = { total: r.n, last7: r.n7 || 0 };
+  } catch (e) { /* 表がまだ無い = 0 回 */ }
+  return out;
+}
+
 // HEAD で聞かれたら、GET と同じ答えの頭だけを返す(Pages Functions は onRequestGet だけだと HEAD に 404 を返すため。
 // リンクの確認やリンクのプレビューを作る仕組みの一部が HEAD を使う)。各ページで export const onRequestHead = headOf(onRequestGet)
 export function headOf(get) {

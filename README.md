@@ -95,7 +95,7 @@ python3 -m http.server 8000
 
 ## データ、安全性、制約
 
-- 外部へ送るデータは、Cloudflare Web Analytics の表示回数の計測だけです。使われた回数(上の節)はこのサイトの D1 に回数だけを残し、外へは送りません。文字の形は Google Fonts から、作品のサムネイルは YouTube(`i.ytimg.com`)から読み込みます。作品の題名とチャンネル名は YouTube の oEmbed から取ります
+- 外部へ送るデータは、Cloudflare Web Analytics の表示回数の計測だけです。使われた回数と来た回数(上の節)はこのサイトの D1 に回数だけを残し、外へは送りません。文字の形は Google Fonts から、作品のサムネイルは YouTube(`i.ytimg.com`)から読み込みます。作品の題名とチャンネル名は YouTube の oEmbed から取ります
 - 料金が発生する操作はありません
 - スキルの中身は、貼る前に読んで確かめてください。できるものは AI のツールと使う人の環境によって変わります
 
@@ -108,6 +108,14 @@ python3 -m http.server 8000
 - 置き場:D1 の `skill_uses`(`skill_id`・`day`(日本時間)・`via`・`who`)。表が無ければ最初の 1 回で作る
 - 読み方:MCP の `list_my_skills` が各スキルの `uses`(合計・直近 7 日・経路ごと)を返す
 - 限り:claude.ai のコネクタなど、同じ出口から来る MCP の呼び出しは 1 人に見える。わざと増やすこともできるので、目安として見る
+
+## どこから来たか
+
+動画の概要欄のリンクから来た回数を数えます(2026-12-22 代表)。
+
+- リンクの形:`https://entame-skill.jp/s/<id>?from=yt-game`。使える印は `functions/_lib.js` の `VISIT_SRC`(3 チャンネル × 本編・ショート)だけで、ほかは数えない
+- `assets/site.js` が `POST /api/visit` で 1 回知らせ、URL から印を消す(そのまま共有されても YouTube と数えないため)。JavaScript を動かさない機械は数えない
+- 同じ人の同じ日は 1 回。人の印の作り方は「使われた回数」と同じ。置き場は D1 の `skill_visits`、読み方は MCP の `list_my_skills` の `visits`・`visits_top`
 
 ## このスキルで作ったもの
 

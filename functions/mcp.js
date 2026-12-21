@@ -1,7 +1,7 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)
 // 投稿用のキー(Authorization: Bearer)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
-import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE, recordUse, usesOf } from './_lib.js';
+import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE, recordUse, usesOf, visitsOf } from './_lib.js';
 import { uploadSkill, updateSkill, UserError } from './_skills.js';
 import { addContent, removeContent, contentsOf, view } from './_contents.js';
 
@@ -109,7 +109,8 @@ async function callTool(env, request, name, a) {
         const by = {};
         for (const c of cs || []) (by[c.skill_id] = by[c.skill_id] || []).push({ content_id: c.id, kind: c.kind, title: c.title, status: c.status, url: view(c).url });
         const uses = await usesOf(env, (results || []).map((r) => r.id));
-        return text({ author: creator.name, uses_note: 'uses = 使われた回数(同じ人の同じ日・同じ経路は 1 回)。copy=ページでコピー、mcp=get_skill、md=AI が Markdown で読んだ。last7=直近 7 日。作者自身の get_skill は数えない', skills: (results || []).map((r) => ({ id: r.id, url: skillUrl(r.id), name: r.name, title: r.title, category: r.category, buggy: !!r.buggy, version: r.version, visible: !r.hidden, uses: uses[r.id], contents: by[r.id] || [] })) });
+        const visits = await visitsOf(env, (results || []).map((r) => r.id).concat('top'));
+        return text({ author: creator.name, visits_note: 'visits = 動画の概要欄のリンク(?from=…)から来た回数(同じ人の同じ日は 1 回)。yt-game・yt-anime・yt-music は本編、-short はショート', visits_top: visits.top || {}, uses_note: 'uses = 使われた回数(同じ人の同じ日・同じ経路は 1 回)。copy=ページでコピー、mcp=get_skill、md=AI が Markdown で読んだ。last7=直近 7 日。作者自身の get_skill は数えない', skills: (results || []).map((r) => ({ id: r.id, url: skillUrl(r.id), name: r.name, title: r.title, category: r.category, buggy: !!r.buggy, version: r.version, visible: !r.hidden, uses: uses[r.id], visits: visits[r.id] || {}, contents: by[r.id] || [] })) });
       }
       default:
         return null;

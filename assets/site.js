@@ -6,6 +6,16 @@
    スキルの一覧は /api/skills(functions/ の API。スキルは MCP で載せる)。 */
 (function () {
   'use strict';
+  // 動画の概要欄のリンク(?from=yt-game など)から来た印を 1 回知らせ、URL から消す(だれかは送らない)
+  try {
+    var qs = new URLSearchParams(location.search), src = qs.get('from');
+    var at = location.pathname === '/' ? 'top' : (location.pathname.match(/^\/s\/([A-Za-z0-9]{10})$/) || [])[1];
+    if (src && /^yt-/.test(src) && at) {
+      fetch('/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: at, from: src }), keepalive: true }).catch(function () {});
+      qs.delete('from');
+      history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
+    }
+  } catch (e) { /* 数えられなくてもページは動く */ }
   var PV_LABEL = { game: '▶ 遊べる', video: '▶ 映像', image: '画像' };
   var CAT_EN = { game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' };
   var CATS = { game: { label: 'ゲーム', accent: '#00cab9' }, anime: { label: 'アニメ・漫画', accent: '#ba0025' }, 'music-video': { label: '音楽・映像', accent: '#8b66d4' } };
