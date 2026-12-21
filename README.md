@@ -114,8 +114,8 @@ python3 -m http.server 8000
 動画の概要欄のリンクから来た回数を数えます(2026-12-22 代表)。
 
 - リンクの形:`https://entame-skill.jp/s/<id>?from=yt-game`。使える印は `functions/_lib.js` の `VISIT_SRC`(3 チャンネル × 本編・ショート)だけで、ほかは数えない
-- `assets/site.js` が `POST /api/visit` で 1 回知らせ、URL から印を消す(そのまま共有されても YouTube と数えないため)。JavaScript を動かさない機械は数えない
-- 同じ人の同じ日は 1 回。人の印の作り方は「使われた回数」と同じ。置き場は D1 の `skill_visits`、読み方は MCP の `list_my_skills` の `visits`・`visits_top`
+- `assets/site.js` が `POST /api/visit` で 1 回知らせ、URL から印を消す(そのまま共有されても YouTube と数えないため)。**知らせるのは、ページでスクロール・タップ・キー操作をしたとき**。何もせず閉じた人は数えない。2026-12-22 に、説明を直した直後、どのリンクにも数分で 3 回ずつ来た(リンクを見に来る機械とみられる)ため
+- 同じ人の同じ日は 1 回。人の印の作り方は「使われた回数」と同じ。置き場は D1 の `link_visits`(`skill_visits` は機械の分が混ざった最初の数分の記録で、使わない)、読み方は MCP の `list_my_skills` の `visits`・`visits_top`
 
 ## このスキルで作ったもの
 

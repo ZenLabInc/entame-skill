@@ -11,7 +11,14 @@
     var qs = new URLSearchParams(location.search), src = qs.get('from');
     var at = location.pathname === '/' ? 'top' : (location.pathname.match(/^\/s\/([A-Za-z0-9]{10})$/) || [])[1];
     if (src && /^yt-/.test(src) && at) {
-      fetch('/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: at, from: src }), keepalive: true }).catch(function () {});
+      // リンクを見に来る機械も JavaScript を動かすので、人が触った(スクロール・タップ・キー)ときに初めて知らせる
+      var acts = ['scroll', 'pointerdown', 'touchstart', 'keydown'];
+      var tell = function (e) {
+        if (!e.isTrusted) return;
+        acts.forEach(function (n) { removeEventListener(n, tell, true); });
+        fetch('/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: at, from: src }), keepalive: true }).catch(function () {});
+      };
+      acts.forEach(function (n) { addEventListener(n, tell, { capture: true, passive: true }); });
       qs.delete('from');
       history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
     }
