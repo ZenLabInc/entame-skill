@@ -1,4 +1,5 @@
 // スキルのページ /s/<id>(D1 から作る)
+import { resultsOf } from '../_results.js';
 import { pack } from '../_pack.js';
 import { CATS, GENRE, SITE, esc, page, getSkill, installText, copyText, skillMarkdown, ymd, parseGenres, jsonLd, recordUse, headOf } from '../_lib.js';
 import { contentsOf, KINDS } from '../_contents.js';
@@ -17,7 +18,7 @@ export async function onRequestGet({ params, env, request, waitUntil }) {
   // AI のエージェントが Accept: text/markdown で開いたら、入れ方をそのまま Markdown で返す
   if (ext === '.md' || (request.headers.get('accept') || '').includes('text/markdown')) {
     if (request.method === 'GET') waitUntil(recordUse(env, request, s.id, 'md').catch(() => {}));
-    return new Response(skillMarkdown(s, await contentsOf(env, s.id).catch(() => [])), { headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'accept' } });
+    return new Response(skillMarkdown(s, await contentsOf(env, s.id).catch(() => []), await resultsOf(env, s.id).catch(() => null)), { headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'accept' } });
   }
   const cs = await contentsOf(env, s.id).catch(() => []);
   const cat = CATS[s.category] || { label: '', acc: '#4f46e5' };

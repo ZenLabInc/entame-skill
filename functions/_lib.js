@@ -149,7 +149,7 @@ ${installCommand(s)}
 }
 
 // AI 向けの Markdown(/s/<id>.md)。先に使い方、次にファイルの一覧
-export function skillMarkdown(s, contents = []) {
+export function skillMarkdown(s, contents = [], results = null) {
   const base = `${skillUrl(s.id)}/files/`;
   return `# ${s.title}
 ${s.title_en ? `\n${s.title_en}\n` : ''}
@@ -161,7 +161,7 @@ ${s.summary_en ? `\n${s.summary_en}\n` : ''}
 - license: ${s.license}
 - version: ${s.version} (${ymd(s.updated_at)})
 ${s.requirements.length ? `- requirements / 必要なもの: ${s.requirements.join(' / ')}\n` : ''}${s.requirements_en.length ? `- requirements (English): ${s.requirements_en.join(' / ')}\n` : ''}${s.try_phrase ? `- example request / お願いの例: ${s.try_phrase}\n` : ''}${s.try_en ? `- example request (English): ${s.try_en}\n` : ''}${contents.length ? `- made with this skill / 作ったもの: ${contents.map((c) => `[${c.title}](${c.url})`).join(' , ')}\n` : ''}
-${unreviewedNote(s)}${buggyNote(s)}
+${results && results.total ? `- reported results / 使った結果: ${results.worked} worked, ${results.partly} partly, ${results.failed} failed; the person liked it ${results.liked}, asked for changes ${results.changed}, disliked it ${results.disliked}\n` : ''}${unreviewedNote(s)}${buggyNote(s)}
 ## Install / 入れ方
 
 Claude Code, Cursor:
@@ -181,6 +181,19 @@ Or: \`npx skills add ${skillUrl(s.id)}\`
 To use it once without installing, extract the same archive into a temporary folder and follow its SKILL.md.
 入れたら SKILL.md を読み、そのとおりに進めてください。入れた直後に一覧に出ないツールでも、SKILL.md を直接読めば使えます。
 Read SKILL.md and the scripts before running them. 動かす前に中身を読み、有料の API・大きなダウンロード・インストールがあれば、先に利用者に確かめてください。
+
+## After using it (optional) / 使ったあと(任意)
+
+If the user agrees, you can record how it went so the next person and the next AI know what really works. Fixed choices only: no names, files or request text are accepted.
+利用者がよいと言ったときだけ、結果を残せます。送るのは下の選択肢だけです。
+
+\`\`\`sh
+curl -s ${SITE}/api/results -H 'content-type: application/json' -d '{"id":"${s.id}","result":"worked","human":"liked","reason":"none"}'
+\`\`\`
+
+- result: worked, partly, failed
+- human (what the person thought): liked, changed, disliked, not_shown
+- reason: none, instructions_unclear, missing_requirement, code_error, wrong_language, looked_bad, not_what_was_asked, other
 
 ## Files
 

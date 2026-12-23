@@ -1,6 +1,7 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)・create_account(名前だけでアカウントを作る)
 // 投稿キー(Authorization: Bearer か、引数の key)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
+import { addResult, resultsOf, RESULT, HUMAN, REASON } from './_results.js';
 import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE, recordUse, usesOf, visitsOf, siteUses, logSearch, indexNow, skillMarkdown } from './_lib.js';
 import { uploadSkill, updateSkill, pendingSkills, reviewSkill, UserError } from './_skills.js';
 import { createAccount } from './_accounts.js';
@@ -43,6 +44,13 @@ const TOOLS = [
       + 'スキルの中身と入れ方を返す。返ってきた指示どおりに、ファイルをこのツールのスキルの場所に作ると使えるようになる',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'スキルの ID か URL(https://entame-skill.jp/s/<id>)' }, full: { type: 'boolean', description: '全部のファイルの中身も返す(端末が使えないとき)' } }, required: ['id'] },
     annotations: { readOnlyHint: true },
+  },
+  {
+    name: 'report_result',
+    title: 'Record how a skill worked',
+    description: 'After using a skill, record whether it really worked and what the person thought, so later users and agents know. Optional: only if the user agrees. Fixed choices only; no account, names, files or request text. 使った結果を選択肢だけで残す(利用者がよいと言ったときだけ)',
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'スキルの ID か URL' }, result: { type: 'string', enum: RESULT }, human: { type: 'string', enum: HUMAN, description: 'What the person thought of the result' }, reason: { type: 'string', enum: REASON, description: 'Main problem, if any' } }, required: ['id', 'result'] },
+    annotations: { readOnlyHint: false, destructiveHint: false },
   },
   {
     name: 'create_account',
@@ -124,15 +132,17 @@ async function callTool(env, request, name, a, later) {
         if (!ID_RE.test(id)) return text('ID が正しくありません', true);
         const s = await getSkill(env, id, { withFiles: true });
         if (!s) return text('スキルが見つかりません', true);
-        const cs = await contentsOf(env, s.id);
+        const cs = await contentsOf(env, s.id), rs = await resultsOf(env, s.id).catch(() => null);
         const me = request.headers.get('authorization') ? await creatorFromRequest(env, request).catch(() => null) : null;
         if (!me || me.id !== s.creator_id) await recordUse(env, request, s.id, 'mcp').catch(() => {});
-        return text(a.full ? skillMarkdown(s, cs).split('\n## SKILL.md\n')[0] + '\n' + installText(s) : skillMarkdown(s, cs));
+        return text(a.full ? skillMarkdown(s, cs, rs).split('\n## SKILL.md\n')[0] + '\n' + installText(s) : skillMarkdown(s, cs, rs));
       }
       case 'upload_skill':
         { const r = await uploadSkill(env, creator, a); if (r.listed) later(indexNow([r.url])); return text(r); }
       case 'update_skill':
         { const r = await updateSkill(env, creator, a); if (r.listed) later(indexNow([r.url])); return text(r); }
+      case 'report_result':
+        return text(await addResult(env, request, a));
       case 'create_account':
         return text(await createAccount(env, request, a));
       case 'pending_skills':
