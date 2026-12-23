@@ -5,7 +5,7 @@ export const CAT_LABEL = { game: 'Games', anime: 'Anime & manga', 'music-video':
 const PV = { game: '▶ Play', video: '▶ Watch', image: 'Image' };
 export function cardEn(r) {
   const pv = r.preview && r.preview.img ? r.preview : null;
-  return `<article class="card" style="--acc:${CATS[r.category].acc}"><div class="tile${pv ? ' has-media' : ''}">${pv ? `<img class="tile-media" src="${esc(pv.img)}" alt="" loading="lazy"><span class="tile-kind">${PV[pv.kind] || ''}</span>` : ''}<h3 class="tile-t"><a href="/en/s/${r.id}">${esc(r.title_en)}</a></h3></div><div class="card-body"><p class="desc">${esc(r.summary_en)}</p></div></article>`;
+  return `<article class="card" style="--acc:${CATS[r.category].acc}"><div class="tile${pv ? ' has-media' : ''}" data-cat="${{ game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' }[r.category]}">${pv ? `<img class="tile-media" src="${esc(pv.img)}" alt="" loading="lazy"><span class="tile-kind">${PV[pv.kind] || ''}</span>` : ''}<h3 class="tile-t"><a href="/en/s/${r.id}">${esc(r.title_en)}</a></h3></div><div class="card-body"><p class="desc">${esc(r.summary_en)}</p></div></article>`;
 }
 export async function onRequestGet({ request, env }) {
   if ((request.headers.get('accept') || '').includes('text/markdown')) return llms({ env });

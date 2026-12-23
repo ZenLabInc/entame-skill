@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "jp.entame-skill/entame-skill",
+  "title": "Entame Skill",
+  "description": "Find and use free skills for making games, anime, manga, music and video. No key needed.",
+  "version": "1.1.0",
+  "websiteUrl": "https://entame-skill.jp/en/",
+  "repository": { "url": "https://github.com/ZenLabInc/entame-skill", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://entame-skill.jp/mcp" }]
+}
