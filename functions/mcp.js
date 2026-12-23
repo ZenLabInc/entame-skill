@@ -17,6 +17,8 @@ const META = {
   category: { type: 'string', enum: CAT_ENUM, description: '分野。game=ゲーム、anime=アニメ・漫画、music-video=音楽・映像' },
   title_en: { type: 'string', description: 'English title (up to 100 characters). Helps people and agents outside Japan find it' },
   summary_en: { type: 'string', description: 'English summary (up to 240 characters)' },
+  try_en: { type: 'string', description: 'Example request in English' },
+  requirements_en: { type: 'array', items: { type: 'string' }, description: 'Requirements in English' },
   genres: { type: 'array', items: { type: 'string', enum: GENRES.map((g) => g.id) }, description: '日本のデジタルエンタメのジャンル(1〜4 個)。' + GENRES.map((g) => `${g.id}=${g.label}`).join('、') },
   try_phrase: { type: 'string', description: '入れたあと AI にこう頼むと使える、という例の 1 文' },
   requirements: { type: 'array', items: { type: 'string' }, description: '必要なもの(ツール名と入れ方を短く)。10 個まで' },

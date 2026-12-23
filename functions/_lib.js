@@ -100,6 +100,7 @@ export async function getSkill(env, id, { withFiles = false, includeHidden = fal
   ).bind(id).first();
   if (!s || (s.hidden && !includeHidden)) return null;
   s.requirements = safeJson(s.requirements, []);
+  s.requirements_en = safeJson(s.requirements_en, []);
   if (withFiles) {
     const { results } = await env.DB.prepare('SELECT path, content, sha256 FROM skill_files WHERE skill_id = ? ORDER BY CASE WHEN path = \'SKILL.md\' THEN 0 ELSE 1 END, path').bind(id).all();
     s.files = results || [];
@@ -111,6 +112,17 @@ function safeJson(t, d) { try { return JSON.parse(t); } catch (e) { return d; } 
 export function skillUrl(id) { return SITE + '/s/' + id; }
 
 // SKILL.md の先頭(frontmatter)に、元のスキルの場所を metadata.source として入れる(改造して配られても、元がたどれる)
+// 説明の先頭に英語の説明を足す(海外の人の AI でも、頼みごとに合うスキルだと分かるように)
+export function withEnglish(s, path, txt) {
+  if (path !== 'SKILL.md' || !s.title_en || !txt.startsWith('---\n')) return txt;
+  const end = txt.indexOf('\n---', 4), m = /\ndescription:[ \t]*(.+)/.exec(txt.slice(0, end));
+  if (end < 0 || !m || /^[|>]/.test(m[1])) return txt;
+  let ja = m[1].trim();
+  if (/^".*"$/.test(ja)) { try { ja = JSON.parse(ja); } catch (e) { return txt; } } else if (/^'.*'$/.test(ja)) ja = ja.slice(1, -1).replace(/''/g, "'");
+  const d = `${s.title_en}. ${s.summary_en} ${ja}`.slice(0, 1024);
+  return txt.slice(0, m.index) + '\ndescription: ' + JSON.stringify(d) + txt.slice(m.index + m[0].length);
+}
+export function distFile(s, path, txt) { return withEnglish(s, path, withSource(s.id, path, txt)); }
 export function withSource(id, path, txt) {
   if (path !== 'SKILL.md' || !txt.startsWith('---\n')) return txt;
   const end = txt.indexOf('\n---', 4);
@@ -148,7 +160,7 @@ ${s.summary_en ? `\n${s.summary_en}\n` : ''}
 - author: ${s.creator_name}
 - license: ${s.license}
 - version: ${s.version} (${ymd(s.updated_at)})
-${s.requirements.length ? `- requirements / 必要なもの: ${s.requirements.join(' / ')}\n` : ''}${s.try_phrase ? `- example request / お願いの例: ${s.try_phrase}\n` : ''}${contents.length ? `- made with this skill / 作ったもの: ${contents.map((c) => `[${c.title}](${c.url})`).join(' , ')}\n` : ''}
+${s.requirements.length ? `- requirements / 必要なもの: ${s.requirements.join(' / ')}\n` : ''}${s.requirements_en.length ? `- requirements (English): ${s.requirements_en.join(' / ')}\n` : ''}${s.try_phrase ? `- example request / お願いの例: ${s.try_phrase}\n` : ''}${s.try_en ? `- example request (English): ${s.try_en}\n` : ''}${contents.length ? `- made with this skill / 作ったもの: ${contents.map((c) => `[${c.title}](${c.url})`).join(' , ')}\n` : ''}
 ${unreviewedNote(s)}${buggyNote(s)}
 ## Install / 入れ方
 
@@ -186,7 +198,7 @@ export function installText(s) {
   return `AI のコーディングツールで使うスキル「${n}」です。\n${unreviewedNote(s)}${buggyNote(s)}` +
     `端末が使えるなら、これだけで入ります:${installCommand(s)}\n(Codex などは ~/.agents/skills/${n}/ へ)\n` +
     `使えないときは、下の各ファイルを、スキルのフォルダ ${n}/ の書いてある場所に、中身を変えずに作ってください。\n` +
-    (s.files || []).map((f) => `\n===== ファイル: ${n}/${f.path} =====\n${withSource(s.id, f.path, f.content).replace(/\s+$/, '')}\n===== ここまで =====\n`).join('');
+    (s.files || []).map((f) => `\n===== ファイル: ${n}/${f.path} =====\n${distFile(s, f.path, f.content).replace(/\s+$/, '')}\n===== ここまで =====\n`).join('');
 }
 
 // ---- 言葉でさがす ----
@@ -267,24 +279,27 @@ function preview(pv) {
 // ---- HTML ----
 export const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LOGO = '<img src="/assets/icon-192.png" alt="" width="32" height="32">';
-export function page({ title, desc, path, body, acc = '', noindex = false, md = '' }) {
-  const full = title ? `${title} | エンタメスキル` : 'エンタメスキル';
-  const d = String(desc || '').slice(0, 120);
+export function page({ title, desc, path, body, acc = '', noindex = false, md = '', lang = 'ja', alt = null }) {
+  const en = lang === 'en', site = en ? 'Entame Skill' : 'エンタメスキル';
+  const full = title ? `${title} | ${site}` : site;
+  const d = String(desc || '').slice(0, en ? 200 : 120);
+  // 同じ中身の日本語と英語のページを、検索エンジンに知らせる
+  const alts = alt ? `<link rel="alternate" hreflang="ja" href="${SITE}${esc(alt.ja)}">\n<link rel="alternate" hreflang="en" href="${SITE}${esc(alt.en)}">\n<link rel="alternate" hreflang="x-default" href="${SITE}${esc(alt.en)}">\n` : '';
   return `<!doctype html>
-<html lang="ja">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(d)}">
 <link rel="canonical" href="${SITE}${esc(path)}">
-${md ? `<link rel="alternate" type="text/markdown" href="${SITE}${esc(md)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:type" content="website">
-<meta property="og:site_name" content="エンタメスキル">
-<meta property="og:title" content="${esc(title || 'エンタメスキル')}">
+${alts}${md ? `<link rel="alternate" type="text/markdown" href="${SITE}${esc(md)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:type" content="website">
+<meta property="og:site_name" content="${site}">
+<meta property="og:title" content="${esc(title || site)}">
 <meta property="og:description" content="${esc(d)}">
 <meta property="og:url" content="${SITE}${esc(path)}">
 <meta property="og:image" content="${SITE}/assets/og.png">
-<meta property="og:locale" content="ja_JP">
+<meta property="og:locale" content="${en ? 'en_US' : 'ja_JP'}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
@@ -297,12 +312,12 @@ ${md ? `<link rel="alternate" type="text/markdown" href="${SITE}${esc(md)}">\n` 
 <script defer src="/assets/site.js"></script>
 </head>
 <body${acc ? ` style="--acc:${esc(acc)}"` : ''}>
-<a class="skip" href="#main">本文へ</a>
-${HEADER}
+<a class="skip" href="#main">${en ? 'Skip to content' : '本文へ'}</a>
+${en ? headerEn(alt) : HEADER}
 <main id="main">
 ${body}
 </main>
-${FOOTER}
+${en ? FOOTER_EN : FOOTER}
 </body>
 </html>`;
 }
@@ -311,9 +326,22 @@ export const HEADER = `<header class="hd"><div class="wrap hd-in">
 <nav class="nav" aria-label="分野"><a href="/?c=game#find">ゲーム</a><a href="/?c=anime#find">アニメ・漫画</a><a href="/?c=music-video#find">音楽・映像</a></nav>
 <div class="hd-act"><button type="button" class="search-btn" data-search aria-label="スキルを探す"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>探す</span></button></div>
 </div></header>`;
+function headerEn(alt) {
+  return `<header class="hd"><div class="wrap hd-in">
+<a class="logo" href="/en/" aria-label="Entame Skill home">${LOGO}Entame Skill</a>
+<nav class="nav" aria-label="Categories"><a href="/en/#game">Games</a><a href="/en/#anime">Anime &amp; manga</a><a href="/en/#music-video">Music &amp; video</a></nav>
+<div class="hd-act"><a class="quiet" href="${esc(alt ? alt.ja : '/')}" hreflang="ja" lang="ja">日本語</a></div>
+</div></header>`;
+}
+const FOOTER_EN = `<footer class="ft"><div class="wrap ft-in">
+<div><a class="logo" href="/en/">${LOGO}Entame Skill</a><div class="ft-by">by ZenLab</div></div>
+<ul class="ft-links"><li><a href="/join.md">Publish a skill</a></li><li><a href="/llms.txt">For AI agents</a></li><li><a href="https://github.com/ZenLabInc/entame-skill" target="_blank" rel="noopener">GitHub</a></li></ul>
+<div class="ft-co"><a href="https://zenlab.co.jp" target="_blank" rel="noopener">ZenLab Inc.</a>, Japan</div>
+</div></footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>`;
 export const FOOTER = `<footer class="ft"><div class="wrap ft-in">
 <div><a class="logo" href="/">${LOGO}エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
-<ul class="ft-links"><li><a href="/join">スキルを載せる</a></li><li><a href="/mcp-guide/">MCP でつなぐ</a></li><li><a href="https://github.com/ZenLabInc/entame-skill" target="_blank" rel="noopener">GitHub</a></li></ul>
+<ul class="ft-links"><li><a href="/en/" hreflang="en" lang="en">English</a></li><li><a href="/join">スキルを載せる</a></li><li><a href="/mcp-guide/">MCP でつなぐ</a></li><li><a href="https://github.com/ZenLabInc/entame-skill" target="_blank" rel="noopener">GitHub</a></li></ul>
 <div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
 </div></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>`;

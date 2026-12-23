@@ -34,7 +34,7 @@ export async function onRequestGet({ params, env, request, waitUntil }) {
 <section class="dhero">
 ${bug}
 <h1>${esc(s.title)}</h1><p class="lead">${esc(s.summary)}</p>${caution}
-<p class="by-line">作者 ${author}</p>${genres.length ? `<p class="g-tags">${genres.map((g) => `<a class="g-tag" href="/genre/${g}">${esc(GENRE[g].label)}</a>`).join('')}</p>` : ''}
+<p class="by-line">作者 ${author}${s.title_en ? ` · <a href="/en/s/${s.id}" hreflang="en" lang="en">English</a>` : ''}</p>${genres.length ? `<p class="g-tags">${genres.map((g) => `<a class="g-tag" href="/genre/${g}">${esc(GENRE[g].label)}</a>`).join('')}</p>` : ''}
 <div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t">${I_COPY}<span data-label>コピーする</span></button><span class="copy-msg" data-copy-msg role="status" aria-live="polite"></span></div>
 </section>
 </div>
@@ -60,7 +60,7 @@ ${based}
 </div></div>
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: s.title, ...(s.title_en ? { alternateName: s.title_en } : {}), description: s.summary, license: 'https://opensource.org/license/mit', url: `${SITE}/s/${s.id}`, codeRepository: `${SITE}/s/${s.id}`, programmingLanguage: 'Markdown', runtimePlatform: ['Claude Code', 'Codex', 'Cursor'], keywords: ['AI スキル', 'Agent Skills', 'SKILL.md', cat.label, ...genres.map((g) => GENRE[g].label)].join(', '), version: String(s.version), dateModified: new Date(s.updated_at).toISOString(), datePublished: new Date(s.created_at).toISOString(), inLanguage: 'ja', isAccessibleForFree: true, author: { '@type': s.creator_id === 'ZnLb7q2Xa9' ? 'Organization' : 'Person', name: s.creator_name, url: `${SITE}/u/${s.creator_id}` }, publisher: { '@type': 'Organization', name: 'エンタメスキル', url: SITE } })}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['エンタメスキル', '/'], [cat.label, '/category/' + s.category], [s.title, '/s/' + s.id]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) })}`;
-  return new Response(page({ title: `${s.title}${s.buggy ? '(バグ多め)' : ''} - AI スキル(${cat.label})`, desc: `${s.summary} Claude Code・Codex・Cursor などの AI に貼るだけで使える無料のスキル。`, path: '/s/' + s.id, md: `/s/${s.id}.md`, body, acc: cat.acc, noindex: !s.reviewed }), {
+  return new Response(page({ title: `${s.title}${s.buggy ? '(バグ多め)' : ''} - AI スキル(${cat.label})`, desc: `${s.summary} Claude Code・Codex・Cursor などの AI に貼るだけで使える無料のスキル。`, path: '/s/' + s.id, md: `/s/${s.id}.md`, alt: s.title_en ? { ja: '/s/' + s.id, en: '/en/s/' + s.id } : null, body, acc: cat.acc, noindex: !s.reviewed }), {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', vary: 'accept' },
   });
 }
@@ -72,7 +72,7 @@ export function notFound() {
 
 // 「このスキルで作ったもの」:1 つ目を大きく、2 つ目からは下に並べる。ゲームは「遊ぶ」を押してから読み込む(重いので)
 const I_PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg>';
-function one(c, big) {
+export function one(c, big) {
   const head = `<div class="made-hd"><span class="made-kind">${esc(KINDS[c.kind].label)}</span><h3>${esc(c.title)}</h3></div>`;
   if (c.kind === 'game') {
     const poster = c.thumb_path ? `<img src="${esc(c.thumb_path)}" alt="" loading="lazy">` : '';

@@ -1,9 +1,9 @@
 // スキルのフォルダを 1 つの .tar.gz にする(1 コマンドで入る・npx skills add で入る)。
 // 中身が同じなら必ず同じバイト列になる(sha256 を索引に載せるため)。圧縮はしない(gzip の「そのまま」の塊)。
-import { sha256hex, withSource } from './_lib.js';
+import { sha256hex, distFile } from './_lib.js';
 
 const enc = new TextEncoder();
-const FORMAT = 'v1';   // 作り方を変えたら上げる(覚えてある sha256 を作り直すため)
+const FORMAT = 'v2';   // 作り方を変えたら上げる(覚えてある sha256 を作り直すため)
 
 export function licenseText(s) {
   const y = new Date(Number(s.created_at) + 9 * 3600 * 1000).getUTCFullYear();
@@ -33,7 +33,7 @@ SOFTWARE.
 
 // 配るファイルの一覧(SKILL.md に元の URL を入れ、LICENSE が無ければ足す)
 export function distFiles(s) {
-  const out = s.files.map((f) => ({ path: f.path, content: withSource(s.id, f.path, f.content) }));
+  const out = s.files.map((f) => ({ path: f.path, content: distFile(s, f.path, f.content) }));
   if (!out.some((f) => /^licen[sc]e(\.|$)/i.test(f.path))) out.push({ path: 'LICENSE', content: licenseText(s) });
   return out;
 }

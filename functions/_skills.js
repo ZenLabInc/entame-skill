@@ -57,6 +57,12 @@ function fields(a, partial) {
     f.category = a.category;
   }
   for (const [k, max] of [['title_en', 100], ['summary_en', 240]]) { const v = str(a[k], max, k, false); if (v != null || !partial) f[k] = v || ''; }
+  const te = str(a.try_en, 240, 'try_en', false); if (te != null || !partial) f.try_en = te || '';
+  if (a.requirements_en != null || !partial) {
+    const r = a.requirements_en || [];
+    if (!Array.isArray(r) || r.length > 12 || r.some((x) => typeof x !== 'string' || x.length > 240)) throw new UserError('requirements_en は 240 文字までの文の一覧(12 個まで)です');
+    f.requirements_en = JSON.stringify(r);
+  }
   const tp = str(a.try_phrase, LIMITS.try_phrase, 'try_phrase(お願いの例)', false); if (tp != null || !partial) f.try_phrase = tp || '';
   if (a.requirements != null || !partial) {
     const r = a.requirements == null ? [] : a.requirements;
@@ -109,9 +115,9 @@ export async function uploadSkill(env, creator, a) {
   const now = Date.now();
   const { stmts, report } = await saveFiles(env, id, files);
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?)`)
-      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en),
+    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en, try_en, requirements_en)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?, ?, ?)`)
+      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en, f.try_en, f.requirements_en),
     ...stmts,
   ]);
   return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };
