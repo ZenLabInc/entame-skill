@@ -56,6 +56,7 @@ function fields(a, partial) {
     if (!CATS[a.category]) throw new UserError('category は game・anime・music-video のどれかです');
     f.category = a.category;
   }
+  for (const [k, max] of [['title_en', 100], ['summary_en', 240]]) { const v = str(a[k], max, k, false); if (v != null || !partial) f[k] = v || ''; }
   const tp = str(a.try_phrase, LIMITS.try_phrase, 'try_phrase(お願いの例)', false); if (tp != null || !partial) f.try_phrase = tp || '';
   if (a.requirements != null || !partial) {
     const r = a.requirements == null ? [] : a.requirements;
@@ -98,17 +99,22 @@ export async function uploadSkill(env, creator, a) {
   const f = fields(a, false);
   const { files, name, description } = checkFiles(a.files);
   const base = await basedOn(env, a.based_on);
+  const reviewed = creator.trusted ? 1 : 0;
+  if (!creator.trusted) {
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM skills WHERE creator_id = ? AND created_at > ?').bind(creator.id, Date.now() - 86400000).first();
+    if (n.n >= 10) throw new UserError('1 日に載せられるのは 10 個までです。明日もう一度ためしてください');
+  }
   let id;
   for (let i = 0; i < 5; i++) { id = newId(); if (!(await env.DB.prepare('SELECT 1 FROM skills WHERE id = ?').bind(id).first())) break; }
   const now = Date.now();
   const { stmts, report } = await saveFiles(env, id, files);
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0)`)
-      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now),
+    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?)`)
+      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en),
     ...stmts,
   ]);
-  return { id, url: skillUrl(id), name, version: 1, files: report };
+  return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };
 }
 
 export async function updateSkill(env, creator, a) {
@@ -129,8 +135,26 @@ export async function updateSkill(env, creator, a) {
     ({ stmts, report } = await saveFiles(env, id, c.files));
     sets.push('version = version + 1');
   }
+  // 確認のあとに中身や説明を差し替えられないよう、直したらもう一度確かめる
+  if (!creator.trusted && (a.files != null || Object.keys(f).length)) {
+    sets.push('reviewed = 0');
+  }
   sets.push('updated_at = ?'); args.push(Date.now());
   await env.DB.batch([env.DB.prepare(`UPDATE skills SET ${sets.join(', ')} WHERE id = ?`).bind(...args, id), ...stmts]);
-  const row = await env.DB.prepare('SELECT version, hidden FROM skills WHERE id = ?').bind(id).first();
-  return { id, url: skillUrl(id), version: row.version, visible: !row.hidden, files: report };
+  const row = await env.DB.prepare('SELECT version, hidden, reviewed FROM skills WHERE id = ?').bind(id).first();
+  return { id, url: skillUrl(id), version: row.version, visible: !row.hidden, listed: !row.hidden && !!row.reviewed, files: report };
+}
+
+// 確認(運営だけ):確認前の一覧と、出す・非公開にする
+export async function pendingSkills(env) {
+  const { results } = await env.DB.prepare('SELECT s.id, s.name, s.title, s.summary, s.category, s.version, s.updated_at, c.id AS creator_id, c.name AS creator FROM skills s JOIN creators c ON c.id = s.creator_id WHERE s.reviewed = 0 AND s.hidden = 0 ORDER BY s.updated_at').all();
+  return (results || []).map((r) => ({ ...r, url: skillUrl(r.id) }));
+}
+export async function reviewSkill(env, a) {
+  const id = String(a.id || '').replace(/^.*\/s\//, '');
+  if (!['approve', 'hide'].includes(a.decision)) throw new UserError('decision は approve か hide です');
+  // 見たあとに直された版を通さないよう、見た版の番号と時刻を渡してもらう
+  const r = await env.DB.prepare(`UPDATE skills SET ${a.decision === 'approve' ? 'reviewed = 1' : 'hidden = 1'} WHERE id = ? AND updated_at = ?`).bind(id, Number(a.updated_at)).run();
+  if (!r.meta.changes) throw new UserError('見つからないか、見たあとに直されています。もう一度 pending から見てください');
+  return { id, decision: a.decision, url: skillUrl(id) };
 }

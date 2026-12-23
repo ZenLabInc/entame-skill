@@ -1,6 +1,7 @@
 # エンタメスキル。検索エンジンと、回答のために読みに来る AI(ChatGPT・Claude・Perplexity などの検索・ユーザーの依頼)は歓迎します。
 User-agent: *
 Allow: /
+Allow: /api/skills
 Disallow: /api/
 
 Sitemap: https://entame-skill.jp/sitemap.xml

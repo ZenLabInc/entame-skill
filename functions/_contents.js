@@ -47,6 +47,7 @@ export async function addContent(env, creator, a) {
   const skill = ID_RE.test(skillId) && await env.DB.prepare('SELECT id, creator_id FROM skills WHERE id = ?').bind(skillId).first();
   if (!skill) throw new UserError('スキルが見つかりません(skill_id)');
   if (skill.creator_id !== creator.id) throw new UserError('自分が載せたスキルにだけ付けられます');
+  if (!creator.trusted && !(await env.DB.prepare('SELECT 1 FROM skills WHERE id = ? AND reviewed = 1').bind(skillId).first())) throw new UserError('作ったものは、スキルが運営の確認を通ってから付けられます');
   const kind = String(a.kind || '');
   if (!KINDS[kind]) throw new UserError('kind は game・video・image のどれかです');
   const title = String(a.title || '').trim();

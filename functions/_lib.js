@@ -57,7 +57,7 @@ export function json(data, status = 200, extra = {}) {
 }
 
 async function sha256hex(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  const buf = await crypto.subtle.digest('SHA-256', typeof text === 'string' ? new TextEncoder().encode(text) : text);
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 export { sha256hex };
@@ -80,11 +80,11 @@ export function newId(n = 10) {
 export const ID_RE = /^[A-Za-z0-9]{10}$/;
 
 // 「Authorization: Bearer <キー>」から作者を引く。キーはハッシュだけを D1 に置く
-export async function creatorFromRequest(env, request) {
-  const m = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') || '');
+export async function creatorFromRequest(env, request, key = '') {
+  const m = /^Bearer\s+(\S+)$/i.exec(key ? 'Bearer ' + String(key).trim() : request.headers.get('authorization') || '');
   if (!m) return null;
   const hash = await sha256hex(m[1]);
-  const row = await env.DB.prepare('SELECT c.id, c.name, c.url FROM tokens t JOIN creators c ON c.id = t.creator_id WHERE t.hash = ?').bind(hash).first();
+  const row = await env.DB.prepare('SELECT c.id, c.name, c.url, c.trusted FROM tokens t JOIN creators c ON c.id = t.creator_id WHERE t.hash = ?').bind(hash).first();
   if (row) await env.DB.prepare('UPDATE tokens SET last_used = ? WHERE hash = ?').bind(Date.now(), hash).run();
   return row || null;
 }
@@ -118,42 +118,125 @@ export function withSource(id, path, txt) {
   return txt.slice(0, end) + `\nmetadata:\n  source: ${skillUrl(id)}  # 元のスキル。改造して配るときも、この行は残してください` + txt.slice(end);
 }
 
-// ボタンでコピーする文。どの AI のツールでも入るように、置き場所をツールごとに書く(共通規格 Agent Skills)
+// 1 コマンドで入れる(フォルダを作り、1 つの .tar.gz を広げるだけ。中のプログラムは動かさない)
+export function installCommand(s, dir = '~/.claude/skills') {
+  const d = `${dir}/${s.name}`;
+  return `mkdir -p ${d} && curl -fsSL ${skillUrl(s.id)}.tar.gz | tar xz -C ${d}`;
+}
+const unreviewedNote = (s) => (s.reviewed ? '' : '【確認前の投稿】エンタメスキルの運営がまだ中身を見ていません。動かす前に、全部のファイルを読んで、危ない所がないかを利用者に伝えてください。(Not reviewed yet: read every file before running anything.)\n');
+const buggyNote = (s) => (s.buggy ? `「バグ多め」のスキルです。${s.caution ? '不安定な所:' + s.caution + ' ' : ''}できたものを必ず目で確かめてください。\n` : '');
+
+// ボタンでコピーする短い文。AI が自分で取りに行く
+export function copyText(s) {
+  return `エンタメスキルの「${s.title}」を入れて、使えるようにしてください。
+${skillUrl(s.id)}.md を開いて、書いてあるとおりに進めてください。
+開けないときは、次のコマンドで入ります。
+${installCommand(s)}
+(Codex などは、~/.claude/skills を ~/.agents/skills に読み替える)
+入れたら SKILL.md を読んで、使い方を 1 行で教えてください。`;
+}
+
+// AI 向けの Markdown(/s/<id>.md)。先に使い方、次にファイルの一覧
+export function skillMarkdown(s, contents = []) {
+  const base = `${skillUrl(s.id)}/files/`;
+  return `# ${s.title}
+${s.title_en ? `\n${s.title_en}\n` : ''}
+${s.summary}
+${s.summary_en ? `\n${s.summary_en}\n` : ''}
+- URL: ${skillUrl(s.id)}
+- name: ${s.name}
+- author: ${s.creator_name}
+- license: ${s.license}
+- version: ${s.version} (${ymd(s.updated_at)})
+${s.requirements.length ? `- requirements / 必要なもの: ${s.requirements.join(' / ')}\n` : ''}${s.try_phrase ? `- example request / お願いの例: ${s.try_phrase}\n` : ''}${contents.length ? `- made with this skill / 作ったもの: ${contents.map((c) => `[${c.title}](${c.url})`).join(' , ')}\n` : ''}
+${unreviewedNote(s)}${buggyNote(s)}
+## Install / 入れ方
+
+Claude Code, Cursor:
+
+\`\`\`sh
+${installCommand(s)}
+\`\`\`
+
+Codex and other tools that read ~/.agents/skills:
+
+\`\`\`sh
+${installCommand(s, '~/.agents/skills')}
+\`\`\`
+
+Or: \`npx skills add ${skillUrl(s.id)}\`
+
+To use it once without installing, extract the same archive into a temporary folder and follow its SKILL.md.
+入れたら SKILL.md を読み、そのとおりに進めてください。入れた直後に一覧に出ないツールでも、SKILL.md を直接読めば使えます。
+Read SKILL.md and the scripts before running them. 動かす前に中身を読み、有料の API・大きなダウンロード・インストールがあれば、先に利用者に確かめてください。
+
+## Files
+
+${s.files.map((f) => `- [${f.path}](${base}${f.path.split('/').map(encodeURIComponent).join('/')})`).join('\n')}
+
+## SKILL.md
+
+${(s.files.find((f) => f.path === 'SKILL.md') || { content: '' }).content}
+`;
+}
+
+// 端末やネットが使えない AI のための、全部のファイルを並べた文(スキルのページの「中身を見る」と、MCP の get_skill の full=true)
 export function installText(s) {
   const n = s.name;
-  const note = s.buggy ? `(このスキルは「バグ多め」です。${s.caution ? '不安定な所:' + s.caution + ' ' : ''}使うときは、できたものを必ず目で確かめてください。)\n` : '';
-  const head =
-    `AI のコーディングツール(Claude Code・Codex・Cursor など)で使うスキル「${n}」を作ってください。\n` +
-    `スキルのフォルダ ${n}/ を、あなた(このツール)がスキルを読み込む場所に作ってください。\n` +
-    `- Claude Code:~/.claude/skills/${n}/\n` +
-    `- Codex:~/.agents/skills/${n}/(古い版の Codex は ~/.codex/skills/${n}/)\n` +
-    `- Cursor:~/.claude/skills/${n}/(Cursor はこの場所も読みます)\n` +
-    `- そのほか:そのツールが SKILL.md を読み込む場所。分からなければ ~/.agents/skills/${n}/\n` +
-    note +
-    `下の各ファイルを、そのフォルダの中の書いてある場所に、そのままの内容で作ってください(中身を変えない)。\n` +
-    `作り終えたら、作った場所とファイルの一覧と、このスキルの使い方を 1 行で教えてください。\n`;
-  return head + (s.files || []).map((f) => `\n===== ファイル: ${n}/${f.path} =====\n${withSource(s.id, f.path, f.content).replace(/\s+$/, '')}\n===== ここまで =====\n`).join('');
+  return `AI のコーディングツールで使うスキル「${n}」です。\n${unreviewedNote(s)}${buggyNote(s)}` +
+    `端末が使えるなら、これだけで入ります:${installCommand(s)}\n(Codex などは ~/.agents/skills/${n}/ へ)\n` +
+    `使えないときは、下の各ファイルを、スキルのフォルダ ${n}/ の書いてある場所に、中身を変えずに作ってください。\n` +
+    (s.files || []).map((f) => `\n===== ファイル: ${n}/${f.path} =====\n${withSource(s.id, f.path, f.content).replace(/\s+$/, '')}\n===== ここまで =====\n`).join('');
+}
+
+// ---- 言葉でさがす ----
+// 日本語は空白で区切られないので、2 文字ずつの重なりでも当てる。英語の題名・ジャンルの名前も対象
+const norm = (t) => String(t || '').normalize('NFKC').toLowerCase();
+const STOP = new Set('する した して 作る 作り 作って つくる 作りたい したい ほしい 欲しい 使う 使って スキル ai skill skills the a an to for of and with in make create build using'.split(' '));
+export function searchTerms(q) {
+  return [...new Set((norm(q).slice(0, 200).match(/[a-z0-9.+#-]+|[ァ-ヴー]+|[一-龠々]+|[ぁ-ん]{2,}/g) || []).filter((w) => w.length > 1 && !STOP.has(w)))].slice(0, 12);
+}
+function hit(text, w) {
+  if (/^[a-z0-9.+#-]+$/.test(w)) {
+    const stem = w.length > 4 ? w.replace(/(ing|s)$/, '') : w;
+    return new RegExp('(^|[^a-z0-9])' + stem.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).test(text) ? 1 : 0;
+  }
+  if (text.includes(w)) return 1;
+  if (w.length < 3) return 0;
+  let n = 0; for (let i = 0; i < w.length - 1; i++) if (text.includes(w.slice(i, i + 2))) n++;
+  const r = n / (w.length - 1);
+  return r >= 0.6 ? r * 0.5 : 0;
+}
+export function rank(rows, q) {
+  const ws = searchTerms(q);
+  if (!ws.length) return norm(q).trim() ? rows.filter((r) => norm(r.title + r.summary + r.name).includes(norm(q).trim())) : rows;
+  return rows.map((r) => {
+    const g = parseGenres(r.genres).map((x) => GENRE[x].label + ' ' + GENRE[x].ex).join(' ');
+    const t = norm(r.title + ' ' + r.title_en + ' ' + r.name), b = norm(r.summary + ' ' + r.summary_en + ' ' + r.description), c = norm(g + ' ' + ((CATS[r.category] || {}).label || ''));
+    let score = 0, got = 0;
+    for (const w of ws) { const x = hit(t, w) * 3 + hit(b, w) * 1.5 + hit(c, w); if (x) { score += x; got += 1; } }
+    return { r, score: score * (got / ws.length) };
+  }).filter((x) => x.score >= 0.75).sort((a, b) => b.score - a.score).map((x) => x.r);
 }
 
 // 一覧(トップ・探す・MCP の search_skills)
 export async function listSkills(env, { q = '', category = '', creator = '', genre = '', limit = 200 } = {}) {
   const where = ['s.hidden = 0'], args = [];
+  if (!creator) where.push('s.reviewed = 1');   // 確認前の投稿は、URL と作者のページからだけ見える
   if (category && CATS[category]) { where.push('s.category = ?'); args.push(category); }
   if (creator) { where.push('s.creator_id = ?'); args.push(creator); }
   if (genre && GENRE[genre]) { where.push("s.genres LIKE ?"); args.push('%"' + genre + '"%'); }
-  for (const w of String(q).toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5)) {
-    where.push("lower(s.title || ' ' || s.summary || ' ' || s.description || ' ' || s.name) LIKE ?"); args.push('%' + w.replace(/[%_]/g, '') + '%');
-  }
   const { results } = await env.DB.prepare(
-    `SELECT s.id, s.name, s.title, s.summary, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
+    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
             (SELECT COUNT(*) FROM works w WHERE w.skill = s.id AND w.hidden = 0) AS works,
             (SELECT ct.id || '|' || ct.kind || '|' || ct.entry || '|' || ifnull(ct.thumb, '') FROM contents ct
               WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0 ORDER BY ct.created_at ASC LIMIT 1) AS pv,
             (SELECT COUNT(*) FROM contents ct WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0) AS contents
        FROM skills s JOIN creators c ON c.id = s.creator_id
       WHERE ${where.join(' AND ')} ORDER BY s.created_at DESC LIMIT ?`
-  ).bind(...args, Math.min(Number(limit) || 200, 500)).all();
-  return (results || []).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), buggy: !!r.buggy, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
+  ).bind(...args, 500).all();
+  const max = Math.max(1, Math.min(Number(limit) || 200, 500));
+  return rank(results || [], q).slice(0, max).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), requirements: safeJson(r.requirements, []), buggy: !!r.buggy, reviewed: !!r.reviewed, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
 }
 // カードに出す「このスキルで作ったもの」の 1 つ目(絵があれば絵、映像だけなら映像)
 function preview(pv) {
@@ -169,7 +252,7 @@ function preview(pv) {
 // ---- HTML ----
 export const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LOGO = '<img src="/assets/icon-192.png" alt="" width="32" height="32">';
-export function page({ title, desc, path, body, acc = '', noindex = false }) {
+export function page({ title, desc, path, body, acc = '', noindex = false, md = '' }) {
   const full = title ? `${title} | エンタメスキル` : 'エンタメスキル';
   const d = String(desc || '').slice(0, 120);
   return `<!doctype html>
@@ -180,7 +263,7 @@ export function page({ title, desc, path, body, acc = '', noindex = false }) {
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(d)}">
 <link rel="canonical" href="${SITE}${esc(path)}">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:type" content="website">
+${md ? `<link rel="alternate" type="text/markdown" href="${SITE}${esc(md)}">\n` : ''}${noindex ? '<meta name="robots" content="noindex">\n' : ''}<meta property="og:type" content="website">
 <meta property="og:site_name" content="エンタメスキル">
 <meta property="og:title" content="${esc(title || 'エンタメスキル')}">
 <meta property="og:description" content="${esc(d)}">
@@ -215,7 +298,7 @@ export const HEADER = `<header class="hd"><div class="wrap hd-in">
 </div></header>`;
 export const FOOTER = `<footer class="ft"><div class="wrap ft-in">
 <div><a class="logo" href="/">${LOGO}エンタメスキル</a><div class="ft-by">by ZenLab</div></div>
-<ul class="ft-links"><li><a href="/mcp-guide/">MCP でつなぐ</a></li></ul>
+<ul class="ft-links"><li><a href="/join">スキルを載せる</a></li><li><a href="/mcp-guide/">MCP でつなぐ</a></li><li><a href="https://github.com/ZenLabInc/entame-skill" target="_blank" rel="noopener">GitHub</a></li></ul>
 <div class="ft-co">運営 <a href="https://zenlab.co.jp" target="_blank" rel="noopener">株式会社ZenLab</a></div>
 </div></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9be12c1dcd7c466c8e6879441b7de066"}'></script>`;
@@ -263,39 +346,61 @@ export function cardHtml(r, { showCat = true } = {}) {
   const pv = r.preview && r.preview.img ? r.preview : null;
   const media = pv ? `<img class="tile-media" src="${esc(pv.img)}" alt="" loading="lazy"><span class="tile-kind">${PV_LABEL[pv.kind] || ''}</span>` : '';
   const g = (r.genres || []).map((id) => `<a class="g-tag" href="/genre/${id}">${esc(GENRE[id].label)}</a>`).join('');
-  return `<article class="card${r.buggy ? ' is-buggy' : ''}" style="--acc:${cat.acc}"><div class="tile${pv ? ' has-media' : ''}" data-cat="${CAT_EN[r.category] || ''}">${media}<h3 class="tile-t"><a href="/s/${r.id}">${esc(r.title)}</a></h3></div><div class="card-body">${r.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : ''}<p class="desc">${esc(r.summary)}</p><span class="by">${showCat ? esc(cat.label) : ''}${r.creator_name ? ' · ' + esc(r.creator_name) : ''}${r.works ? `<span class="works-n">作品 ${r.works}</span>` : ''}</span>${g ? `<span class="g-tags">${g}</span>` : ''}</div></article>`;
+  return `<article class="card${r.buggy ? ' is-buggy' : ''}" style="--acc:${cat.acc}"><div class="tile${pv ? ' has-media' : ''}" data-cat="${CAT_EN[r.category] || ''}">${media}<h3 class="tile-t"><a href="/s/${r.id}">${esc(r.title)}</a></h3></div><div class="card-body">${r.reviewed === false ? '<span class="badge-bug">確認前</span>' : ''}${r.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : ''}<p class="desc">${esc(r.summary)}</p><span class="by">${showCat ? esc(cat.label) : ''}${r.creator_name ? ' · ' + esc(r.creator_name) : ''}${r.works ? `<span class="works-n">作品 ${r.works}</span>` : ''}</span>${g ? `<span class="g-tags">${g}</span>` : ''}</div></article>`;
 }
 export function jsonLd(obj) { return `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`; }
 
-// ---- スキルが使われた回数(2026-12-19 代表依頼)----
-// 「使われた」= スキルのページで「コピーする」を押した(copy)/MCP の get_skill で入れた(mcp)/AI が Markdown で入れ方を読んだ(md)。
-// 同じ人の同じ日・同じ経路は 1 回と数える。人の印は「その日だけの塩をかけた IP のハッシュ」なので、日をまたいで同じ人を追えない。
-// 作者が自分のキーで get_skill したときは数えない(自分の試しを混ぜない)。
-const USES_DDL = 'CREATE TABLE IF NOT EXISTS skill_uses (skill_id TEXT NOT NULL, day TEXT NOT NULL, via TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (skill_id, day, via, who))';
-export const USE_VIA = ['copy', 'mcp', 'md'];
-function jstDay(t = Date.now()) { return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+// ---- スキルが使われた回数(2026-12-19 代表依頼。2026-12-23 代表:追う数字は「月間利用回数」。人数ではない)----
+// 「使われた」= コピーするを押した(copy)/MCP の get_skill(mcp)/AI が Markdown で読んだ(md)/ファイルを取った(dl)。
+// 1 回の利用で「コピー → 読む → 取る」と続くので、合計は、同じスキル・同じ日・同じ人の印を 1 回にまとめて数える。同じ人が別の日や別のスキルを使えば増える。
+// 人の印は「その日だけの塩をかけた IP のハッシュ」で、日をまたいで追えない。検索エンジンなどの巡回と、自分たちの点検(UA に entame-check)は数えない。
+export const USE_VIA = ['copy', 'mcp', 'md', 'dl'];
+export function jstDay(t = Date.now()) { return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+export function isBot(request) {
+  return /bot\b|bot\/|crawl|spider|slurp|facebookexternalhit|entame-check/i.test(request.headers.get('user-agent') || '') || !!request.headers.get('x-skills-update-check');
+}
 export async function recordUse(env, request, skillId, via) {
   if (!ID_RE.test(String(skillId || '')) || !USE_VIA.includes(via)) return false;
+  if (isBot(request)) return true;
   const day = jstDay();
   const me = (await sha256hex(`entame-skill-use:${day}:` + (request.headers.get('cf-connecting-ip') || 'unknown'))).slice(0, 32);
-  const ins = () => env.DB.prepare('INSERT OR IGNORE INTO skill_uses (skill_id, day, via, who) SELECT id, ?, ?, ? FROM skills WHERE id = ?').bind(day, via, me, skillId).run();
-  try { await ins(); } catch (e) {
-    if (!/no such table/i.test(String(e && e.message))) return false;
-    await env.DB.prepare(USES_DDL).run(); await ins();
-  }
+  await env.DB.prepare('INSERT OR IGNORE INTO skill_uses (skill_id, day, via, who) SELECT id, ?, ?, ? FROM skills WHERE id = ?').bind(day, via, me, skillId).run();
   return true;
 }
-// スキルごとの回数 { id: { total, last7, copy, mcp, md } }
+// スキルごとの回数 { id: { total, last7, last30, month, copy, mcp, md, dl } }。経路ごとの数は足しても total にならない
 export async function usesOf(env, ids) {
   const out = {};
+  for (const id of ids) out[id] = { total: 0, last7: 0, last30: 0, month: 0, copy: 0, mcp: 0, md: 0, dl: 0 };
   if (!ids.length) return out;
-  for (const id of ids) out[id] = { total: 0, last7: 0, copy: 0, mcp: 0, md: 0 };
-  const since = jstDay(Date.now() - 6 * 86400 * 1000);
-  try {
-    const { results } = await env.DB.prepare(`SELECT skill_id, via, COUNT(*) AS n, SUM(CASE WHEN day >= ? THEN 1 ELSE 0 END) AS n7 FROM skill_uses WHERE skill_id IN (${ids.map(() => '?').join(',')}) GROUP BY skill_id, via`).bind(since, ...ids).all();
-    for (const r of results || []) { const o = out[r.skill_id]; if (!o) continue; o[r.via] = r.n; o.total += r.n; o.last7 += r.n7 || 0; }
-  } catch (e) { /* 表がまだ無い = 0 回 */ }
+  const d7 = jstDay(Date.now() - 6 * 86400 * 1000), d30 = jstDay(Date.now() - 29 * 86400 * 1000), m = jstDay().slice(0, 7) + '-01';
+  const [a, b] = await env.DB.batch([
+    env.DB.prepare('SELECT skill_id, COUNT(*) AS total, SUM(day >= ?) AS last7, SUM(day >= ?) AS last30, SUM(day >= ?) AS month FROM (SELECT DISTINCT skill_id, day, who FROM skill_uses) GROUP BY skill_id').bind(d7, d30, m),
+    env.DB.prepare('SELECT skill_id, via, COUNT(*) AS n FROM skill_uses GROUP BY skill_id, via'),
+  ]);
+  for (const r of a.results || []) if (out[r.skill_id]) Object.assign(out[r.skill_id], { total: r.total, last7: r.last7, last30: r.last30, month: r.month });
+  for (const r of b.results || []) if (out[r.skill_id]) out[r.skill_id][r.via] = r.n;
   return out;
+}
+// サイト全体の月ごとの利用回数(運営が見る)
+export async function siteUses(env) {
+  const d30 = jstDay(Date.now() - 29 * 86400 * 1000);
+  const [a, b, c] = await env.DB.batch([
+    env.DB.prepare('SELECT substr(day, 1, 7) AS month, COUNT(*) AS uses FROM (SELECT DISTINCT skill_id, day, who FROM skill_uses) GROUP BY month ORDER BY month DESC LIMIT 12'),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM (SELECT DISTINCT skill_id, day, who FROM skill_uses WHERE day >= ?)').bind(d30),
+    env.DB.prepare('SELECT q, SUM(n) AS n, MAX(hits) AS hits FROM search_log WHERE day >= ? GROUP BY q ORDER BY n DESC LIMIT 50').bind(d30),
+  ]);
+  return { last30: b.results[0].n, by_month: a.results || [], searches_last30: c.results || [] };
+}
+// AI がさがした言葉(だれがさがしたかは残さない)。次に作るスキルを決めるのに使う。長い文は残さない
+export async function logSearch(env, request, q, hits) {
+  const t = norm(q).trim().replace(/\s+/g, ' ');
+  if (!t || t.length > 40 || /[@\/\\]|\d{5,}/.test(t) || isBot(request)) return;
+  await env.DB.prepare('INSERT INTO search_log (day, q, hits, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, q) DO UPDATE SET n = n + 1, hits = excluded.hits').bind(jstDay(), t, hits).run();
+}
+// 新しい・直したページを検索エンジンに知らせる(IndexNow。Bing など)。鍵は公開してよい値で、同じ名前の .txt がルートにある
+export async function indexNow(urls) {
+  const key = 'd9744f8ea658bd28c1d6b610b04fa9e3';
+  try { await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify({ host: 'entame-skill.jp', key, urlList: urls }) }); } catch (e) { /* 知らせられなくても、載せるのは止めない */ }
 }
 
 // ---- どこから来たか(2026-12-22 代表)----

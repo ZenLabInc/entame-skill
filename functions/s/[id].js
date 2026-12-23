@@ -1,21 +1,27 @@
 // スキルのページ /s/<id>(D1 から作る)
-import { CATS, GENRE, SITE, esc, page, getSkill, installText, ymd, parseGenres, jsonLd, recordUse, headOf } from '../_lib.js';
+import { pack } from '../_pack.js';
+import { CATS, GENRE, SITE, esc, page, getSkill, installText, copyText, skillMarkdown, ymd, parseGenres, jsonLd, recordUse, headOf } from '../_lib.js';
 import { contentsOf, KINDS } from '../_contents.js';
 
 const I_COPY = '<svg class="ic i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><svg class="ic i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 export async function onRequestGet({ params, env, request, waitUntil }) {
-  const s = await getSkill(env, params.id, { withFiles: true });
+  const [, id, ext] = /^([A-Za-z0-9]{10})(\.md|\.tar\.gz)?$/.exec(params.id) || [];
+  const s = id && await getSkill(env, id, { withFiles: true });
   if (!s) return notFound();
   const genres = parseGenres(s.genres);
+  if (ext === '.tar.gz') {
+    if (request.method === 'GET' && new URL(request.url).searchParams.get('from') !== 'index') waitUntil(recordUse(env, request, s.id, 'dl').catch(() => {}));
+    return new Response(pack(s), { headers: { 'content-type': 'application/gzip', 'content-disposition': `attachment; filename="${s.name}.tar.gz"`, 'cache-control': 'public, max-age=60, no-transform' } });
+  }
   // AI のエージェントが Accept: text/markdown で開いたら、入れ方をそのまま Markdown で返す
-  if ((request.headers.get('accept') || '').includes('text/markdown')) {
+  if (ext === '.md' || (request.headers.get('accept') || '').includes('text/markdown')) {
     if (request.method === 'GET') waitUntil(recordUse(env, request, s.id, 'md').catch(() => {}));
-    return new Response(`# ${s.title}\n\n${s.summary}\n\n- URL: ${SITE}/s/${s.id}\n- 作者: ${s.creator_name}\n- 版: ${s.version}\n\n## 入れ方\n\n` + installText(s), { headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'accept' } });
+    return new Response(skillMarkdown(s, await contentsOf(env, s.id).catch(() => [])), { headers: { 'content-type': 'text/markdown; charset=utf-8', vary: 'accept' } });
   }
   const cs = await contentsOf(env, s.id).catch(() => []);
   const cat = CATS[s.category] || { label: '', acc: '#4f46e5' };
-  const bug = s.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : '';
+  const bug = (s.reviewed ? '' : '<span class="badge-bug">確認前の投稿</span><p class="caution">運営がまだ中身を見ていません。使う前に、AI に中身を確かめてもらってください。</p>') + (s.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : '');
   const caution = s.buggy && s.caution ? `<p class="caution">${esc(s.caution)}</p>` : '';
   const say = s.try_phrase
     ? `<li>こうお願いする<div class="say"><q id="say">${esc(s.try_phrase)}</q><button type="button" class="mini" data-copy="#say">${I_COPY}<span data-label>コピー</span></button></div></li>`
@@ -38,11 +44,12 @@ ${showcase(cs)}
 <section class="use" id="install"><h2>使い方</h2>
 <div class="use-item"><ol class="steps"><li>コピーする</li><li>AI のツールに貼る</li>${say}</ol></div></section>
 ${req}
-<section class="more"><details><summary>中身を見る</summary><pre id="t">${esc(installText(s))}</pre></details>
+<section class="more"><pre id="t" hidden>${esc(copyText(s))}</pre><details><summary>中身を見る</summary><pre>${esc(installText(s))}</pre></details>
 <details><summary>詳しい情報</summary><dl>
 <div><dt>作者</dt><dd>${author}</dd></div>
 <div><dt>分野</dt><dd><a href="/category/${esc(s.category)}">${esc(cat.label)}</a></dd></div>
 ${based}
+<div><dt>ライセンス</dt><dd>${esc(s.license)}(だれでも無料で使い、直し、配れます)</dd></div>
 <div><dt>版</dt><dd>${esc(s.version)}</dd></div>
 <div><dt>更新した日</dt><dd>${ymd(s.updated_at)}</dd></div>
 <div><dt>スキルの名前</dt><dd>${esc(s.name)}</dd></div>
@@ -51,9 +58,9 @@ ${based}
 </dl></details>
 <p class="note">スキルの中身は、貼る前に読んで確かめてください。動きは AI のツールとお使いの環境によって変わることがあります。</p></section>
 </div></div>
-${jsonLd({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: s.title, description: s.summary, url: `${SITE}/s/${s.id}`, codeRepository: `${SITE}/s/${s.id}`, programmingLanguage: 'Markdown', runtimePlatform: ['Claude Code', 'Codex', 'Cursor'], keywords: ['AI スキル', 'Agent Skills', 'SKILL.md', cat.label, ...genres.map((g) => GENRE[g].label)].join(', '), version: String(s.version), dateModified: new Date(s.updated_at).toISOString(), datePublished: new Date(s.created_at).toISOString(), inLanguage: 'ja', isAccessibleForFree: true, author: { '@type': s.creator_id === 'ZnLb7q2Xa9' ? 'Organization' : 'Person', name: s.creator_name, url: `${SITE}/u/${s.creator_id}` }, publisher: { '@type': 'Organization', name: 'エンタメスキル', url: SITE } })}
+${jsonLd({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: s.title, ...(s.title_en ? { alternateName: s.title_en } : {}), description: s.summary, license: 'https://opensource.org/license/mit', url: `${SITE}/s/${s.id}`, codeRepository: `${SITE}/s/${s.id}`, programmingLanguage: 'Markdown', runtimePlatform: ['Claude Code', 'Codex', 'Cursor'], keywords: ['AI スキル', 'Agent Skills', 'SKILL.md', cat.label, ...genres.map((g) => GENRE[g].label)].join(', '), version: String(s.version), dateModified: new Date(s.updated_at).toISOString(), datePublished: new Date(s.created_at).toISOString(), inLanguage: 'ja', isAccessibleForFree: true, author: { '@type': s.creator_id === 'ZnLb7q2Xa9' ? 'Organization' : 'Person', name: s.creator_name, url: `${SITE}/u/${s.creator_id}` }, publisher: { '@type': 'Organization', name: 'エンタメスキル', url: SITE } })}
 ${jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['エンタメスキル', '/'], [cat.label, '/category/' + s.category], [s.title, '/s/' + s.id]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p })) })}`;
-  return new Response(page({ title: `${s.title}${s.buggy ? '(バグ多め)' : ''} - AI スキル(${cat.label})`, desc: `${s.summary} Claude Code・Codex・Cursor などの AI に貼るだけで使える無料のスキル。`, path: '/s/' + s.id, body, acc: cat.acc }), {
+  return new Response(page({ title: `${s.title}${s.buggy ? '(バグ多め)' : ''} - AI スキル(${cat.label})`, desc: `${s.summary} Claude Code・Codex・Cursor などの AI に貼るだけで使える無料のスキル。`, path: '/s/' + s.id, md: `/s/${s.id}.md`, body, acc: cat.acc, noindex: !s.reviewed }), {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60', vary: 'accept' },
   });
 }
