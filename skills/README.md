@@ -1,6 +1,6 @@
 # Free AI skills for games, anime, manga, music and video
 
-44 MIT-licensed [Agent Skills](https://agentskills.io) for Claude Code, Codex, Cursor and other AI coding agents. Demos and the latest versions are on [entame-skill.jp](https://entame-skill.jp).
+45 MIT-licensed [Agent Skills](https://agentskills.io) for Claude Code, Codex, Cursor and other AI coding agents. Demos and the latest versions are on [entame-skill.jp](https://entame-skill.jp).
 ゲーム・アニメ・漫画・音楽・映像を AI で作るための無料のスキルです。遊べる見本と最新版は [entame-skill.jp](https://entame-skill.jp) にあります。
 
 Install the small entry skill and your agent will look for the right one by itself:
@@ -17,6 +17,7 @@ npx skills add ZenLabInc/entame-skill --skill lyric-motion
 
 | Skill | What it makes |
 |---|---|
+| [jrpg-maker-kit](jrpg-maker-kit/SKILL.md) ([demo](https://entame-skill.jp/s/WrjezOmeEO)) | JRPG Maker Kit: a classic Japanese RPG in the browser, re-themed by editing data only<br>王道 JRPG を作る道具箱(データを書き換えるだけで別の物語になる) |
 | [pixel-character-maker](pixel-character-maker/SKILL.md) ([demo](https://entame-skill.jp/s/pk9DCnkMOK)) | Pixel Character Maker: pixel-art game characters and animations from words, no image model<br>言葉からドット絵のキャラと動きを作る(画像生成なし) |
 | [chain-puzzle-kit](chain-puzzle-kit/SKILL.md) ([demo](https://entame-skill.jp/s/bC9Y8gtwPz)) | Chain Puzzle Kit: falling-block chains, trace combos and drop-and-merge from one set of parts<br>連鎖パズルの部品(落ちもの・なぞり・合体を一言で作る) |
 | [variety-telop](variety-telop/SKILL.md) ([demo](https://entame-skill.jp/s/daXVwHWLNz)) | Japanese variety-show telops for any video: retorts, shock, inner voice, wipe frame, sound effects<br>バラエティ番組風のテロップを動画に自動で付ける(ツッコミ・驚き・心の声・ワイプ) |

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>よあけのランタン / Lantern of Dawn</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #161a2b; overflow: hidden; }
+  #game { position: fixed; inset: 0; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<!-- 順番を変えない:決まり → データ → 画面 / keep this order: rules, data, engine -->
+<script src="jrpg-rules.js"></script>
+<script src="game-data.js"></script>
+<script src="jrpg-engine.js"></script>
+<script>
+  // ?lang=en / ?lang=ja で言葉を決められる。画面では L キーか「あ/A」ボタンで切り替え
+  // Force a language with ?lang=en or ?lang=ja. In game, press L or the "あ/A" button to switch.
+  var q = new URLSearchParams(location.search);
+  window.game = JRPG.start(JRPG_DATA, { parent: document.getElementById('game'), lang: q.get('lang') || undefined });
+</script>
+</body>
+</html>
