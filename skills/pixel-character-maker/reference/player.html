@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprite sheet player</title>
+<!-- 依存なしの再生ページ:作った PNG と JSON を選ぶと、動きを 1 つずつ再生する。ゲームへ組み込むときの最小の手本でもある。
+     Dependency-free player: choose the PNG and JSON that cli.js wrote. It is also the smallest example of using them in a canvas game. -->
+<style>
+body { margin: 0; padding: 16px; font: 15px/1.5 system-ui, sans-serif; background: #f3ecdc; color: #2a2438; }
+canvas { image-rendering: pixelated; background: #cfe6d2; border: 2px solid #2a2438; display: block; margin: 12px 0; }
+button { font: inherit; padding: 6px 12px; margin: 0 6px 6px 0; border: 2px solid #2a2438; border-radius: 4px; background: #fffaf0; min-height: 40px; }
+button.on { background: #e8b93c; }
+</style>
+</head>
+<body>
+<label>PNG <input type="file" id="png" accept="image/png"></label>
+<label>JSON <input type="file" id="json" accept="application/json,.json"></label>
+<canvas id="c" width="320" height="288"></canvas>
+<div id="anims"></div>
+<p id="info"></p>
+<script>
+'use strict';
+const SCALE = 4, c = document.getElementById('c'), ctx = c.getContext('2d');
+let img = null, atlas = null, anim = null, start = 0;
+const frameOf = name => atlas.frames.find(f => f.filename === name);
+function ready() {
+  if (!img || !atlas) return;
+  const box = document.getElementById('anims'); box.textContent = '';
+  for (const name of Object.keys(atlas.meta.anims)) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => play(name); box.appendChild(b); }
+  play(Object.keys(atlas.meta.anims)[0]);
+}
+function play(name) { anim = name; start = performance.now(); for (const b of document.querySelectorAll('#anims button')) b.classList.toggle('on', b.textContent === name); }
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!img || !atlas || !anim) return;
+  const A = atlas.meta.anims[anim], n = A.frames.length;
+  let i = Math.max(0, Math.floor((now - start) / 1000 * A.fps)); i = A.loop ? i % n : Math.min(i, n - 1);   // くり返さない動きは最後のコマで止める
+  const f = frameOf(A.frames[i]).frame, p = atlas.meta.pivot;
+  c.width = f.w * SCALE; c.height = f.h * SCALE; ctx.imageSmoothingEnabled = false;                // 拡大は整数倍、補間なし
+  ctx.fillStyle = '#8fbc98'; ctx.fillRect(0, Math.round(p.y * f.h) * SCALE, c.width, c.height);    // 地面の線 = 足元の点(pivot)
+  ctx.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, f.w * SCALE, f.h * SCALE);
+  document.getElementById('info').textContent = anim + ' ' + (i + 1) + '/' + n + ' · ' + A.fps + ' fps' + (A.speed ? ' · move ' + A.speed + ' px per frame so the feet do not slide' : '');
+}
+document.getElementById('png').onchange = e => { const im = new Image(); im.onload = () => { img = im; ready(); }; im.src = URL.createObjectURL(e.target.files[0]); };
+document.getElementById('json').onchange = async e => { atlas = JSON.parse(await e.target.files[0].text()); ready(); };
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

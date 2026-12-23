@@ -20,6 +20,7 @@ const T = {
   'AIっぽくないデザイン': ['japanese-web-design'], 'LPを作って': ['japanese-web-design'], '昭和レトロ': ['japanese-web-design'], 'landing page design': ['japanese-web-design'], 'japanese design': ['japanese-web-design'],
   'テロップ': ['variety-telop'], 'バラエティ風の字幕': ['variety-telop'], 'japanese tv captions': ['variety-telop'], 'telop': ['variety-telop'],
   '落ちものパズル': ['chain-puzzle-kit'], 'パズルゲームを作って': ['chain-puzzle-kit'], 'match-3 puzzle': ['chain-puzzle-kit'], '合体パズル': ['chain-puzzle-kit'], 'falling block puzzle': ['chain-puzzle-kit'],
+  'ドット絵のキャラ': ['pixel-character-maker'], 'スプライトシートを作って': ['pixel-character-maker'], 'pixel art character': ['pixel-character-maker'], 'sprite sheet': ['pixel-character-maker'],
   '確定申告': [], '経費精算': [], 'kubernetes deploy': [], 'slide deck': [], 'レシピ': [], 'tax return': [], '翻訳': [],
 };
 let ng = 0;
