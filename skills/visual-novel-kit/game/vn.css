@@ -86,3 +86,9 @@
 }
 @media (max-width: 560px) { .vn-r { grid-template-columns: 1fr 3em; gap: 0 10px; } .vn-r span { grid-column: 1 / -1; } .vn-r.tog { grid-template-columns: 1fr auto; } .vn-r.tog span { grid-column: auto; } .vn-db { padding: 12px 14px 18px; } }
 @media (prefers-reduced-motion: reduce) { .vn-bg, .vn-body, .vn-next.on::before, .vn-c { animation: none; } }
+
+/* 2 人以上が並ぶ場面の選択肢:人を小さく左(縦画面は上)へ寄せ、顔を隠さない / two or more sprites: shrink them away from the choices */
+.vn-choices:focus { outline: none; }
+.vn-chs { transition: translate .45s ease, scale .45s ease, opacity .3s; transform-origin: 0 100%; }
+@container (aspect-ratio >= 1/1) { .vn-asking.vn-many:not(.vn-vert) .vn-chs { scale: .58; translate: 0 -19cqh; } .vn-asking.vn-many:not(.vn-vert) .vn-choices { width: 42cqw; right: 4cqw; } }
+@container (aspect-ratio < 1/1) { .vn-asking.vn-many .vn-chs[data-n] { transform-origin: 50% 0; scale: .6; translate: 0 -12cqh; } }

@@ -23,6 +23,7 @@ Write one plain-text script and get a playable visual novel in the browser. No d
 
 ## AI の手順 / Steps for the AI
 
+0. 1 回だけ試すなら、このスキルを入れずに作業フォルダへ展開して使ってもよい。/ For a one-off, unpack the kit into the working folder; installing is optional.
 1. `game/` を作業フォルダへ写す(例:`cp -R game my-novel`)。`template/story.js` を `my-novel/story.js` に上書きする。長い話の例は、もとの `game/story.js` を読む。
    Copy `game/`, then overwrite its `story.js` with the template.
 2. 頼みに足りないことがあれば決めて進める:題・主人公・相手(1〜3 人)・場所・結末の数。何も指定がなければ、5 分・相手 1〜2 人・選択肢 3 か所・結末 3 つにする。
@@ -138,7 +139,20 @@ aoi: ……。
 @face aoi smile  file=img/aoi_smile.png blink=img/aoi_smile_b.png talk=img/aoi_smile_t.png
 ```
 
-- 背景は 1600×900 以上の横長。スマホの縦画面では中央だけが見えるので、大事な物は中央に / keep important things in the centre
+- 背景は 1600×900 以上の横長(PNG・JPG・WebP・SVG)。**スマホの縦画面で見えるのは中央の約 416 だけ**なので、看板の字や大事な物は x=592〜1008 に置く。下の 3 割は窓で隠れる / PNG, JPG, WebP or SVG at 1600×900+. On a phone only the middle ~416 units show (x 592–1008), and the window covers the bottom 30%
+- 自分の背景に夜や夕方の色を付けるときは、`draw` も書く(立ち絵の明るさが合う):`@bg bath draw="sky time=night" file=img/bath.svg` / add `draw="sky time=night"` so sprites match the light
+
+**頼まれた舞台が部品にないとき(喫茶店・銭湯・神社など)/ When the setting is not in the kit**:合わない部屋で済ませず、SVG を 1 枚描く。その場所だと分かる物を 3 つ決め(喫茶店ならカウンター・吊り照明・窓の逆さ文字)、奥の壁 → 物 → 手前の床の順に重ねる。人が立つので、中央の胸の高さは静かにする。描いたら PC と 375px で開いて目で見る。
+Do not settle for the wrong room: draw one SVG. Choose three objects that name the place, layer wall, objects, floor, and keep the middle calm because people stand there. Then look at it on both sizes.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#5b4038"/>                      <!-- 壁 / wall -->
+  <rect x="560" y="120" width="480" height="300" rx="6" fill="#20304f"/> <!-- 窓:中央に / window, centred -->
+  <path d="M800 0V90" stroke="#2b1d1a" stroke-width="6"/><path d="M740 130q60-80 120 0z" fill="#f2c063"/> <!-- 吊り照明 / lamp -->
+  <rect y="560" width="1600" height="60" fill="#8a5a3c"/><rect y="620" width="1600" height="280" fill="#3a2723"/> <!-- カウンターと床 / counter, floor -->
+</svg>
+```
 - 立ち絵は背景が透明な PNG か WebP、800×900(縦横比 8:9)。頭の上を 1 割あけ、下は腰で切る。全表情で顔の位置をそろえる
 - `blink`(目を閉じた絵)と `talk`(口を開けた絵)は、なくてもよい。`@face` のない表情は、`look` があれば部品の絵、なければ `normal` の画像になる
 - 使ってよい絵だけを使う。画像を作る AI に頼むときは、同じ人物の説明に「表情だけ変える・同じ構図・背景は透明」と添える

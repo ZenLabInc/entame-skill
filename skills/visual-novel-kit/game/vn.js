@@ -56,7 +56,7 @@
       this.$play = add(r, 'main', 'vn-play');
       this.$box = add(this.$play, 'section', 'vn-box'); this.$name = add(this.$box, 'div', 'vn-name'); this.$text = add(this.$box, 'div', 'vn-text'); this.$name.setAttribute('aria-hidden', 'true'); this.$text.setAttribute('aria-hidden', 'true');
       this.$next = add(this.$box, 'button', 'vn-next'); this.$next.type = 'button';
-      this.$ch = add(this.$play, 'div', 'vn-choices'); this.$ch.setAttribute('role', 'group');
+      this.$ch = add(this.$play, 'div', 'vn-choices'); this.$ch.setAttribute('role', 'group'); this.$ch.tabIndex = -1;
       this.$hud = add(this.$play, 'nav', 'vn-hud');
       this.$live = add(r, 'div', 'vn-sr'); this.$live.setAttribute('aria-live', 'polite'); this.$live.setAttribute('role', 'log');
       this.$title = add(r, 'main', 'vn-title'); this.$end = add(r, 'main', 'vn-end'); this.$toast = add(r, 'div', 'vn-toast'); this.$toast.setAttribute('role', 'status');
@@ -104,7 +104,7 @@
       e.innerHTML = A.character((S.chars[id] || {}).look || {}, face, id);
     }
     syncChars(fx) {
-      const now = this.stage.chars; this.$chs.dataset.n = now.length;
+      const now = this.stage.chars; this.$chs.dataset.n = now.length; this.root.classList.toggle('vn-many', now.length > 1);
       for (const e of [...this.$chs.children]) if (!now.find(c => c.id === e.dataset.id) && !e.dataset.out) {
         e.dataset.out = 1; if (this.skip || fx === 'cut') e.remove(); else e.animate([{ opacity: 1 }, { opacity: 0, transform: fx === 'slide' ? 'translateX(12%)' : 'none' }], { duration: 380, fill: 'forwards' }).onfinish = () => e.remove();
       }
@@ -239,7 +239,7 @@
     }
     choose(op, ep) {
       this.stopModes(); this.cur = op; if (this.last != null && this.$box.hidden) this.drawText(this.S.ops[this.last], true); this.$next.classList.remove('on');
-      this.save(0, true); return new Promise(r => { this.pick = r; if (!this.drawChoices(op)) { this.root.classList.remove('vn-asking'); this.pick = null; r(-1); return; } this.$ch.firstChild.focus({ preventScroll: true, focusVisible: false }); });
+      this.save(0, true); return new Promise(r => { this.pick = r; if (!this.drawChoices(op)) { this.root.classList.remove('vn-asking'); this.pick = null; r(-1); return; } this.$ch.focus({ preventScroll: true, focusVisible: false }); });   // 1 番目に合わせると、Enter の連打で勝手に決まる / not the first choice: mashing Enter would pick it
     }
 
     /* ---------- 題の画面・結末 / title and ending ---------- */
@@ -264,12 +264,12 @@
       else if (k === 'skip') { const v = !this.skip; this.stopModes(); if (this.cur && this.cur.t === 'choice') return; if (v && this.typing) this.finish(); this.skip = v; this.marks(); this.wake(); if (this.cut) this.cut(); this.focusPlay(); }
       else this.dialog(k);
     }
-    focusPlay() { if (this.$ch.firstChild) this.$ch.firstChild.focus({ preventScroll: true, focusVisible: false }); else if (!this.$dlg.open) this.$next.focus({ preventScroll: true, focusVisible: false }); }
+    focusPlay() { if (this.$ch.firstChild) this.$ch.focus({ preventScroll: true, focusVisible: false }); else if (!this.$dlg.open) this.$next.focus({ preventScroll: true, focusVisible: false }); }
     keydown(e) {
       if (e.ctrlKey || e.metaKey || e.altKey || this.$ask.open || this.$dlg.open) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, b = e.target.closest && e.target.closest('button');
       if (k === 'g' && this.S.langs.length > 1) return this.setLang(this.nextLang()); if (k === 'v') { this.cfg.vert = !this.cfg.vert; this.saveSys(); return this.applyCfg(); }
       const list = this.mode === 'play' ? this.$ch : this.mode === 'title' ? this.$title.querySelector('.vn-menu') : this.$end.querySelector('.vn-menu');
-      if (list && list.children.length && /^Arrow/.test(k)) { e.preventDefault(); const a = [...list.querySelectorAll('button')], i = a.indexOf(document.activeElement); a[(i + (/Up|Left/.test(k) ? -1 : 1) + a.length) % a.length].focus(); return; }
+      if (list && list.children.length && /^Arrow/.test(k)) { e.preventDefault(); const a = [...list.querySelectorAll('button')], i = a.indexOf(document.activeElement), up = /Up|Left/.test(k); a[i < 0 ? (up ? a.length - 1 : 0) : (i + (up ? -1 : 1) + a.length) % a.length].focus(); return; }
       if (this.mode !== 'play') return;
       if (/^[1-9]$/.test(k) && this.$ch.children[k - 1]) return this.$ch.children[k - 1].click();
       if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'ArrowDown') { if (b && b !== this.$next && k !== 'ArrowRight' && k !== 'ArrowDown') return; e.preventDefault(); if (!e.repeat) this.tap(); return; }
