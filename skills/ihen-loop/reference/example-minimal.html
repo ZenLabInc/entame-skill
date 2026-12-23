@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>異変探しの通路(最小の例:夜の学校の廊下)</title>
+<style>
+html,body{margin:0;height:100%;background:#05060c;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;background:#000}
+#cv{display:block;width:1280px;height:720px}
+#hud{position:absolute;left:24px;top:18px;font:700 20px "Hiragino Sans","Yu Gothic",sans-serif;color:#eef;text-shadow:0 2px 6px #000;pointer-events:none}
+#msg{position:absolute;left:0;right:0;top:96px;text-align:center;font:800 28px "Hiragino Sans","Yu Gothic",sans-serif;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none}
+#help{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:600 14px "Hiragino Sans","Yu Gothic",sans-serif;color:rgba(255,255,255,.7);pointer-events:none}
+</style></head><body>
+<div id="stage"><canvas id="cv"></canvas><div id="hud"></div><div id="msg"></div>
+<div id="help">WASD で歩く・マウスで見回す(クリックで開始)・Shift で走る / おかしな所があれば引き返す。なければ進む</div></div>
+<!-- 土台 ihen-loop.js の最小の例。通路の見た目は箱だけ。three.js は assets/three.min.js(手元でまとめた 1 本)を読む -->
+<script src="assets/three.min.js"></script>
+<script src="ihen-loop.js"></script>
+<script>
+'use strict';
+const QS = new Set(location.search.replace(/^\?/, '').split(/[?&]/).map(x => x.split('=')[0]));
+const BOT = QS.has('bot'), CAPTURE = QS.has('capture');
+const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1);
+var frame = 0, state = 'play', lv = 0;
+window.__log = [];
+const stage = document.getElementById('stage'), cv = document.getElementById('cv');
+function fit() { if (CAPTURE) return; const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+// ---- 通路の寸法(つなぎの真ん中から通路の奥が Z0 より深く見えない組み合わせにする) ----
+const LAY = { L: 24, W: 3, C: 8, Z0: 5 }, L = LAY.L, CW = LAY.W, C = LAY.C, Z0 = LAY.Z0, HW = CW / 2, CEIL = 2.9;
+
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070d); scene.fog = new THREE.FogExp2(0x05070d, 0.055);
+const camera = new THREE.PerspectiveCamera(62, W / H, 0.08, 80);
+scene.add(new THREE.HemisphereLight(0x8090c0, 0x202028, 0.35));
+
+const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o || {}));
+const M = { wall: mat(0xcfd2c4), base: mat(0x5c6e62), floor: mat(0x6b5a44, { roughness: 0.35 }), ceil: mat(0x9a9a94), door: mat(0x7a5a3c), dark: mat(0x15171c), locker: mat(0x7f8e96, { roughness: 0.5 }),
+  lamp: mat(0xffffff, { emissive: 0xdde8ff, emissiveIntensity: 1.4 }), glass: mat(0x1a2a44, { emissive: 0x20355a, emissiveIntensity: 0.6, roughness: 0.2 }), red: mat(0xb02a20), paper: mat(0xe8e2cc), board: mat(0x2f5a44) };
+function box(parent, m, x0, y0, z0, x1, y1, z1) { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); parent.add(b); return b; }
+function lamp(parent, x, z, along) { box(parent, M.lamp, x - (along ? 0.08 : 0.6), CEIL - 0.06, z - (along ? 0.6 : 0.08), x + (along ? 0.08 : 0.6), CEIL - 0.01, z + (along ? 0.6 : 0.08)); const p = new THREE.PointLight(0xdfe8ff, 9, 6.5, 1.6); p.position.set(x, CEIL - 0.4, z); parent.add(p); return p; }
+function walls(parent, x0, z0, x1, z1) {   // 1 枚の壁(厚さ 0.2)。下に緑の腰板
+  const t = 0.1; if (Math.abs(x1 - x0) < 1e-6) { box(parent, M.wall, x0 - t, 0.9, z0, x0 + t, CEIL, z1); box(parent, M.base, x0 - t - 0.01, 0, z0, x0 + t + 0.01, 0.9, z1); }
+  else { box(parent, M.wall, x0, 0.9, z0 - t, x1, CEIL, z0 + t); box(parent, M.base, x0, 0, z0 - t - 0.01, x1, 0.9, z0 + t + 0.01); }
+}
+
+// ---- 端の部品:つなぎの東半分(x=−C/2〜W/2、z=−W〜0)+通路の最初の Z0 m。異変は置かない ----
+const endT = new THREE.Group();
+box(endT, M.floor, -C / 2, -0.1, -CW, HW, 0, 0); box(endT, M.floor, -HW, -0.1, 0, HW, 0, Z0);
+box(endT, M.ceil, -C / 2, CEIL, -CW, HW, CEIL + 0.1, 0); box(endT, M.ceil, -HW, CEIL, 0, HW, CEIL + 0.1, Z0);
+walls(endT, -C / 2, -CW - 0.1, HW + 0.2, -CW - 0.1);     // つなぎの南の壁(通路から見るとつきあたり)
+walls(endT, -C / 2, 0.1, -HW - 0.2, 0.1);                 // つなぎの北の壁
+walls(endT, HW + 0.1, -CW, HW + 0.1, Z0);                 // 東の壁
+walls(endT, -HW - 0.1, 0, -HW - 0.1, Z0);                 // 西の壁
+box(endT, M.door, -0.5, 0, -CW - 0.02, 0.5, 2.1, -CW + 0.03); box(endT, M.glass, -0.3, 1.2, -CW + 0.03, 0.3, 1.9, -CW + 0.04);   // つきあたりの戸
+box(endT, M.red, HW - 0.2, 0.1, 1.0, HW - 0.02, 0.7, 1.3);                                                             // 消火器
+box(endT, M.door, -HW + 0.0, 0, 2.2, -HW + 0.05, 2.1, 3.3); box(endT, M.dark, -HW + 0.05, 2.2, 2.35, -HW + 0.08, 2.45, 3.15); // 教室の戸と札
+lamp(endT, 0, 2.5, true); lamp(endT, -C / 4, -HW, false);
+
+// ---- 真ん中(z=Z0〜L−Z0)。異変はここだけ ----
+const mid = new THREE.Group(), z0 = Z0, z1 = L - Z0;
+box(mid, M.floor, -HW, -0.1, z0, HW, 0, z1); box(mid, M.ceil, -HW, CEIL, z0, HW, CEIL + 0.1, z1);
+walls(mid, HW + 0.1, z0, HW + 0.1, z1); walls(mid, -HW - 0.1, z0, -HW - 0.1, z1);
+for (let z = z0 + 1.2; z < z1 - 1; z += 2.4) box(mid, M.glass, -HW - 0.02, 1.1, z, -HW + 0.02, 2.3, z + 1.6);               // 夜の窓(右の壁)
+const lockers = []; for (let i = 0; i < 6; i++) { const z = z0 + 1 + i * 0.62; box(mid, M.locker, HW - 0.45, 0, z, HW, 1.8, z + 0.58);                 // ロッカー(左の壁)
+  const d = new THREE.Group(); d.position.set(HW - 0.46, 0, z + 0.02); box(d, M.locker, -0.02, 0.05, 0, 0, 1.75, 0.54); box(d, M.dark, -0.03, 1.3, 0.1, -0.02, 1.4, 0.44); mid.add(d); lockers.push(d); }
+box(mid, M.board, HW - 0.04, 1.0, 10.6, HW, 2.1, 13.4);                                                                 // 掲示板
+const posters = []; for (let i = 0; i < 8; i++) { const p = box(mid, M.paper, HW - 0.06, 1.15 + (i % 2) * 0.48, 10.75 + Math.floor(i / 2) * 0.66, HW - 0.04, 1.55 + (i % 2) * 0.48, 11.25 + Math.floor(i / 2) * 0.66); p.visible = i < 3; posters.push(p); }
+const midLamp = lamp(mid, 0, L / 2, true);
+scene.add(mid);
+
+// ---- 土台:通路のループ・判定・歩き ----
+const hud = document.getElementById('hud'), msg = document.getElementById('msg'); let msgUntil = 0;
+const say = t => { msg.textContent = t; msgUntil = frame + 150; };
+const anomalies = [   // 異変は「当てる」「必ず元に戻す」の組で書く
+  { id: 'posters', name: '掲示物が増えている', apply() { posters.forEach(p => { p.visible = true; }); }, revert() { posters.forEach((p, i) => { p.visible = i < 3; }); } },
+  { id: 'locker', name: 'ロッカーの扉が開いている', apply() { lockers[2].rotation.y = -1.3; lockers[4].rotation.y = -0.9; }, revert() { lockers[2].rotation.y = 0; lockers[4].rotation.y = 0; } },
+  { id: 'lamp', name: '蛍光灯が赤い', apply() { midLamp.color.set(0xff3020); M.lampRed = M.lampRed || mat(0xffffff, { emissive: 0xff3020, emissiveIntensity: 1.6 }); this.mesh = mid.children.find(c => c.material === M.lamp); this.mesh.material = M.lampRed; }, revert() { midLamp.color.set(0xdfe8ff); this.mesh.material = M.lamp; } }
+];
+const audio = IHEN.createAudio();
+const loop = IHEN.createLoop(Object.assign({}, LAY, { goal: BOT ? 2 : 5, seed: 7, anomalies, ctx: null,
+  onEvent(type, d) {
+    if (type === 'step') audio.step(d.run);
+    if (type === 'round') { lv = d.round; window.__log.push({ frame, type: 'level', anomaly: d.anomaly }); }
+    if (type === 'correct') { audio.correct(); say(`正解 ${d.count} / ${loop.goal}` + (d.name ? `(${d.name})` : '(異変なし)')); window.__log.push({ frame, type: 'star', count: d.count }); }
+    if (type === 'miss') { audio.miss(); say('見逃し… 0 にもどる' + (d.name ? `(${d.name})` : '')); window.__log.push({ frame, type: 'miss' }); }
+    if (type === 'exit') say('この先が出口');
+    if (type === 'clear') { audio.clear(); say('出口!'); window.__log.push({ frame, type: 'clear' }); state = 'end'; }
+  } }));
+// 端の部品を 4 か所に同じ形で置く(placements の x・z・ry のとおり)
+loop.placements.forEach((p, i) => { const g = i === 0 ? endT : endT.clone(); g.position.set(p.x, 0, p.z); g.rotation.y = p.ry; scene.add(g); });
+const read = IHEN.attachInput(cv);
+addEventListener('pointerdown', () => audio.start(), { once: true }); addEventListener('keydown', () => audio.start(), { once: true });
+
+// ---- 自動で歩く(?bot):1 回目は進む → 2 回目は異変(ロッカー)を見て引き返す ----
+const P = loop.player, bi = { mz: 0, mx: 0, dx: 0, dy: 0, run: true }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const go = (x, z) => () => { const e = wrap(Math.atan2(x - P.x, z - P.z) - P.yaw); bi.dx = -Math.sign(e) * Math.min(Math.abs(e), 3.6 / 60); bi.mz = Math.abs(e) < 0.7 ? 1 : 0.15; return Math.hypot(x - P.x, z - P.z) < 0.4; };
+const cross = (x, z) => { let px = null, py = 0; const f = go(x, z); return () => { if (px !== null && (Math.abs(P.x - px) > 3 || Math.abs(wrap(P.yaw - py)) > 2)) return true; f(); px = P.x; py = P.yaw; return false; }; };
+const wait = s => { let n = Math.round(s * 60); return () => --n <= 0; };
+const SEQ = [go(0, -HW), go(0, L - 1), go(0.2, L + HW), cross(C / 2 + 0.6, L + HW), go(0, -HW), go(0, 7), wait(1), go(0, -HW), cross(-C / 2 - 0.6, -HW), go(0, -HW), wait(0.5)];
+let si = 0; if (BOT) loop.queue(['locker']);
+loop.start();
+
+function update() {
+  let inp; if (BOT) { bi.mz = 0; bi.dx = 0; while (si < SEQ.length && SEQ[si]()) si++; if (si >= SEQ.length) state = 'end'; inp = bi; } else inp = read();
+  if (loop.state !== 'clear') loop.update(1 / 60, inp);
+  frame++;
+}
+function draw() {
+  loop.applyCamera(camera);
+  hud.textContent = `正解 ${'●'.repeat(loop.count)}${'○'.repeat(Math.max(0, loop.goal - loop.count))}  ${loop.round} 回目`;
+  if (frame > msgUntil) msg.textContent = '';
+  renderer.render(scene, camera);
+}
+window.__advance = n => { for (let i = 0; i < n; i++) update(); draw(); return { frame, state, lv }; };
+window.__api = { loop, scene, camera };
+if (!CAPTURE) (function tick() { update(); draw(); requestAnimationFrame(tick); })(); else { update(); draw(); }
+</script>
+</body></html>

@@ -1,0 +1,60 @@
+{
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 24,
+ "duration": 8.0,
+ "bg": {
+  "blur": 5,
+  "depth": 0.6
+ },
+ "cel": {
+  "x": 0.58,
+  "bottom": 1.2,
+  "height": 1.2
+ },
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1.0,
+   "x": 0.5,
+   "y": 0.5
+  },
+  {
+   "t": 8.0,
+   "zoom": 1.1,
+   "x": 0.5,
+   "y": 0.47
+  }
+ ],
+ "camera_ease": "inout",
+ "cel_process": {
+  "choke": 0.5,
+  "soft": 0.5,
+  "line": 0.4,
+  "tint": 0.7,
+  "dim": 0.2,
+  "rim": 1.0,
+  "rim_width": 5,
+  "shade": 0.7,
+  "shade_color": "#8f7fb0",
+  "shade_at": [
+   0.5,
+   0.4
+  ],
+  "shade_width": 0.35,
+  "wrap": 0.3,
+  "auto": true,
+  "light_gain": 0.14
+ },
+ "lighting": {
+  "light": "auto",
+  "flare": 0.2,
+  "glow": 0.3,
+  "diffusion": 0.18,
+  "para": 0.3,
+  "vignette": 0.25,
+  "grain": 0.012
+ }
+}

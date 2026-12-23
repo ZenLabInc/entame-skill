@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ピクセル掘りの放置ゲーム</title>
+<style>
+  html,body{margin:0;height:100%;background:#1b2440;color:#fff;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+  #app{display:flex;gap:20px;align-items:center;justify-content:center;height:100%;padding:12px;box-sizing:border-box;flex-wrap:wrap}
+  #board{width:min(86vh,92vw);aspect-ratio:var(--ar,1);border:14px solid #a8763c;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.5);background:#2a1a0c}
+  #side{display:flex;flex-direction:column;gap:10px;min-width:220px}
+  .big{font-size:34px;font-weight:900;color:#fff6dc}.coins{font-size:28px;font-weight:900;color:#ffe28a}
+  .bar{height:14px;border-radius:7px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb86b,#ff7a8a)}
+  #shop{display:flex;flex-direction:column;gap:8px}
+  button{all:unset;display:block;cursor:pointer;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.16);font-weight:800;font-size:18px}   /* ボタンの大きさは padding と font-size で変える */
+  button.can{background:#fff8ec;color:#2a2f5c}button small{display:block;font-weight:700;opacity:.8}
+  .muted{opacity:.7;font-size:14px}
+</style></head><body>
+<div id="app">
+  <canvas id="board"></canvas>
+  <div id="side">
+    <div class="muted">掘ったピクセル</div><div class="big" id="dug">0</div>
+    <div class="bar"><i id="bar"></i></div><div id="pct">0%</div>
+    <div class="muted">持っているピクセル</div><div class="coins" id="coins">◆ 0</div>
+    <div id="shop"></div>
+    <div id="gold" class="muted">☆ 星のかけら 1 つ</div>
+    <label class="muted">絵を選ぶ:<input type="file" id="pick" accept="image/*"></label>
+    <div class="muted">(絵をここへドラッグしても入れ替わります)</div>
+  </div>
+</div>
+<!-- 絵を最初から入れておくときは、assets/wall.js に window.WALL_SRC = "data:image/...;base64,..." を書いて、次の行を残す(掘ると出てくる 2 枚目は window.WALL_BACK_SRC) -->
+<script src="assets/wall.js"></script>
+<script src="pixel-dig.js"></script>
+<script>
+const cv = document.getElementById('board'), g = cv.getContext('2d');
+let game = null;
+function fit() { const d = Math.min(3, devicePixelRatio || 1); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; }   // 枠線を除いた中の大きさ
+addEventListener('resize', fit); fit();
+function start(image) {
+  // 絵の縦横比のまま、だいたい 100 万ピクセルの盤にする(正方形でない絵も引き伸ばさない)
+  const ar = image ? image.naturalWidth / image.naturalHeight : 1, W = Math.round(Math.sqrt(1e6 * ar)), H = Math.round(1e6 / W);
+  cv.style.setProperty('--ar', ar); fit();
+  game = new PixelDig({ image, backImage: backImg, width: W, height: H, seed: Date.now() % 100000 /* , ballHue: 0(赤), gold: { x: W * 0.8, y: H * 0.2 }(右上) */ });
+  document.getElementById('gold').textContent = '☆ 星のかけら 1 つ';
+  game.onEvent = e => { if (e.type === 'gold') document.getElementById('gold').textContent = '★ 星のかけら 見つけた!+' + e.bonus.toLocaleString('en-US'); };
+  buildShop();
+}
+// 絵は data URL か、ファイルを選ぶ・落とすで読む(file:// で直接 <img src="wall.png"> にすると、色が読めずに止まるため)
+function loadFile(f) { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => start(im); im.src = r.result; }; r.readAsDataURL(f); }
+document.getElementById('pick').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+// 奥の絵(掘ると出てくる 2 枚目)は window.WALL_BACK_SRC。なければ夜空
+let backImg = null;
+function boot() { if (window.WALL_SRC) { const im = new Image(); im.onload = () => start(im); im.src = window.WALL_SRC; } else start(null); }   // 絵がなければ模様で始める
+if (window.WALL_BACK_SRC) { backImg = new Image(); backImg.onload = boot; backImg.src = window.WALL_BACK_SRC; } else boot();
+
+function buildShop() {
+  const shop = document.getElementById('shop'); shop.innerHTML = '';
+  for (const k in PixelDig.KINDS) {
+    const b = document.createElement('button'); b.id = 'buy-' + k; b.onclick = () => game.buy(k);
+    b.innerHTML = '<span class="n"></span><small></small>'; b._last = ''; shop.appendChild(b);
+  }
+}
+const fmt = n => Math.floor(n).toLocaleString('en-US');
+(function loop() {
+  if (game) {
+    game.update(2);
+    g.clearRect(0, 0, cv.width, cv.height);
+    game.draw(g, 0, 0, cv.width);
+    document.getElementById('dug').textContent = fmt(game.total - game.left);
+    document.getElementById('pct').textContent = (game.progress() * 100).toFixed(1) + '%';
+    document.getElementById('bar').style.width = game.progress() * 100 + '%';
+    document.getElementById('coins').textContent = '◆ ' + fmt(game.coins);
+    for (const k in PixelDig.KINDS) {
+      const b = document.getElementById('buy-' + k), p = game.price(k), can = game.coins >= p;
+      const label = PixelDig.KINDS[k].name + ' (レベル ' + game.lv[k] + ')|' + (p === Infinity ? '最大' : '◆ ' + fmt(p)) + '|' + can;
+      if (b._last !== label) {   // 毎フレーム作り直すと、押している途中にボタンが入れ替わって押せないことがある
+        b._last = label; const [n, pr] = label.split('|');
+        b.querySelector('.n').textContent = n; b.querySelector('small').textContent = pr; b.className = can ? 'can' : '';
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

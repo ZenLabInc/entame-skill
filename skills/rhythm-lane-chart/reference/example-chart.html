@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>曲から譜面を作る(試すページ)</title>
+<style>body{margin:0;background:#0b1020;color:#e8ebff;font-family:sans-serif}main{max-width:960px;margin:0 auto;padding:24px}button,select,input{font:inherit;margin-right:8px}canvas{display:block;width:100%;background:#111936;border-radius:8px;margin-top:12px}pre{white-space:pre-wrap;font-size:13px;color:#b9c0f0}</style></head>
+<body><main>
+<h1>曲から譜面を作る</h1>
+<p>音声ファイル(mp3・wav など)を選ぶと、ブラウザの中だけで解析して 4 レーンの譜面を作ります。ファイルがなければ「テストの音で試す」を押してください。</p>
+<input id="file" type="file" accept="audio/*"><button id="test">テストの音で試す(120 BPM)</button>
+<select id="diff"><option>easy</option><option selected>normal</option><option>hard</option></select><button id="play" disabled>再生</button><button id="save" disabled>譜面を保存(JSON)</button>
+<canvas id="cv" width="1920" height="640"></canvas><pre id="out">まだ解析していません</pre>
+</main>
+<script src="chart.js"></script>
+<script>
+// chart.js(rhythm-lane-chart)の使い方の例。2D の 4 キーの音ゲーの形で、できた譜面を流して見せる
+const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d');
+let audio = null, analysis = null, chart = null, actx = null, startAt = 0, playing = false;
+async function load(audioBuffer) {
+  audio = audioBuffer; const t0 = performance.now();
+  analysis = RhythmChart.analyze(RhythmChart.monoOf(audio), audio.sampleRate);   // 解析は 1 回。難易度を変えるときは makeChart だけ呼び直す
+  const ms = performance.now() - t0; build(ms);
+}
+function build(ms) {
+  chart = RhythmChart.makeChart(analysis, { difficulty: $('diff').value });
+  const s = RhythmChart.summary(chart);
+  $('out').textContent = `テンポ ${chart.tempo.map(t => t.bpm).join(' → ')} BPM / 拍 ${chart.beats.length} / ノーツ ${s.notes}(長押し ${s.holds}・同時押し ${s.chords})/ レーンごと ${s.perLane.join('・')}\n区間 ${s.sections.join(' / ')}` + (ms ? `\n解析 ${(ms / 1000).toFixed(2)} 秒` : '');
+  $('play').disabled = $('save').disabled = false; draw(0);
+}
+$('file').onchange = async e => { const f = e.target.files[0]; if (f) load(await RhythmChart.decode(await f.arrayBuffer())); };
+$('test').onclick = async () => {   // 正解の分かる音(120 BPM のクリックと低い音)を作って解析する。テンポが 120 前後と出れば動いている
+  const sr = 44100, ctx = new OfflineAudioContext(1, sr * 20, sr), b = ctx.createBuffer(1, sr * 20, sr), d = b.getChannelData(0);
+  for (let k = 0; k < 40; k++) { const s = Math.floor((0.3 + k * 0.5) * sr); for (let i = 0; i < 4000; i++) d[s + i] += Math.sin(i * 0.02 * (k % 4 ? 3 : 1)) * Math.exp(-i / 700) * 0.7;
+    if (k % 2) { const s2 = s + Math.floor(0.25 * sr); for (let i = 0; i < 1500; i++) d[s2 + i] += (Math.random() * 2 - 1) * Math.exp(-i / 200) * 0.3; } }
+  load(b);
+};
+$('diff').onchange = () => analysis && build();
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(chart)], { type: 'application/json' })); a.download = 'chart.json'; a.click(); };
+$('play').onclick = () => { actx = actx || new AudioContext(); const src = actx.createBufferSource(); src.buffer = audio; src.connect(actx.destination); src.start(); startAt = actx.currentTime; playing = true; src.onended = () => playing = false; loop(); };
+function loop() { if (!playing) return; draw(actx.currentTime - startAt); requestAnimationFrame(loop); }   // 曲の時刻は音の時計(AudioContext.currentTime)から取る
+function draw(now) {
+  g.fillStyle = '#111936'; g.fillRect(0, 0, 1920, 640); const speed = 520, lineY = 560;
+  for (let l = 0; l < 4; l++) { g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(660 + l * 150, 0, 146, 640); }
+  for (const s of chart.sections) if (s.kind === 'climax' && now >= s.t0 && now < s.t1) { g.fillStyle = 'rgba(248,113,127,0.10)'; g.fillRect(660, 0, 600, 640); }
+  for (const b of chart.beats) { const y = lineY - (b - now) * speed; if (y > 0 && y < 640) { g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(660, y, 596, 1); } }
+  for (const n of chart.notes) { const y = lineY - (n.t - now) * speed; if (y < -400 || y > 660) continue; const x = 660 + n.lane * 150;
+    if (n.dur > 0) { g.fillStyle = 'rgba(140,190,255,0.45)'; g.fillRect(x + 40, y - n.dur * speed, 66, n.dur * speed); }
+    g.fillStyle = n.lane % 3 === 0 ? '#7fc0ff' : '#c4a8ff'; g.fillRect(x + 8, y - 12, 130, 24); }
+  g.fillStyle = '#fff'; g.fillRect(660, lineY, 596, 3);
+}
+</script></body></html>

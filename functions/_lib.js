@@ -192,17 +192,26 @@ export function installText(s) {
 // ---- 言葉でさがす ----
 // 日本語は空白で区切られないので、2 文字ずつの重なりでも当てる。英語の題名・ジャンルの名前も対象
 const norm = (t) => String(t || '').normalize('NFKC').toLowerCase();
-const STOP = new Set('する した して 作る 作り 作って つくる 作りたい したい ほしい 欲しい 使う 使って スキル ai skill skills the a an to for of and with in make create build using'.split(' '));
+const STOP = new Set('ai skill skills the a an to for of and with in on from my me how i want need make create build generate using use free スキル'.split(' '));
+// 日本語のお願いの言い回し(「〜を作りたい」)を外し、「歌詞動画」「ホラーゲーム」のような続いた言葉は、よくある後ろの語で分ける
+const PHRASE = /(を|が|の|に|で|と|は|も|から|まで)?(作り方|作りたい|作って|作る|作り|つくりたい|つくって|つくる|したい|してほしい|してください|ください|して|する|ほしい|欲しい|使いたい|使って|使う|方法|やり方|無料|みたいな|ような)/g;
+const TAIL = /(ゲーム|動画|ビデオ|アニメ|漫画|マンガ|イラスト|音楽|データ|演出|背景|素材|グッズ|モデル|キャラクター|キャラ|小説|字幕)/g;
+// 同じものの別の言い方
+const SAME = [['ホラー', 'horror', '異変', '番出口', 'anomaly'], ['歌詞', 'lyric', 'リリック'], ['字幕', 'subtitle', 'caption', 'テロップ'], ['小説', 'novel', '文庫'], ['漫画', 'マンガ', 'manga', 'comic'], ['口パク', 'リップシンク', 'lip sync', 'lip-sync'], ['曲', '音楽', 'song', 'music'], ['花札', 'hanafuda', 'こいこい'], ['アクスタ', 'アクリルスタンド', 'acrylic'], ['ガチャ', 'gacha', 'loot'], ['音ゲー', 'リズムゲーム', 'rhythm'], ['アニメーション', 'アニメ', 'anime', 'animation'], ['3d', 'three.js', 'threejs', '3dcg'], ['解説', 'explainer'], ['ゆっくり', 'ずんだもん'], ['入稿', 'print-ready', '印刷'], ['作業用', 'loop', 'ループ']];
 export function searchTerms(q) {
-  return [...new Set((norm(q).slice(0, 200).match(/[a-z0-9.+#-]+|[ァ-ヴー]+|[一-龠々]+|[ぁ-ん]{2,}/g) || []).filter((w) => w.length > 1 && !STOP.has(w)))].slice(0, 12);
+  const t = norm(q).slice(0, 200).replace(PHRASE, ' ').replace(TAIL, ' $1 ');
+  const raw = t.match(/[a-z0-9.+#-]+|[ァ-ヴー]+(?:[一-龠々]+)?|[一-龠々]+[ァ-ヴー]*|[ぁ-ん]{3,}/g) || [];
+  return [...new Set(raw.filter((w) => !STOP.has(w) && (w.length > 1 || /[一-龠]/.test(w))))].slice(0, 12);
 }
+const WEAK = new Set(['ゲーム', '動画', 'ビデオ', '素材', 'データ', '演出', 'モデル', 'game', 'games', 'video', 'videos', 'app', 'アプリ']);   // これだけでは選ぶ手がかりにならない語
+const variants = (w) => { const g = SAME.find((x) => x.includes(w)); return g || [w]; };
 function hit(text, w) {
   if (/^[a-z0-9.+#-]+$/.test(w)) {
     const stem = w.length > 4 ? w.replace(/(ing|s)$/, '') : w;
     return new RegExp('(^|[^a-z0-9])' + stem.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).test(text) ? 1 : 0;
   }
   if (text.includes(w)) return 1;
-  if (w.length < 3) return 0;
+  if (w.length < 4 || /[ァ-ヴ]/.test(w)) return 0;   // カタカナの語を切ると、別の語にも当たる
   let n = 0; for (let i = 0; i < w.length - 1; i++) if (text.includes(w.slice(i, i + 2))) n++;
   const r = n / (w.length - 1);
   return r >= 0.6 ? r * 0.5 : 0;
@@ -213,10 +222,16 @@ export function rank(rows, q) {
   return rows.map((r) => {
     const g = parseGenres(r.genres).map((x) => GENRE[x].label + ' ' + GENRE[x].ex).join(' ');
     const t = norm(r.title + ' ' + r.title_en + ' ' + r.name), b = norm(r.summary + ' ' + r.summary_en + ' ' + r.description), c = norm(g + ' ' + ((CATS[r.category] || {}).label || ''));
-    let score = 0, got = 0;
-    for (const w of ws) { const x = hit(t, w) * 3 + hit(b, w) * 1.5 + hit(c, w); if (x) { score += x; got += 1; } }
-    return { r, score: score * (got / ws.length) };
-  }).filter((x) => x.score >= 0.75).sort((a, b) => b.score - a.score).map((x) => x.r);
+    let score = 0, got = 0, all = 0, strong = false;
+    for (const w of ws) {
+      const weak = WEAK.has(w), k = weak ? 0.3 : 1; all += k;
+      const best = Math.max(...variants(w).map((v) => (hit(t, v) * 3 + hit(b, v) * 1.5 + hit(c, v)) * (v === w ? 1 : 0.8)));
+      if (best) { score += best * k; got += k; if (!weak) strong = true; }
+    }
+    // はっきりした語があるのに 1 つも当たらないものは出さない
+    if (!strong && ws.some((w) => !WEAK.has(w))) return { r, score: 0 };
+    return { r, score: score * (got / all) };
+  }).filter((x) => x.score >= 0.25).sort((a, b) => b.score - a.score).map((x) => x.r);
 }
 
 // 一覧(トップ・探す・MCP の search_skills)

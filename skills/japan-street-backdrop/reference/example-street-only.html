@@ -1,0 +1,20 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>街角だけ(夜)</title><style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="assets/three.min.js"></script>
+<script src="street.js"></script>
+<script>
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv'), antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#0a1230'); scene.fog = new THREE.FogExp2('#121a3a', 0.003);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.4, 4000);
+// sky.js を使わないときの最小の光(夜):月の光と空の光
+const moon = new THREE.DirectionalLight('#9bb6ff', 0.8); moon.position.set(-120, 150, -360); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 800 }); scene.add(moon);
+scene.add(new THREE.HemisphereLight('#3a4c88', '#1c2038', 0.9));
+const street = JSB.createStreet(THREE, scene, { stationName: 'あさぎり', stationRoman: 'Asagiri' });
+const s = street.shots.crossing; camera.position.set(s.pos[0], s.pos[1], s.pos[2]); camera.lookAt(s.look[0], s.look[1], s.look[2]);
+let t = 0; street.ring();
+let last = performance.now();
+(function loop(now) { now = now || last; const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; street.update(dt, { lamp: 1, time: t }); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+</script></body></html>

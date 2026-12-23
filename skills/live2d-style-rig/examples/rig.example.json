@@ -1,0 +1,1 @@
+{"base": "base.png", "eye_closed": "eye_closed.png", "head": {"cx": 505, "cy": 300, "rx": 210, "ry": 250, "neck_y": 570, "face": [505, 405, 155, 135]}, "hair_rgb": [58, 58, 85], "hair_tol": 55, "hair_len": 620, "shoulder_y": 620, "hair_amp": 2.0, "mouths": ["mouth_small.png", "mouth_mid.png", "mouth_open.png"], "breath_px": 6, "turn": 0.65}

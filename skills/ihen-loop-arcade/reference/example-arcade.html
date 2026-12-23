@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>異変探し:夜のアーケード</title>
+<style>
+html,body{margin:0;height:100%;background:#05060c;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;background:#000}
+#cv,#hud{position:absolute;left:0;top:0;display:block;width:1280px;height:720px}
+#hud{pointer-events:none}
+</style></head><body>
+<div id="stage"><canvas id="cv"></canvas><canvas id="hud"></canvas></div>
+<!-- 歩ける夜のアーケード+異変+点検(I キー)。同じフォルダに ihen-loop.js・ihen-catalog.js・arcade.js・arcade-anomalies.js と assets/three.min.js を置く -->
+<script src="assets/three.min.js"></script>
+<script src="ihen-loop.js"></script>
+<script src="ihen-catalog.js"></script>
+<script src="arcade.js"></script>
+<script src="arcade-anomalies.js"></script>
+<script>
+'use strict';
+const QS = {}; location.search.replace(/^\?/, '').split(/[?&]/).forEach(x => { const [k, v] = x.split('='); if (k) QS[k] = v == null ? '' : decodeURIComponent(v); });
+const CAPTURE = 'capture' in QS;                        // 確かめ用:自前のループを止め、window.__advance(n) で進める
+const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1);
+var frame = 0, state = 'play', lv = 0;
+const stage = document.getElementById('stage'), cv = document.getElementById('cv'), hud = document.getElementById('hud');
+function fit() { if (CAPTURE) return; const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; }
+addEventListener('resize', fit); fit();
+hud.width = W * DPR; hud.height = H * DPR; const g = hud.getContext('2d');
+
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+const camera = new THREE.PerspectiveCamera(62, W / H, 0.08, 120);
+const arcade = IHENARCADE.createArcade(THREE, renderer, { width: W, height: H, pixelRatio: DPR, seed: 8 });
+const ctx = { parts: arcade.parts, uniforms: arcade.uniforms, arcade };       // 異変に渡す入れ物
+const anomalies = IHEN.defineAnomalies(IHENARCADE.anomalies(arcade));
+const audio = IHEN.createAudio();
+const GOAL = +(QS.goal || 8);
+let banner = null, flash = 0, blink = 0, fadeWhite = 0, cleared = -1, report = null, showReport = false;
+const loop = IHEN.createLoop(Object.assign({}, arcade.layout, {
+  goal: GOAL, seed: +(QS.seed || (Date.now() % 100000)), anomalies, ctx, obstacles: arcade.obstacles,
+  onEvent(type, d) {
+    if (type === 'step') audio.step(d.run);
+    if (type === 'round') { lv = d.round; if (d.blink) blink = 22; if (d.exit) arcade.setExit(true); }   // 全体が変わる異変の入れ替えは、一瞬灯りを落として隠す
+    if (type === 'correct') { audio.correct(); banner = { f: frame, ok: true, t1: `正解  ${d.count} / ${GOAL}`, t2: d.name ? `異変:${d.name}` : '異変はなかった' }; }
+    if (type === 'miss') { audio.miss(); flash = 50; blink = 34; banner = { f: frame, ok: false, t1: '見逃し…  0 にもどる', t2: d.name ? `異変:${d.name}` : '異変はなかったのに引き返した' }; }
+    if (type === 'exit') banner = { f: frame, ok: true, t1: `${GOAL} 回正解`, t2: 'この先が出口' };
+    if (type === 'clear') { audio.clear(); cleared = frame; }
+  }
+}));
+const read = IHEN.attachInput(cv);
+addEventListener('pointerdown', () => audio.start(), { once: true }); addEventListener('keydown', () => audio.start(), { once: true });
+// I キー:全部の異変の気づきやすさを測って一覧に出す(数秒)
+function runInspect() {
+  const cur = loop.current; if (cur) cur.revert(ctx);
+  report = IHEN.inspect({ anomalies, ctx, views: arcade.views(), shoot: v => arcade.shoot(v, 320, 180), spacing: 3, walkSpeed: 2.6 });
+  if (cur) cur.apply(ctx);
+  return report;
+}
+addEventListener('keydown', e => { if (e.code === 'KeyI') { if (!report) runInspect(); showReport = !showReport; } });
+loop.start();
+if (QS.an) loop.debugSet(QS.an);                       // 確かめ用:?an=<異変の id> でその異変を出す
+
+function update() {
+  const dt = 1 / 60;
+  if (loop.state !== 'clear') loop.update(dt, read());
+  loop.applyCamera(camera, arcade.cameraRoll);
+  arcade.update(dt);
+  if (blink > 0) { blink--; arcade.uniforms.uBlink.value = blink > 4 ? (blink % 7 < 3 ? 0.06 : 0.02) : 1 - blink / 5 * 0.9; } else arcade.uniforms.uBlink.value = 1;
+  if (arcade.exitTarget) arcade.uniforms.uExit.value = Math.min(1, arcade.uniforms.uExit.value + dt * 0.8);
+  if (flash > 0) flash--;
+  if (cleared >= 0) { fadeWhite = Math.min(1, (frame - cleared) / 70); if (frame - cleared > 110) state = 'end'; }
+  frame++;
+}
+function drawHud() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+  const F = '"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif';
+  for (let i = 0; i < GOAL; i++) {   // 正解の数:提灯の列
+    const x = 34 + i * 30, y = 40, on = i < loop.count; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x - 5, y - 20, 10, 5); g.fillRect(x - 5, y + 15, 10, 5);
+    g.beginPath(); g.ellipse(x, y, 10, 15, 0, 0, 6.283); g.fillStyle = on ? '#ff5a36' : 'rgba(255,255,255,0.10)'; if (on) { g.shadowColor = '#ff3a1a'; g.shadowBlur = 16; } g.fill(); g.shadowBlur = 0; g.strokeStyle = on ? 'rgba(255,220,200,0.8)' : 'rgba(255,255,255,0.35)'; g.lineWidth = 1.2; g.stroke();
+  }
+  g.font = `600 13px ${F}`; g.fillStyle = 'rgba(255,255,255,0.6)'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(loop.state === 'exit' ? '出口へ' : `${loop.round} 回目`, 34 + GOAL * 30 + 6, 41);
+  if (frame < 600) { g.textAlign = 'center'; g.font = `600 15px ${F}`; g.fillStyle = `rgba(255,255,255,${Math.min(0.8, (600 - frame) / 100)})`; g.fillText('WASD で歩く・マウスで見回す(クリックで開始)・Shift で走る / 異変があれば引き返す。なければ進む / I で異変の点検', W / 2, H - 28); }
+  if (banner) { const t = frame - banner.f; if (t > 170) banner = null; else { const a = Math.min(1, t / 10) * Math.min(1, (170 - t) / 25); g.globalAlpha = a; g.fillStyle = 'rgba(6,8,18,0.72)'; g.fillRect(W / 2 - 260, 84, 520, 78); g.fillStyle = banner.ok ? '#7df5c8' : '#ff6a5a'; g.fillRect(W / 2 - 260, 84, 5, 78);
+    g.textAlign = 'center'; g.font = `800 27px ${F}`; g.fillStyle = banner.ok ? '#eafff6' : '#ffd9d2'; g.fillText(banner.t1, W / 2, 110); g.font = `600 16px ${F}`; g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillText(banner.t2, W / 2, 142); g.globalAlpha = 1; } }
+  if (flash > 0) { g.fillStyle = `rgba(120,0,0,${flash / 50 * 0.35})`; g.fillRect(0, 0, W, H); }
+  if (showReport && report) IHEN.drawReport(g, report, 50, 52, W - 100, H - 104, '異変の点検');
+  if (fadeWhite > 0) { g.fillStyle = `rgba(255,246,228,${fadeWhite})`; g.fillRect(0, 0, W, H); if (fadeWhite > 0.6) { g.textAlign = 'center'; g.fillStyle = `rgba(60,40,20,${(fadeWhite - 0.6) / 0.4})`; g.font = '800 54px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText('出口', W / 2, H / 2 - 10); } }
+}
+function draw() { arcade.render(camera); drawHud(); }
+window.__advance = n => { for (let i = 0; i < n; i++) update(); draw(); return { frame, state, lv }; };
+window.__api = { arcade, loop, anomalies, camera, runInspect };
+if (!CAPTURE) (function tick() { update(); draw(); requestAnimationFrame(tick); })(); else { update(); draw(); }
+</script>
+</body></html>

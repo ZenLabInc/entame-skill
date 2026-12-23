@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>motion comic</title>
+<style>
+html,body{margin:0;background:#0b0b12;color:#c7d2fe;font-family:'Hiragino Sans',sans-serif;height:100%}
+#wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:8px}
+canvas{max-width:96vw;max-height:calc(100vh - 70px);aspect-ratio:16/9;background:#000}
+#bar{display:flex;gap:10px;align-items:center;width:min(90vw,900px);font-size:13px}
+#seek{flex:1}
+body.render #bar{display:none}
+body.render canvas{max-width:none;max-height:none}
+</style></head>
+<body><div id="wrap"><canvas id="c"></canvas>
+<div id="bar"><button id="play">▶</button><input id="seek" type="range" min="0" step="0.01" value="0"><span id="time">0.00</span></div></div>
+<script type="module">
+// render.mjs が /engine/(このフォルダ)と /p/(作品のフォルダ)を配信する。?render=1 で書き出し用
+import { Stage } from './stage.js';
+import { buildManga } from './manga.js';
+const render = new URLSearchParams(location.search).has('render');
+if (render) document.body.classList.add('render');
+const timeline = await (await fetch('/p/build/timeline.json', { cache: 'no-store' })).json();
+const assets = Object.fromEntries(Object.keys(timeline.cuts).map(id => [id, `/p/panels/${id}.png`]));
+const ep = buildManga({ timeline, assets });
+const stage = new Stage(document.getElementById('c'), ep);
+window.ready = stage.load();
+await window.ready;
+window.renderFrame = t => stage.render(t);
+window.DURATION = ep.duration;
+window.FPS = ep.fps;
+window.MISSING = stage.missing;
+window.OVERLAPS = ep.overlaps || [];      // 文字同士の重なり(manga.js の layoutWords)
+window.REPORT = ep.report || {};          // 吹き出しの置き場所の報告(検査用)
+
+if (!render) {
+  const seek = document.getElementById('seek'), time = document.getElementById('time'), btn = document.getElementById('play');
+  seek.max = ep.duration;
+  const audio = new Audio('/p/build/mix.wav');
+  let playing = false, t0 = 0, startAt = 0;
+  const show = t => { stage.render(t); seek.value = t; time.textContent = t.toFixed(2); };
+  show(0.5);
+  const loop = () => {
+    if (!playing) return;
+    const t = audio.readyState >= 2 && !audio.paused ? audio.currentTime : t0 + (performance.now() - startAt) / 1000;
+    if (t >= ep.duration) { playing = false; btn.textContent = '▶'; return; }
+    show(t); requestAnimationFrame(loop);
+  };
+  const toggle = () => {
+    playing = !playing; btn.textContent = playing ? '❚❚' : '▶';
+    if (playing) { t0 = Number(seek.value); startAt = performance.now(); audio.currentTime = t0; audio.play().catch(() => {}); loop(); }
+    else audio.pause();
+  };
+  btn.onclick = toggle;
+  document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); toggle(); } });
+  seek.oninput = () => { if (playing) toggle(); show(Number(seek.value)); };
+}
+</script></body></html>

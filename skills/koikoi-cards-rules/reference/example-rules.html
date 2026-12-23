@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>こいこいのルールの例(文字だけで 1 局)</title>
+<style>body{margin:0;background:#0d0907;color:#f4ead2;font:15px/1.7 "Hiragino Mincho ProN","Yu Mincho",serif}main{max-width:1000px;margin:0 auto;padding:20px}h1{font-size:22px;color:#e6c06a;margin:0}h2{font-size:15px;color:#e6c06a;margin:14px 0 2px}.c{display:inline-block;border:1px solid #6a5226;border-radius:3px;padding:0 7px;margin:2px;background:#1c1410;cursor:default}.c.can{border-color:#f8717f;cursor:pointer;background:#2a1414}.hikari{color:#ffd76a}.tane{color:#9fe8da}.tan{color:#f4a3a0}.kasu{color:#b9ad95}#log{height:190px;overflow:auto;background:#150f0c;border:1px solid #3a2c16;padding:6px 10px;font-size:13px}button{font:inherit;background:#2a1a10;color:#f4ead2;border:1px solid #8a6a2a;border-radius:3px;padding:3px 14px;cursor:pointer;margin-right:6px}#yaku{color:#ffe9b0}</style>
+</head><body><main>
+<h1>こいこい(ルールの部品だけで動かす例)</h1>
+<div>あなたは先手(親)。光る枠の手札をクリックで出す。<button id="auto">自動で進める:ON</button><button id="new">新しい局</button></div>
+<h2>相手の取り札</h2><div id="t1"></div>
+<h2>場</h2><div id="field"></div>
+<h2>あなたの手札</h2><div id="hand"></div>
+<h2>あなたの取り札 <span id="yaku"></span></h2><div id="t0"></div>
+<div id="ask"></div>
+<h2>記録</h2><div id="log"></div>
+</main>
+<script src="rules.js"></script>
+<script>
+const K = KoikoiRules; let s, r, seed = 1, auto = true, timer = 0;
+const el = id => document.getElementById(id), chip = (id, can) => '<span class="c ' + K.CARDS[id].kind + (can ? ' can' : '') + '" data-id="' + id + '">' + K.CARDS[id].name + '</span>';
+function log(t) { const d = el('log'); d.innerHTML += t + '<br>'; d.scrollTop = d.scrollHeight; }
+function tell(p) { for (const e of s.ev) { const who = e.p === 0 ? 'あなた' : '相手';
+  if (e.e === 'play') log(who + ':' + K.CARDS[e.card].name + ' を出す'); if (e.e === 'draw') log('  山札から ' + K.CARDS[e.card].name);
+  if (e.e === 'take') log('  ' + K.CARDS[e.card].name + ' で ' + e.cards.map(c => K.CARDS[c].name).join('・') + ' を取る'); if (e.e === 'field') log('  ' + K.CARDS[e.card].name + ' を場に置く');
+  if (e.e === 'yaku') log('<b>' + who + 'に役:' + e.yaku.map(y => y.name + ' ' + y.points + ' 文').join('、') + '</b>'); if (e.e === 'koikoi') log(who + ':こいこい!');
+  if (e.e === 'end') log('<b>' + (e.draw ? '流局' : (e.winner === 0 ? 'あなた' : '相手') + 'の上がり ' + e.score + ' 文(' + e.yaku.map(y => y.name).join('・') + ')') + '</b>'); } }
+function draw() {
+  el('field').innerHTML = s.field.map(c => chip(c)).join(''); el('t0').innerHTML = s.taken[0].map(c => chip(c)).join(''); el('t1').innerHTML = s.taken[1].map(c => chip(c)).join('');
+  el('hand').innerHTML = s.hands[0].map(c => chip(c, s.phase === 'play' && s.turn === 0)).join('');
+  el('yaku').textContent = K.yaku(s.taken[0], s.opts).map(y => y.name + ' ' + y.points).join(' / ');
+  let ask = ''; if (s.turn === 0 && s.phase === 'koi') ask = '<button data-koi="1">こいこい</button><button data-koi="0">勝負</button>';
+  if (s.turn === 0 && s.phase === 'pick') ask = 'どちらを取る? ' + K.moves(s).map(m => chip(m.take, true)).join('');
+  el('ask').innerHTML = ask;
+}
+function act(mv) { K.apply(s, mv); tell(); draw(); }
+function step() { if (s.phase === 'end') return; if (s.turn === 1 || auto) act(K.ai.normal(s, r)); }
+function start() { s = K.newGame({ seed }); r = K.rng(seed + 99); el('log').innerHTML = ''; log('局 ' + seed + ' を始める(山札 ' + s.deck.length + ' 枚)'); draw(); }
+document.addEventListener('click', e => { const t = e.target; if (s.phase === 'end' || s.turn !== 0) return;
+  if (t.dataset.koi != null) return act({ t: 'koi', koi: t.dataset.koi === '1' });
+  if (t.dataset.id == null || !t.classList.contains('can')) return; const id = +t.dataset.id;
+  if (s.phase === 'pick') return act({ t: 'pick', take: id }); const ms = K.moves(s).filter(m => m.card === id); if (ms.length) act(ms[0]); });
+el('auto').onclick = () => { auto = !auto; el('auto').textContent = '自動で進める:' + (auto ? 'ON' : 'OFF'); };
+el('new').onclick = () => { seed++; start(); }; addEventListener('keydown', e => { if (e.code === 'Enter') { seed++; start(); } });
+start(); setInterval(() => { if (s.phase === 'end') { if (auto && ++timer > 6) { timer = 0; seed++; start(); } } else step(); }, 350);
+</script>
+</body></html>

@@ -15,7 +15,8 @@ async function entry(env, s, listed) {
 export async function rootIndex(env) {
   const rows = await listSkills(env, { limit: 500 });
   const seen = new Set([GATEWAY_NAME]), skills = [{ name: GATEWAY_NAME, type: 'skill-md', description: GATEWAY_DESC, url: `${SITE}/entame-skill.md`, digest: 'sha256:' + await sha256hex(GATEWAY_MD) }];
-  for (const s of rows) { if (seen.has(s.name)) continue; seen.add(s.name); skills.push(await entry(env, s, true)); }
+  const uniq = rows.filter((s) => !seen.has(s.name) && seen.add(s.name));
+  skills.push(...await Promise.all(uniq.map((s) => entry(env, s, true))));
   return new Response(JSON.stringify({ $schema, skills }), { headers: HD });
 }
 export async function skillIndex(env, s) {

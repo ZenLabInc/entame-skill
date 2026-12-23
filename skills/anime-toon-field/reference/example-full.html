@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アニメ調の RPG のフィールド(3 つの部品を合わせた例)</title>
+<style>html,body{margin:0;height:100%;background:#0f172a;overflow:hidden}#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}canvas{display:block;width:1280px;height:720px}
+#ui{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;font:13px sans-serif;color:#22304a}
+#ui div{background:rgba(255,255,255,.88);border:2px solid #22304a;border-radius:999px;padding:5px 14px}#ui button{font:inherit;border:2px solid #22304a;border-radius:999px;background:#fff;padding:2px 10px;cursor:pointer}</style>
+</head><body>
+<div id="stage"><canvas id="cv"></canvas><div id="ui">
+  <div>アニメ調 <input id="s_toon" type="range" min="0" max="1" step="0.01" value="1"></div>
+  <div>風 <input id="s_wind" type="range" min="0" max="1" step="0.01" value="0.4"></div>
+  <div>午後 → 夕方 <input id="s_time" type="range" min="0" max="1" step="0.01" value="0"></div>
+  <div id="shots">構図 </div>
+</div></div>
+<script src="assets/three.min.js"></script>
+<script src="toon.js"></script>
+<script src="animesky.js"></script>
+<script src="field.js"></script>
+<script>
+'use strict';
+// 3 つの部品(toon.js = アニメ調、animesky.js = 空と光、field.js = 草原のフィールド)を合わせた例。animesky.js と field.js は別のスキルにある
+const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1), stage = document.getElementById('stage'), $ = id => document.getElementById(id);
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; }
+addEventListener('resize', fit); fit();
+const renderer = new THREE.WebGLRenderer({ canvas: $('cv'), antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(DPR); renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, W / H, 0.3, 4000);
+const field = ATF.createField(THREE, scene, { seed: 5 });
+const sky = ATF.createSky(THREE, scene, { time: 0, shadowBox: field.shadowBox });
+const toon = ATF.createToon(THREE, renderer, scene, camera, { width: W, height: H, pixelRatio: DPR, sun: sky.sun });
+toon.apply(scene);
+const shared = ATF.getShared(THREE);
+let shot = 'meadow', shotT = 0;
+for (const name in field.shots) { const b = document.createElement('button'); b.textContent = field.shots[name].label; b.onclick = () => { shot = name; shotT = 0; }; $('shots').appendChild(b); }
+$('s_toon').oninput = e => toon.setStrength(+e.target.value);
+$('s_wind').oninput = e => { shared.uAtfWind.value = +e.target.value; };
+$('s_time').oninput = e => sky.setTime(+e.target.value);
+shared.uAtfWind.value = 0.4;
+let last = performance.now();
+(function loop(now) {
+  const dt = Math.max(0, Math.min(0.05, ((now || last) - last) / 1000)); last = now || last; shotT += dt;
+  const s = field.shots[shot], q = 1 - Math.exp(-shotT / 9), x = s.pos[0] + s.move[0] * q, z = s.pos[1] + s.move[2] * q;   // 構図のカメラ(ゆっくり寄る)
+  camera.position.set(x, field.height(x, z) + s.eye + s.move[1] * q, z); camera.lookAt(s.look[0], s.look[1], s.look[2]);
+  if (camera.fov !== s.fov) { camera.fov = s.fov; camera.updateProjectionMatrix(); }
+  sky.update(dt); field.update(dt, camera); toon.update(dt);
+  toon.render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+{
+ "title": "空はなぜ\n{青い}の?",
+ "subtitle": "太陽の光は、白いのに?",
+ "icon": "sun",
+ "theme": {"scene": "lab", "color": "blue"},
+ "engine": "irodori",
+ "bgm": "pop",
+ "cast": {"A": "builtin:kurumi", "B": "builtin:gin"},
+ "left": "A",
+ "sources": [{"name": "NASA Space Place「Why Is the Sky Blue?」", "url": "https://spaceplace.nasa.gov/blue-sky/en/"}],
+ "figures": {
+  "nazo": {"type": "title", "text": "太陽の光は白い。\nなのに空は{青い}?", "icon": "sun"},
+  "shikumi": {"type": "steps", "head": "空が青く見えるしくみ", "items": [{"icon": "sun", "text": "太陽の光が届く", "sub": "いろいろな色が混ざる"}, {"icon": "cloud", "text": "空気に当たる"}, {"icon": "globe", "text": "{青い光}が散らばる"}]},
+  "yuhi": {"type": "versus", "head": "昼と夕方のちがい", "left": {"title": "昼の空", "icon": "sun", "items": ["空気の中を通る道が短い", "散った{青}が見える"]}, "right": {"title": "夕方の空", "icon": "moon", "items": ["空気の中を通る道が長い", "{赤や黄色}が残る"]}}
+ },
+ "chapters": [
+  {"opening": true, "lines": [
+   {"who": "A", "text": "ねえギン!空って、だれが{青くぬった}の?", "say": "ねえギン!そらって、だれがあおくぬったの?", "face": "happy", "fig": "nazo"},
+   {"who": "B", "text": "{だれもぬってない}よ!", "say": "だれもぬってないよ!", "face": "angry", "listener": "surprise", "tsukkomi": true, "mark": "anger", "pause": 0.4}
+  ]},
+  {"title": "青く見えるしくみ", "lines": [
+   {"who": "B", "text": "太陽の光には、いろいろな色が混ざっているんだ。", "say": "たいようのひかりには、いろいろないろがまざっているんだ。", "face": "point", "fig": "shikumi", "show": 1},
+   {"who": "A", "text": "にじの七色みたいな?", "say": "にじのなないろみたいな?", "face": "think", "mark": "?"},
+   {"who": "B", "text": "そう。その光が、空気の小さなつぶに当たると…", "say": "そう。そのひかりが、くうきのちいさなつぶにあたると", "show": 2, "show_on": "空気"},
+   {"who": "B", "text": "{青い光}が、ほかの色より強く散らばるんだ。", "say": "あおいひかりが、ほかのいろよりつよくちらばるんだ。", "face": "point", "show": 3, "show_on": "青い"},
+   {"who": "A", "text": "空じゅうに青が散らばるから、{青く見える}んだ!", "speak": "そらじゅうに青が散らばるから、青く見えるんだ!", "say": "そらじゅうにあおがちらばるから、あおくみえるんだ!", "face": "surprise", "mark": "idea"}
+  ]},
+  {"title": "夕焼けが赤いわけ", "lines": [
+   {"who": "A", "text": "じゃあ、夕方はどうして赤いの?", "say": "じゃあ、ゆうがたはどうしてあかいの?", "face": "think", "fig": "yuhi", "show": 1, "mark": "?"},
+   {"who": "B", "text": "光が長い道を通る間に、青が散ってしまうんだ。", "speak": "光が長いみちを通るあいだに、青が散ってしまうんだ。", "say": "ひかりがながいみちをとおるあいだに、あおがちってしまうんだ。", "show": 2},
+   {"who": "A", "text": "青さん、{夕方はお休み}なんだね!", "say": "あおさん、ゆうがたはおやすみなんだね!", "face": "happy", "listener": "happy", "mark": "note", "pause": 0.5}
+  ]}
+ ]
+}

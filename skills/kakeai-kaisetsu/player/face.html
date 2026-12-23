@@ -1,0 +1,21 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>body{background:#8fb3a5;color:#fff}canvas{position:absolute;background:#8fb3a5}b{position:absolute;font-size:24px;background:#2b2440;padding:2px 12px;border-radius:8px}</style><body>
+<script type="module">
+// 左:元の絵に、口(赤)と目(青)の枠と目盛り。右:口の形と、半目・閉じ目の仕上がり
+import { loadChara, drawChara, islands } from './chara.js'
+const D = await (await fetch('/data.json')).json(); let C; try { C = await loadChara(D.chara); window.READY = true } catch (e) { window.FAILED = e.message }
+const add = (x, y, w, h, t) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.style.left = x + 'px'; c.style.top = y + 'px'; document.body.append(c); const b = document.createElement('b'); b.textContent = t; b.style.left = x + 6 + 'px'; b.style.top = y + 6 + 'px'; document.body.append(b); return c.getContext('2d') }
+window.show = f => {
+  document.body.innerHTML = ''; const P = C.pose[f], J = D.chara.poses?.[f], N = 1400, tmp = document.createElement('canvas'); tmp.width = tmp.height = N; tmp.height = Math.round(N * P.H / P.W); const tg = tmp.getContext('2d')
+  const M = J?.mouth || (P.mouth ? [P.mouth.x / P.W, P.mouth.y / P.H, 0.1, 0.05] : [0.5, 0.5, 0.1, 0.05]), E = J?.eyes || []; const xs = [M[0], ...E.map(e => e[0])], ys = [M[1], ...E.map(e => e[1])], cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = E.length ? (Math.min(...ys) + Math.max(...ys)) / 2 : M[1] - 0.06, z = Math.max(0.36, (Math.max(...xs) - Math.min(...xs)) * 1.75), ar = P.H / P.W
+  const view = (g, w, h, zz) => { const sw = zz * N, sh = sw * h / w; g.drawImage(tmp, cx * N - sw / 2, cy * N * ar - sh / 2, sw, sh, 0, 0, w, h); return { X: u => ((u - cx) * N + sw / 2) * w / sw, Y: v => ((v - cy) * N * ar + sh / 2) * h / sh } }
+  drawChara(tg, P, 0, { face: f, style: C.style }); const g = add(0, 0, 960, 1080, `${f}:元の絵と枠(数字は 0〜1 の位置)`), V = view(g, 960, 1080, z)
+  g.font = '20px sans-serif'; for (let k = 0; k <= 100; k++) { const u = k / 100, b = k % 5 === 0; g.strokeStyle = b ? '#0008' : '#0002'; g.lineWidth = 1; for (const [p, q, r, s] of [[V.X(u), 0, V.X(u), 1080], [0, V.Y(u), 960, V.Y(u)]]) { g.beginPath(); g.moveTo(p, q); g.lineTo(r, s); g.stroke() } if (b) { g.fillStyle = '#000'; g.fillText(u.toFixed(2), V.X(u) + 3, 1070); g.fillText(u.toFixed(2), 4, V.Y(u) - 4) } }
+  const ring = (e, col) => { g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.ellipse(V.X(e[0]), V.Y(e[1]), (V.X(e[0] + e[2] / 2) - V.X(e[0])), (V.Y(e[1] + (e[3] ?? e[2] * 0.6) / 2) - V.Y(e[1])), 0, 0, 7); g.stroke() }; if (J?.mouth) ring(J.mouth, '#f00'); E.forEach(e => ring(e, '#00f'))
+  const S = [['あ', [0.98, 0.86, 0.75], 0], ['い', [1.1, 0.3, 0.8], 0], ['う', [0.5, 0.36, 0], 0], ['え', [1.02, 0.52, 0.8], 0], ['お', [0.66, 0.72, 0.05], 0], ['閉じた口', [0.86, 0, 0.6], 0], ['半目', null, 1], ['閉じ目', [0.86, 0, 0.6], 2], ['元の絵', null, 0]]
+  S.forEach(([t, m, lid], i) => { drawChara(tg, P, 0, { mouth: m, lid, face: f, style: C.style }); view(add(970 + i % 3 * 317, (i / 3 | 0) * 360, 310, 354, t), 310, 354, z) })
+  // 白い所の候補に番号(切り抜きの残りだけを erase に書く)
+  if (!J || !P.raw) return []; const L = islands(P.raw, J).slice(0, 24), w = add(0, 1090, 1920, 1080, '白い所の候補(左:いまの erase のまま/右:消したあと)。切り抜きの残りの番号だけを erase に書く'), k = 1060 / Math.max(P.W, P.H)
+  w.fillStyle = '#1f9d55'; w.fillRect(0, 0, 1920, 1080); w.drawImage(P.raw, 10, 10, P.W * k * 0.88, P.H * k * 0.88); w.drawImage(P.base, 970, 10, P.W * k * 0.88, P.H * k * 0.88); w.font = 'bold 22px sans-serif'; w.lineWidth = 5; w.strokeStyle = '#fff'; w.fillStyle = '#e00020'
+  L.forEach((q, i) => { const x = 10 + q.x * P.W * k * 0.88, y = 10 + q.y * P.H * k * 0.88; w.strokeText(i + 1, x - 8, y + 8); w.fillText(i + 1, x - 8, y + 8) }); return L
+}
+</script>

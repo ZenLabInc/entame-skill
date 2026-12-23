@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ホロのカードの例(トランプの手札)</title>
+<style>html,body{margin:0;height:100%;background:#050302;overflow:hidden}#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}#ov{pointer-events:none}#tip{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#e6c06a;font:14px serif;pointer-events:none}</style>
+</head><body>
+<div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas><div id="tip">マウスで手札をなでる / クリックかスペースで役の演出</div></div>
+<!-- three.js は自分でまとめて assets/three.min.js に置く(SKILL.md の「AI の仕事」1)。cards.js はこのファイルのとなりに置く -->
+<script src="assets/three.min.js"></script>
+<script src="cards.js"></script>
+<script>
+// 札の表の絵を差し替える例:トランプを canvas に描く。face は絵、foil は箔の地図(R = ホロの強さ、G = 金箔の強さ)
+const SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+function trumpFace(id) {
+  const w = 400, h = 648, suit = SUITS[id % 4], rank = RANKS[Math.floor(id / 4) % 13], red = suit === '♥' || suit === '♦';
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  g.fillStyle = '#f3ecd8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1a1512'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14);
+  g.fillStyle = red ? '#c4291c' : '#1a1512'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 250px serif'; g.fillText(suit, w / 2, h / 2 + 10);
+  g.font = '900 76px serif'; g.fillText(rank, 62, 78); g.font = '60px serif'; g.fillText(suit, 62, 150);
+  g.save(); g.translate(w - 62, h - 78); g.rotate(Math.PI); g.font = '900 76px serif'; g.fillText(rank, 0, 0); g.font = '60px serif'; g.fillText(suit, 0, 72); g.restore();
+  const fc = document.createElement('canvas'); fc.width = 200; fc.height = 324; const f = fc.getContext('2d');
+  f.fillStyle = 'rgb(70,0,0)'; f.fillRect(0, 0, 200, 324);                                   // 地はうすくホロ
+  f.fillStyle = 'rgb(255,0,0)'; f.font = '900 125px serif'; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText(suit, 100, 167);   // マークは強くホロ
+  f.strokeStyle = 'rgb(0,255,0)'; f.lineWidth = 3; f.strokeRect(12, 12, 176, 300);          // 内側の線は金箔
+  return { face: cv, foil: fc };
+}
+const cv = document.getElementById('cv'), ov = document.getElementById('ov'), g = ov.getContext('2d');
+const DPR = Math.min(2, window.devicePixelRatio || 1); ov.width = 1280 * DPR; ov.height = 720 * DPR;
+const T = CardHolo.create(THREE, { canvas: cv, width: 1280, height: 720, pixelRatio: DPR, face: trumpFace });
+T.setCamera({ pos: [0, 4.6, 8.6], look: [0, 0.9, 1.6], fov: 34 }, { snap: true });
+// 山札から 5 枚配って扇にする(ロイヤルストレートフラッシュ:♠ の 10 J Q K A)
+const ids = [36, 40, 44, 48, 0], hand = ids.map((id, i) => T.addCard(id, { x: -4.6, y: i * 0.04, z: -0.6, faceUp: false }));
+for (let i = 0; i < 6; i++) T.addCard(-1, { x: -4.6, y: -0.24 + i * 0.04 + 0.24, z: -0.6, faceUp: false, yaw: i * 0.02 });
+setTimeout(() => T.layoutHand(hand, { x: 0, y: 0.7, z: 3.0, pitch: 0.95, spread: 1.2, hover: true, stagger: 6 }), 300);
+let lastMove = 0, t = 0;
+function celebrate() { if (T.fx) return; T.pointer(null); T.setCamera('yaku', { speed: 4 }); T.celebrate({ cards: hand, title: 'ロイヤル', points: 100, unit: '点', onDone: () => T.setCamera({ pos: [0, 4.6, 8.6], look: [0, 0.9, 1.6], fov: 34 }) }); }
+cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); T.pointer((e.clientX - r.left) / r.width * 1280, (e.clientY - r.top) / r.height * 720); lastMove = t; });
+cv.addEventListener('click', celebrate); addEventListener('keydown', e => { if (e.code === 'Space') celebrate(); });
+const fit = () => { document.getElementById('stage').style.transform = 'scale(' + Math.min(innerWidth / 1280, innerHeight / 720) + ')'; }; fit(); addEventListener('resize', fit);
+(function loop() {
+  t++; if (t - lastMove > 120 && !T.fx && t > 90) T.pointer(640 + Math.sin(t * 0.012) * 330, 470 + Math.cos(t * 0.031) * 40);   // さわっていないあいだは自動でなでる
+  T.update(1 / 60); T.render();
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, 1280, 720); T.drawOverlay(g);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

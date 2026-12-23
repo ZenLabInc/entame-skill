@@ -1,0 +1,69 @@
+{
+ "name": "見本 はなこ",
+ "kana": "みほん はなこ",
+ "height_cm": 160,
+ "info": {
+  "年齢": "20 歳",
+  "役": "花屋の店員"
+ },
+ "who": "1girl, young adult woman",
+ "look": "shoulder-length straight brown hair, blue eyes",
+ "outfit": "pink knit sweater, white round collar, navy straight trousers, white sneakers",
+ "outfit_top": "pink knit sweater, white round collar",
+ "parts": [
+  {
+   "name": "髪",
+   "color": "#7a4a30",
+   "y": [
+    0,
+    0.25
+   ],
+   "hair": true,
+   "length": true
+  },
+  {
+   "name": "肌",
+   "color": "#fde0c8",
+   "y": [
+    0,
+    0.2
+   ],
+   "skin": true,
+   "views": [
+    "front",
+    "side"
+   ]
+  },
+  {
+   "name": "セーター",
+   "color": "#e89ab0",
+   "y": [
+    0.12,
+    0.65
+   ],
+   "length": true
+  },
+  {
+   "name": "ズボン",
+   "color": "#2c3a5c",
+   "y": [
+    0.4,
+    0.97
+   ],
+   "length": true
+  },
+  {
+   "name": "スニーカー",
+   "color": "#f4f4f2",
+   "y": [
+    0.9,
+    1
+   ]
+  }
+ ],
+ "accent": "セーター",
+ "memo": [
+  "白いえりだけがセーターの外に出る",
+  "ズボンのすそは、くるぶしまで"
+ ]
+}

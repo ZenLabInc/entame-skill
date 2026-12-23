@@ -1,0 +1,103 @@
+# 見本の台本(架空の話・架空のキャラ)。書き方は SKILL.md の「story.yaml の書き方」
+title: 咲かないサボテン
+style: "anime coloring, flat color, clean lineart, soft pastel colors, soft even lighting"
+characters:
+  towa:
+    name: トワ
+    look: "1girl, fair skin, dark navy blue hair, two low hair buns, thick eyebrows, green eyes, yellow bandana headband, beige short-sleeved work shirt, dark green apron"
+    voice: "明るく元気な、少し高めの少女の声。表情豊かで、はきはき話す"
+  sora:
+    name: ソラ
+    look: "1boy, fair skin, lavender hair, low ponytail, violet eyes, grey long-sleeved shirt, brown apron"
+    voice: "落ち着いた、少し低めの少年の声。淡々と話す"
+  narr:
+    name: 語り
+    voice: "落ち着いた大人の女性の、やわらかい語りの声"
+  toge:                # 話の中心の小物も登場者にして、基準の絵を作る(コマごとに形が変わらない)
+    name: トゲ丸
+    kind: thing
+    look: "a single round green barrel cactus with golden spines, in a small terracotta pot"
+  hana:                # 花が咲いたあとのトゲ丸
+    name: トゲ丸(花)
+    kind: thing
+    look: "a single round green barrel cactus with golden spines, in a small terracotta pot, one large pink flower with many thin petals and a yellow center blooming on top of the cactus"
+panels:
+  - id: p01
+    layout: '1f'
+    who: [toge]
+    prompt: "scenery, no humans, inside a small glass greenhouse on a hill, morning sunlight, many green leafy plants, the cactus on a wooden table in the center, wide shot"
+    cam: in
+    lines:
+      - {char: narr, text: "丘の上の温室に、十年咲かないサボテンがある。", bubble: narr}
+  - id: p02
+    page: a
+    layout: '2'
+    who: [towa, toge]
+    prompt: "solo, smiling, holding a small watering can, watering the cactus on a table, inside a greenhouse, upper body"
+    lines:
+      - {char: towa, text: "おはよう、トゲ丸。今日こそ咲いてくれる?", style: "明るく、やさしく話しかける"}
+  - id: p03
+    page: a
+    who: [sora]
+    prompt: "solo, crossed arms, half-closed eyes, unimpressed, standing inside a greenhouse, plants in background, upper body"
+    lines:
+      - {char: sora, text: "毎朝話しかけても、サボテンは聞いてないって。", style: "あきれて、淡々と"}
+  - id: p04
+    page: b
+    layout: '3l'
+    who: [towa]
+    prompt: "solo, pouting, angry, puffed cheeks, hands on hips, inside a greenhouse, upper body"
+    lines:
+      - {char: towa, text: "聞いてるよ! 昨日より一ミリ伸びたもん!", style: "むっとして、言い返す"}
+  - id: p05
+    page: b
+    who: [sora]
+    prompt: "solo, deadpan, shrugging, hands out of frame, inside a greenhouse, upper body"
+    lines:
+      - {char: sora, text: "……それ、測り方の誤差だよ。", style: "冷静に、ぼそっと"}
+  - id: p06
+    page: b
+    who: [hana]
+    prompt: "no humans, close-up of the cactus with the pink flower blooming on top, blurry greenhouse background"
+    cam: in
+    fx: [shine, flash]
+    shake: [12, 0]
+    min: 3.0
+    kaki:
+      - {text: ぽんっ, x: 0.5, y: 0.88, size: 0.15, rot: -8}
+  - id: p07
+    page: c
+    layout: '3'
+    who: [towa]
+    prompt: "solo, surprised, wide eyes, open mouth, hands out of frame, inside a greenhouse, upper body"
+    fx: [focus]
+    shake: [14, 0]
+    lines:
+      - {char: towa, text: "さ、咲いた!?", style: "驚いて、叫ぶ"}
+  - id: p07b
+    page: c
+    who: [sora]
+    prompt: "solo, shocked, wide eyes, open mouth, hands out of frame, inside a greenhouse, upper body"
+    lines:
+      - {char: sora, text: "うそだろ!?", style: "驚いて、声が裏返る"}
+  - id: p08
+    page: c
+    who: [towa]
+    prompt: "solo, smug, grin, arms crossed, proud, inside a greenhouse, upper body"
+    lines:
+      - {char: towa, text: "ほらね。ちゃんと聞いてたんだよ。", style: "得意げに、にやりと"}
+  - id: p09
+    layout: '1f'
+    who: [sora, hana]
+    prompt: "solo, blushing, looking away, crouching next to the cactus with the pink flower on a low table, shy, hands out of frame, inside a greenhouse"
+    lines:
+      - {char: sora, text: "……明日は、ぼくも話しかけてみようかな。", style: "照れて、小さな声で", bubble: whisper}
+  - id: p10
+    layout: '1f'
+    who: [hana]
+    prompt: "no humans, the cactus with the pink flower on a windowsill, only one pot, inside a glass greenhouse, morning light, sparkles"
+    cam: out
+    tail: 1.6
+    lines:
+      - {char: narr, text: "次の朝も、花は咲いていた。", bubble: narr}
+      - {char: sora, text: "……おはよう、トゲ丸。", style: "照れながら、小さな声で", bubble: whisper}

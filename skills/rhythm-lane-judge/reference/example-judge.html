@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>3D レーンと判定(試すページ)</title>
+<style>html,body{margin:0;height:100%;background:#05070f;overflow:hidden}canvas{display:block;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:0 auto}#hud{position:fixed;left:16px;top:12px;color:#e8ebff;font:14px sans-serif;text-shadow:0 0 8px #000}</style></head>
+<body><canvas id="cv"></canvas><div id="hud">クリックではじめる(D F J K かタッチ)</div>
+<!-- three.js は手元に置く(SKILL.md の「three.js を手元に置く」)。assets/three.min.js と lane.js をこのページのとなりに置く -->
+<script src="assets/three.min.js"></script>
+<script src="lane.js"></script>
+<script>
+// lane.js(rhythm-lane-judge)の使い方の例。譜面は手書き(ここではコードで並べた 120 BPM の 32 小節)。
+// rhythm-lane-chart のスキルを先に入れると、ここを「曲のファイルから作った譜面」に差し替えられる
+const bpm = 120, beat = 60 / bpm, notes = [], beats = [];
+for (let k = 0; k < 128; k++) { const t = 2 + k * beat; beats.push(t);
+  notes.push({ t, lane: [0, 1, 2, 3, 2, 1][k % 6], dur: 0 });
+  if (k % 8 === 4) notes.push({ t: t + beat / 2, lane: 3 - [0, 1, 2, 3, 2, 1][k % 6], dur: 0 });
+  if (k % 16 === 12) notes[notes.length - 1].dur = beat * 2; }                 // ときどき長押し(dur は秒)
+const chart = { notes, beats, bpm, offset: 2, sections: [{ t0: 0, t1: 34, kind: 'normal' }, { t0: 34, t1: 66, kind: 'climax' }] };   // sections の climax で空の色が変わる
+
+const auto = location.search.includes('auto');                                 // ?auto でお手本(自動で叩く)
+const lane = RhythmLane.create(THREE, { canvas: document.getElementById('cv'), width: 1280, height: 720, pixelRatio: Math.min(2, devicePixelRatio || 1),
+  chart, autoplay: auto ? { perfect: 0.9, great: 0.08, miss: 0.02 } : null, inputOffsetMs: 0, speed: 26 });
+const hud = document.getElementById('hud');
+lane.onJudge = e => { const s = lane.stats; hud.textContent = `${e.type}  コンボ ${s.combo}  PERFECT ${s.PERFECT} / GREAT ${s.GREAT} / GOOD ${s.GOOD} / MISS ${s.MISS}`; };
+let actx = null, t0 = 0, started = false;
+function now() { return started ? actx.currentTime - t0 : -1; }                 // 曲の時刻は音の時計から。曲を鳴らすなら、同じ時計で AudioBufferSourceNode.start する
+lane.options.clock = now;                                                      // キーを押した瞬間の時刻もこの時計で取る
+function click(t, hi) { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = hi ? 1320 : 880; g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.06); }
+addEventListener('pointerdown', start, { once: true }); addEventListener('keydown', start, { once: true });
+function start() { if (started) return; actx = new AudioContext(); t0 = actx.currentTime + 0.1; started = true; beats.forEach((b, i) => click(t0 + b, i % 4 === 0)); hud.textContent = 'D F J K'; }
+(function loop() { lane.update(now()); lane.render(); requestAnimationFrame(loop); })();
+</script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>街角だけ(夕方・sky なし)</title><style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:100vw;height:100vh}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="assets/three.min.js"></script>
+<script src="street.js"></script>
+<script>
+const Q = location.search;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv'), antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.4, 4000);
+// sky.js を使わないときの光。太陽の向きは、街の「太陽の通り道」(sunLane)に合わせてある向きを使う
+const L = Q.includes('day')
+  ? { bg: '#86b2de', fog: ['#bfd4ea', 0.0013], sun: ['#ffdfb0', 4.4, [-0.64, 0.42, 0.3]], hemi: ['#9cbcff', '#8a8468', 1.0], lamp: 0 }
+  : { bg: '#e0865c', fog: ['#d99a78', 0.0019], sun: ['#ff9a48', 4.5, [0.225, 0.168, -0.96]], hemi: ['#b08ab4', '#8a5236', 1.1], lamp: 0.4 };
+scene.background = new THREE.Color(L.bg); scene.fog = new THREE.FogExp2(L.fog[0], L.fog[1]);
+const sun = new THREE.DirectionalLight(L.sun[0], L.sun[1]); sun.position.set(L.sun[2][0] * 400, L.sun[2][1] * 400, L.sun[2][2] * 400 - 45); sun.target.position.set(0, 0, -45); scene.add(sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 40, bottom: -40, near: 100, far: 700 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; scene.add(sun);
+scene.add(new THREE.HemisphereLight(L.hemi[0], L.hemi[1], L.hemi[2]));
+const street = JSB.createStreet(THREE, scene, { stationName: 'ゆうなぎ' });
+const s = street.shots[Q.includes('sign') ? 'sign' : 'crossing']; camera.position.set(s.pos[0], s.pos[1], s.pos[2]); camera.lookAt(s.look[0], s.look[1], s.look[2]);
+let last = performance.now(), t = 0;
+(function loop(now) { const dt = Math.min(0.05, ((now || last) - last) / 1000); last = now || last; t += dt; street.update(dt, { lamp: L.lamp, time: t }); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+</script></body></html>

@@ -1,0 +1,18 @@
+{
+  "name": "entame-skill",
+  "owner": { "name": "ZenLab Inc.", "url": "https://zenlab.co.jp" },
+  "description": "Free skills for making games, anime, manga, music and video",
+  "plugins": [
+    {
+      "name": "entame-skill",
+      "source": "./",
+      "strict": false,
+      "description": "Finds and uses the right free skill before your agent builds a game, anime, manga, song or video. ゲーム・アニメ・漫画・音楽・映像を作る前に、合うスキルを自動で探す",
+      "version": "1.0.0",
+      "license": "MIT",
+      "homepage": "https://entame-skill.jp",
+      "skills": ["./skills/entame-skill"],
+      "mcpServers": { "entame-skill": { "type": "http", "url": "https://entame-skill.jp/mcp" } }
+    }
+  ]
+}

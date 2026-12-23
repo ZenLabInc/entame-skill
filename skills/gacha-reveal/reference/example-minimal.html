@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ガチャ演出の最小の例</title>
+<style>
+html,body{margin:0;height:100%;background:#05071a;overflow:hidden;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#bar{position:absolute;left:0;right:0;bottom:4%;display:flex;gap:16px;justify-content:center;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+#bar button{font-family:inherit;font-weight:700;font-size:20px;padding:12px 28px;border-radius:14px;border:2px solid #fff;color:#fff;background:linear-gradient(#8fb4ff,#2a3fae);cursor:pointer}
+#rates{position:absolute;left:2%;top:3%;color:#dbe4ff;font:600 14px "Hiragino Sans","Noto Sans JP",sans-serif;background:rgba(6,9,30,.7);padding:8px 12px;border-radius:10px}
+</style></head><body>
+<div id="stage"><canvas id="cv"></canvas><canvas id="ui"></canvas>
+  <div id="rates"></div>
+  <div id="bar"><button id="one">1回 引く</button><button id="ten">10連 引く</button></div>
+</div>
+<!-- three.js は three-entry.js の手順で作った assets/three.min.js。gacha-rates.js は同じ作者の抽選のスキル(なくても下の簡単な抽選で動く) -->
+<script src="assets/three.min.js"></script>
+<script src="gacha-reveal.js"></script>
+<script src="gacha-rates.js" onerror="void 0"></script>
+<script>
+const cv = document.getElementById('cv'), ui = document.getElementById('ui'), g = ui.getContext('2d');
+const DPR = Math.min(3, window.devicePixelRatio || 1); ui.width = 1280 * DPR; ui.height = 720 * DPR;
+// 引けるキャラ。art に画像の URL か dataURL を入れると絵が出る(file:// で開くページでは dataURL にする)。なければ紋章が出る
+const POOL = [
+  { id: 'hero-a', name: 'アカツキ', title: '夜明けの剣士', rarity: 'rainbow' },
+  { id: 'hero-b', name: 'ミナト', title: '港の魔導士', rarity: 'gold' },
+  { id: 'hero-c', name: 'コノハ', title: '森の弓使い', rarity: 'gold' },
+  { id: 'hero-d', name: 'ツムギ', title: '村の仕立て屋', rarity: 'blue' },
+  { id: 'hero-e', name: 'イサリ', title: '見習いの漁師', rarity: 'blue' },
+];
+const RATES = [{ id: 'rainbow', label: '★5', rate: 0.03 }, { id: 'gold', label: '★4', rate: 0.17 }, { id: 'blue', label: '★3', rate: 0.80 }];
+// 抽選:gacha-rates.js があればそれを使う。なければ、同じ表から引くだけの簡単な抽選(天井なし)
+const gacha = window.GachaRates ? GachaRates.create({ rarities: RATES, pool: POOL, pity: { rarity: 'rainbow', count: 60 } }) : {
+  draw() { let u = Math.random(), rid = RATES[RATES.length - 1].id, acc = 0; for (const r of RATES) { acc += r.rate; if (u < acc) { rid = r.id; break; } } const items = POOL.filter(p => p.rarity === rid); return { item: items[Math.floor(Math.random() * items.length)], rarity: rid }; },
+  drawMulti(n) { return Array.from({ length: n }, () => this.draw()); },
+};
+// 画面に出す割合は、抽選に使っている表(RATES)から作る(別に書いた数字を出さない)
+document.getElementById('rates').textContent = '提供割合  ' + RATES.map(r => r.label + ' ' + (r.rate * 100).toFixed(1) + '%').join(' / ') + (window.GachaRates ? '  (60 回で ★5 確定)' : '');
+const reveal = GachaReveal.create({ THREE, canvas: cv, width: 1280, height: 720, dpr: DPR, onEvent(type, d) { if (type === 'gacha_done') bar.style.display = 'flex'; } });
+// reveal.setArt('hero-a', 'data:image/png;base64,....');   // 自分の絵を差すとき
+const bar = document.getElementById('bar');
+function pull(n) {
+  if (reveal.busy()) return;
+  const draws = n === 1 ? [gacha.draw()] : gacha.drawMulti(n);
+  bar.style.display = 'none';
+  reveal.play(draws.map(d => ({ id: d.item.id, name: d.item.name, title: d.item.title, rarity: d.rarity, isNew: d.isNew })));
+}
+document.getElementById('one').onclick = () => pull(1);
+document.getElementById('ten').onclick = () => pull(10);
+ui.addEventListener('pointerdown', e => { const r = ui.getBoundingClientRect(); reveal.pointer((e.clientX - r.left) / r.width * 1280, (e.clientY - r.top) / r.height * 720); });
+ui.style.pointerEvents = 'auto'; bar.style.zIndex = 2; document.getElementById('rates').style.zIndex = 2;
+// 60fps で進める(update は 1/60 秒ぶん。速い画面でも速くならないよう、たまった時間のぶんだけ回す)
+let last = performance.now(), acc = 0;
+(function loop(now) {
+  acc = Math.min(acc + (now - last) / (1000 / 60), 4); last = now;
+  while (acc >= 1) { reveal.update(); acc -= 1; }
+  reveal.render();
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, 1280, 720); reveal.drawOverlay(g);
+  requestAnimationFrame(loop);
+})(last);
+</script>
+</body></html>

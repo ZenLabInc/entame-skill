@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>空と光だけ</title><style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:1280px;height:720px}</style></head><body>
+<canvas id="cv"></canvas>
+<script src="assets/three.min.js"></script>
+<script src="sky.js"></script>
+<script>
+const W = 1280, H = 720, DPR = Math.min(2, devicePixelRatio || 1);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv') }); renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, W / H, 0.4, 4000); camera.position.set(0, 2, 14); camera.lookAt(0, 2, 0);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: '#6a7a4a', roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2, 2 + i, 2), new THREE.MeshStandardMaterial({ color: '#c9c2b0' })); b.position.set(-12 + i * 4, 1 + i / 2, -6 - i * 3); b.castShadow = b.receiveShadow = true; scene.add(b); }
+const sky = JSB.createSky(THREE, renderer, scene, camera, { width: W, height: H, pixelRatio: DPR, time: 1, shadowBox: { min: [-30, -1, -40], max: [30, 10, 20] } });
+let t = 0;
+addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'ArrowRight') t += 0.5; });
+addEventListener('click', () => { t += 0.5; });
+let last = performance.now();
+(function loop(now) { now = now || last; const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt / 10; sky.setTime(1 + Math.sin(t) * 1); sky.update(dt); sky.render(); requestAnimationFrame(loop); })();
+</script></body></html>

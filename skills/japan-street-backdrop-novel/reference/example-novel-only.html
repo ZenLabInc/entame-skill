@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>会話の窓だけ</title><style>html,body{margin:0;height:100%;background:#000}#stage{position:relative;width:1280px;height:720px;overflow:hidden}canvas{display:block}</style></head><body>
+<div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<script src="novel.js"></script>
+<script>
+// 3D がなくても動く:カメラの代わりに、位置と向きを受け取る入れ物を渡す(ここでは 2D の絵を少しずらすのに使う)
+const g = document.getElementById('cv').getContext('2d');
+const cam = { position: { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, lookAt() {}, fov: 50, updateProjectionMatrix() {} };
+const shots = { a: { pos: [0, 0, 0], look: [0, 0, -1], move: [-40, 0, 0], sec: 12 }, b: { pos: [200, 0, 0], look: [0, 0, -1], move: [0, -20, 0], sec: 12 } };
+const novel = JSB.createNovel(document.getElementById('stage'), cam, { shots });
+const lines = [['ユイ', '……もう、こんな時間か。'], ['ユイ', 'また明日、この踏切で。']]; let n = 1;
+novel.cut('a'); novel.say(lines[0][0], lines[0][1]);
+// 進める操作:暗転のあいだは何もしない。文字のとちゅうなら全部出す。出終わっていたら、窓をしまって暗転し、明るくなってから次の台詞
+const next = () => { if (novel.fading) return; if (novel.typing) { novel.skip(); return; } const l = lines[n % 2], to = n % 2 ? 'b' : 'a'; n++; novel.hide(); novel.cut(to, { fade: 0.4, onDone: () => novel.say(l[0], l[1]) }); };
+addEventListener('click', next); addEventListener('keydown', next);
+let last = performance.now();
+(function loop(now) { now = now || last; const dt = Math.min(0.05, (now - last) / 1000); last = now; novel.update(dt); const gr = g.createLinearGradient(0, 0, 0, 720); gr.addColorStop(0, '#2a3a74'); gr.addColorStop(1, '#ffc06a'); g.fillStyle = gr; g.fillRect(0, 0, 1280, 720); g.fillStyle = '#1c1a22'; for (let i = 0; i < 9; i++) g.fillRect(i * 180 - cam.position.x, 420 - (i % 3) * 60 - cam.position.y, 120, 400); requestAnimationFrame(loop); })();
+</script></body></html>
