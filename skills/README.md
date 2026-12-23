@@ -1,6 +1,6 @@
 # Free AI skills for games, anime, manga, music and video
 
-35 MIT-licensed [Agent Skills](https://agentskills.io) for Claude Code, Codex, Cursor and other AI coding agents. Demos and the latest versions are on [entame-skill.jp](https://entame-skill.jp).
+36 MIT-licensed [Agent Skills](https://agentskills.io) for Claude Code, Codex, Cursor and other AI coding agents. Demos and the latest versions are on [entame-skill.jp](https://entame-skill.jp).
 ゲーム・アニメ・漫画・音楽・映像を AI で作るための無料のスキルです。遊べる見本と最新版は [entame-skill.jp](https://entame-skill.jp) にあります。
 
 Install the small entry skill and your agent will look for the right one by itself:
@@ -17,6 +17,7 @@ npx skills add ZenLabInc/entame-skill --skill lyric-motion
 
 | Skill | What it makes |
 |---|---|
+| [visual-novel-kit](visual-novel-kit/SKILL.md) ([demo](https://entame-skill.jp/s/Ai0L3d1ypS)) | Visual Novel Kit: turn one plain-text script into a playable game with sprites and endings<br>文字の台本 1 つで作るノベルゲーム一式(立ち絵・選択肢・複数の結末・日英対応) |
 | [novel-to-bunko](novel-to-bunko/SKILL.md) ([demo](https://entame-skill.jp/s/VnlyA95xri)) | Turn a novel manuscript into an illustrated Japanese paperback (PDF and EPUB)<br>小説の原稿を、表紙・口絵・挿絵つきの縦書き文庫本(PDF・EPUB)にする |
 | [pixel-dig-idle](pixel-dig-idle/SKILL.md) ([demo](https://entame-skill.jp/s/Kz71VwPPvJ)) | Pixel-digging idle game that breaks one picture into a million pixels<br>ピクセル掘りの放置ゲーム(絵 1 枚を 100 万ピクセルの壁にして、玉で掘り崩す) |
 | [melody-10-arrange](melody-10-arrange/SKILL.md) ([demo](https://entame-skill.jp/s/pJgNFjn7X8)) | Rearrange your melody in 10 music styles with free local AI<br>自分のメロディを10通りの編曲に(無料のローカルAI・ACE Music) |
