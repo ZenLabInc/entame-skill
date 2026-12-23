@@ -12,6 +12,7 @@ export async function onRequestGet({ env }) {
     ...Object.keys(CATS).filter((c) => cats.has(c)).map((c) => [`${SITE}/category/${c}`, d(last), '0.8']),
     ...GENRES.filter((g) => has.has(g.id)).map((g) => [`${SITE}/genre/${g.id}`, d(last), '0.7']),
     [SITE + '/en/', d(last), '0.9'],
+    ...GENRES.filter((g) => g.en && rows.some((r) => r.title_en && r.genres.includes(g.id))).map((g) => [`${SITE}/en/genre/${g.id}`, d(last), '0.7']),
     ...rows.map((r) => [`${SITE}/s/${r.id}`, d(r.updated_at), '0.9']),
     ...rows.filter((r) => r.title_en).map((r) => [`${SITE}/en/s/${r.id}`, d(r.updated_at), '0.9']),
     ...(us || []).map((u) => [`${SITE}/u/${u.id}`, d(last), '0.4']),

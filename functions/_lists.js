@@ -26,7 +26,7 @@ export async function genrePage(env, id) {
 <section class="genre-nav"><h2>${esc(cat.label)}のほかのジャンル</h2><div class="chip-links">${genreLinks(g.cat, id)}</div>
 <p class="more-link"><a href="/genre/">ジャンルの一覧</a> · <a href="/category/${g.cat}">${esc(cat.label)}のスキル</a></p></section></div>
 ${crumbs([['エンタメスキル', '/'], [cat.label, '/category/' + g.cat], [g.label, '/genre/' + id]])}${rows.length ? itemList(rows) : ''}`;
-  return new Response(page({ title, desc, path: '/genre/' + id, body, acc: cat.acc, noindex: !rows.length }), { headers: HD });
+  return new Response(page({ title, desc, path: '/genre/' + id, alt: g.en ? { ja: '/genre/' + id, en: '/en/genre/' + id } : null, body, acc: cat.acc, noindex: !rows.length }), { headers: HD });
 }
 
 export async function categoryPage(env, id) {

@@ -120,7 +120,7 @@ export async function uploadSkill(env, creator, a) {
       .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en, f.try_en, f.requirements_en),
     ...stmts,
   ]);
-  return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };
+  return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, english: f.title_en ? undefined : '英語の題名と説明がまだです。海外の人と AI にも見つかるよう、update_skill で title_en・summary_en・try_en・requirements_en を入れてください / Please add English fields with update_skill.', note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };
 }
 
 export async function updateSkill(env, creator, a) {

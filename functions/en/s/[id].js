@@ -1,5 +1,5 @@
 // /en/s/<id> … スキルの英語のページ。英語の題名がないスキルは日本語のページへ送る
-import { CATS, SITE, esc, page, getSkill, listSkills, installCommand, jsonLd, ymd, headOf } from '../../_lib.js';
+import { CATS, GENRE, SITE, parseGenres, esc, page, getSkill, listSkills, installCommand, jsonLd, ymd, headOf } from '../../_lib.js';
 import { contentsOf } from '../../_contents.js';
 import { onRequestGet as ja, one, notFound } from '../../s/[id].js';
 import { CAT_LABEL, cardEn } from '../index.js';
@@ -11,6 +11,7 @@ export async function onRequestGet(ctx) {
   if (!s.title_en) return Response.redirect(`${SITE}/s/${s.id}`, 302);
   const cs = await contentsOf(env, s.id).catch(() => []);
   const more = (await listSkills(env, { category: s.category })).filter((r) => r.title_en && r.id !== s.id).slice(0, 3);
+  const gs = parseGenres(s.genres).filter((g) => GENRE[g].en);
   const KIND = { game: 'Playable demo', video: 'Video', image: 'Image' };
   const demo = (c, big) => one({ ...c, title: KIND[c.kind] }, big).replace(/<span class="made-kind">.*?<\/span>/, '').replace('</svg>遊ぶ', '</svg>Play').replace('全画面で遊ぶ', 'Play full screen');
   const url = `${SITE}/s/${s.id}`;
@@ -22,7 +23,7 @@ Read SKILL.md, reply to me in English, and tell me in one line what I can ask fo
   const body = `<div class="wrap narrow"><a class="back" href="/en/#${esc(s.category)}">${esc(CAT_LABEL[s.category])}</a>
 <section class="dhero">${s.reviewed ? '' : '<span class="badge-bug">Not reviewed yet</span><p class="caution">Ask your agent to read every file before running anything.</p>'}${s.buggy ? '<span class="badge-bug">Known rough edges</span><p class="caution">Check the result by eye.</p>' : ''}
 <h1>${esc(s.title_en)}</h1><p class="lead">${esc(s.summary_en)}</p>
-<p class="by-line">by <a href="/u/${esc(s.creator_id)}">${esc(s.creator_name)}</a> · free, ${esc(s.license)} license</p>
+<p class="by-line">by <a href="/u/${esc(s.creator_id)}">${esc(s.creator_name)}</a> · free, ${esc(s.license)} license</p>${gs.length ? `<p class="g-tags">${gs.map((g) => `<a class="g-tag" href="/en/genre/${g}">${esc(GENRE[g].en)}</a>`).join('')}</p>` : ''}
 <div class="copy-row"><button type="button" class="btn btn-primary btn-xl" data-copy="#t"><span data-label>Copy for your AI agent</span></button></div></section></div>
 ${cs.length ? `<section class="showcase" id="made"><div class="wrap"><h2>Made with this skill</h2>${demo(cs[0], true)}${cs.length > 1 ? `<div class="made-more">${cs.slice(1).map((c) => demo(c, false)).join('')}</div>` : ''}</div></section>` : ''}
 <div class="wrap narrow"><div class="detail"><section class="use" id="install"><h2>How to use it</h2><div class="use-item"><ol class="steps"><li>Copy the text above and paste it into Claude Code, Codex or Cursor</li><li>${s.try_en ? `Then ask: <div class="say"><q>${esc(s.try_en)}</q></div>` : 'Then ask for what you want'}</li></ol></div>
