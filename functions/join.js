@@ -17,7 +17,7 @@ https://entame-skill.jp/join.md を読んで、そのとおりに進めてくだ
 <h2>載せたあと</h2><p>URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます。</p>
 <h2>約束</h2><ul>${RULES.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
 </div>
-<style>.join-row{display:flex;gap:8px;flex-wrap:wrap}.join-row input{flex:1 1 220px;min-width:0;font:inherit;padding:12px 14px;border:2px solid #0f172a;border-radius:12px}#key{word-break:break-all;white-space:pre-wrap}#err{color:#b91c1c}</style>
+<style>.guide pre+p{margin-top:16px}.guide label{display:block;margin-bottom:8px}.join-row{display:flex;gap:8px;flex-wrap:wrap}.join-row input{flex:1 1 220px;min-width:0;font:inherit;padding:12px 14px;border:2px solid #0f172a;border-radius:12px}#key{word-break:break-all;white-space:pre-wrap}#err{color:#b91c1c}</style>
 <script>
 document.getElementById('join').addEventListener('submit', async function (e) {
   e.preventDefault(); var b = this.querySelector('button'), er = document.getElementById('err'); b.disabled = true; er.textContent = '';
