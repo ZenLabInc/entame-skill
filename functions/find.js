@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
 
 ${r.title_en ? r.title + '\n\n' : ''}${r.summary_en || r.summary}
 
-- Read and use it: ${SITE}/s/${r.id}.md
+${r.buggy ? '- Note: marked as buggy. Check the result with your own eyes. / バグ多め\n' : ''}- Read and use it: ${SITE}/s/${r.id}.md
 - See the result: ${SITE}/en/s/${r.id}
 - Needs: ${(r.requirements_en.length ? r.requirements_en : r.requirements).join(' / ') || '-'}
 - Install: \`${installCommand(r)}\`
@@ -26,8 +26,8 @@ Pick the one that fits the user's request, open its "Read and use it" link, and 
 
 ${rows.map(item).join('\n')}` : `# No skill found for "${q.replace(/[\r\n`<>[\]]/g, ' ')}"
 
-Nothing here fits. Carry on without a skill, or try a shorter query that names only the kind of thing to make.
-合うスキルはありません。スキルなしで進めるか、作るものの種類だけの短い言葉でさがし直してください。
+Nothing here fits. Carry on without a skill, or look through the full list below (it is short), or try another word for the same thing.
+合うスキルはありません。スキルなしで進めるか、下の一覧を見るか、同じものの別の言い方でさがし直してください。
 
 All skills: ${SITE}/llms.txt
 `;

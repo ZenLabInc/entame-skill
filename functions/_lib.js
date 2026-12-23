@@ -220,15 +220,27 @@ const norm = (t) => String(t || '').normalize('NFKC').toLowerCase();
 const STOP = new Set('ai skill skills the a an to for of and with in on from my me how i want need make create build generate using use free スキル'.split(' '));
 // 日本語のお願いの言い回し(「〜を作りたい」)を外し、「歌詞動画」「ホラーゲーム」のような続いた言葉は、よくある後ろの語で分ける
 const PHRASE = /(を|が|の|に|で|と|は|も|から|まで)?(作り方|作りたい|作って|作る|作り|つくりたい|つくって|つくる|したい|してほしい|してください|ください|して|する|ほしい|欲しい|使いたい|使って|使う|方法|やり方|無料|みたいな|ような)/g;
+// 何を作るかの手がかりにならない、様子を表す言葉
+const LOOKS = /(弾ける|遊べる|動く|使える|かわいい|可愛い|かっこいい|格好いい|おもしろい|面白い|すごい|本格的な?|簡単な?|自分の|オリジナルの?|プロっぽい|きれいな|綺麗な|スキル|探して|さがして|教えて)/g;
 const TAIL = /(ゲーム|動画|ビデオ|アニメ|漫画|マンガ|イラスト|音楽|データ|演出|背景|素材|グッズ|モデル|キャラクター|キャラ|小説|字幕)/g;
 // 同じものの別の言い方
-const SAME = [['ホラー', 'horror', '異変', '番出口', 'anomaly'], ['歌詞', 'lyric', 'リリック'], ['字幕', 'subtitle', 'caption', 'テロップ'], ['小説', 'novel', '文庫'], ['漫画', 'マンガ', 'manga', 'comic'], ['口パク', 'リップシンク', 'lip sync', 'lip-sync'], ['曲', '音楽', 'song', 'music'], ['花札', 'hanafuda', 'こいこい'], ['アクスタ', 'アクリルスタンド', 'acrylic'], ['ガチャ', 'gacha', 'loot'], ['音ゲー', 'リズムゲーム', 'rhythm'], ['アニメーション', 'アニメ', 'anime', 'animation'], ['3d', 'three.js', 'threejs', '3dcg'], ['解説', 'explainer'], ['ゆっくり', 'ずんだもん'], ['入稿', 'print-ready', '印刷'], ['作業用', 'loop', 'ループ']];
+const SAME = [['ホラー', 'horror', '異変', '番出口', 'anomaly', '間違い探し', '脱出ゲーム'], ['歌詞', 'lyric', 'lyrics', 'リリック'], ['字幕', 'subtitle', 'subtitles', 'caption', 'captions', 'テロップ'], ['小説', 'novel', '文庫', 'ラノベ', 'ライトノベル'],
+  ['漫画', 'マンガ', 'manga', 'comic', 'コミック', 'まんが'], ['口パク', 'リップシンク', 'lip sync', 'lip-sync', 'lipsync'], ['曲', '音楽', 'song', 'songs', 'music'], ['花札', 'hanafuda', 'こいこい', 'koi-koi', 'koikoi'], ['アクスタ', 'アクリルスタンド', 'acrylic stand', 'acrylic'],
+  ['ガチャ', 'gacha', 'loot box', 'loot', 'ルートボックス'], ['音ゲー', 'リズムゲーム', 'リズムゲー', '音楽ゲーム', '音ゲ', 'リズム', 'rhythm game', 'rhythm'], ['アニメーション', 'アニメ', 'anime', 'animation', 'cartoon'], ['3d', 'three.js', 'threejs', '3dcg'], ['解説', 'explainer'],
+  ['ゆっくり解説', 'ゆっくり', 'ずんだもん', '掛け合い'], ['入稿', 'print-ready', '印刷'], ['作業用bgm', '作業用', '作業用 bgm', 'study music'], ['loop', 'ループ'], ['歌入りの曲', '曲を作', '歌を作', '曲作り', '作曲', 'make a song', 'write a song'], ['同人誌', '同人', 'doujinshi', 'doujin', '薄い本', 'fanzine'], ['ノベルゲーム', 'ビジュアルノベル', 'ノベルゲー', 'visual novel', '恋愛ゲーム'],
+  ['放置ゲーム', '放置', 'クリッカー', 'idle game', 'idle', 'clicker', 'incremental'], ['カードゲーム', 'トレカ', 'tcg', 'card game', 'カード'], ['立ち絵', 'live2d', 'vtuberモデル', '2dモデル'], ['三面図', '設定画', 'キャラクターシート', 'キャラシート', 'character sheet', 'reference sheet', 'turnaround'],
+  ['歌ってみた', 'カバー曲', '編曲', 'アレンジ', 'cover song', 'arrange'], ['ボカロ', 'vocaloid', '歌入り'], ['bgm', 'lofi', 'lo-fi', 'background music'], ['無音カット', 'ジェットカット', 'カット編集', 'jump cut', 'silence'], ['弾幕', '弾幕シューティング', 'シューティング', 'stg', 'bullet hell', 'danmaku', 'shmup'], ['rpg', 'ロールプレイング', 'jrpg'],
+  ['落ちもの', '落ちゲー', 'マッチ3', 'パズル', 'puzzle', 'match-3'], ['ドット絵', 'ピクセルアート', 'pixel art', 'sprite', 'スプライト'], ['mv', 'pv', 'リリックビデオ', 'ミュージックビデオ', 'music video', 'lyric video']];
+// 続けて書かれた言い方(「リズムゲーム」「visual novel」)は、語に分ける前に 1 語として抜き出す。長いものから見る
+const COMPOUND = SAME.flat().filter((w) => (/^[a-z0-9.+#-]+$/.test(w) ? false : w.length > 2)).sort((a, b) => b.length - a.length);
 export function searchTerms(q) {
-  const t = norm(q).slice(0, 200).replace(PHRASE, ' ').replace(TAIL, ' $1 ');
+  let t = norm(q).slice(0, 200).replace(LOOKS, ' '); const found = [];
+  for (const w of COMPOUND) if (t.includes(w)) { found.push(w); t = t.split(w).join(' '); }
+  t = t.replace(PHRASE, ' ').replace(TAIL, ' $1 ');
   const raw = t.match(/[a-z0-9.+#-]+|[ァ-ヴー]+(?:[一-龠々]+)?|[一-龠々]+[ァ-ヴー]*|[ぁ-ん]{3,}/g) || [];
-  return [...new Set(raw.filter((w) => !STOP.has(w) && (w.length > 1 || /[一-龠]/.test(w))))].slice(0, 12);
+  return [...new Set([...found, ...raw].filter((w) => !STOP.has(w) && (w.length > 1 || /[一-龠]/.test(w))))].slice(0, 12);
 }
-const WEAK = new Set(['ゲーム', '動画', 'ビデオ', '素材', 'データ', '演出', 'モデル', 'game', 'games', 'video', 'videos', 'app', 'アプリ']);   // これだけでは選ぶ手がかりにならない語
+const WEAK = new Set(['ゲーム', '動画', 'ビデオ', '素材', 'データ', '演出', 'モデル', 'game', 'games', 'video', 'videos', 'app', 'アプリ', 'deck']);   // これだけでは選ぶ手がかりにならない語
 const variants = (w) => { const g = SAME.find((x) => x.includes(w)); return g || [w]; };
 function hit(text, w) {
   if (/^[a-z0-9.+#-]+$/.test(w)) {
@@ -256,7 +268,7 @@ export function rank(rows, q) {
     // はっきりした語があるのに 1 つも当たらないものは出さない
     if (!strong && ws.some((w) => !WEAK.has(w))) return { r, score: 0 };
     return { r, score: score * (got / all) };
-  }).filter((x) => x.score >= 0.25).sort((a, b) => b.score - a.score).map((x) => x.r);
+  }).filter((x) => x.score >= 0.25).sort((a, b) => b.score - a.score).filter((x, i, l) => x.score >= l[0].score * 0.2).map((x) => x.r);
 }
 
 // 一覧(トップ・探す・MCP の search_skills)
