@@ -17,6 +17,7 @@ const T = {
   '弾幕ゲーム': ['danmaku-shooter'], 'シューティングゲームを作って': ['danmaku-shooter'], 'bullet hell': ['danmaku-shooter'], '弾幕シューティング': ['danmaku-shooter'],
   '配信画面': ['vtuber-stream-overlay'], 'OBSのオーバーレイ': ['vtuber-stream-overlay'], 'stream overlay': ['vtuber-stream-overlay'], '待機画面を作って': ['vtuber-stream-overlay'],
   '漫画を描いて': ['manga-page-maker'], 'コマ割り': ['manga-page-maker'], '4コマ漫画': ['manga-page-maker'], 'make a manga page': ['manga-page-maker'], 'webtoon': ['manga-page-maker'], '斬撃エフェクト': ['anime-attack-vfx'], '必殺技の演出': ['anime-attack-vfx'], 'slash effect': ['anime-attack-vfx'], 'anime vfx': ['anime-attack-vfx'],
+  'AIっぽくないデザイン': ['japanese-web-design'], 'LPを作って': ['japanese-web-design'], '昭和レトロ': ['japanese-web-design'], 'landing page design': ['japanese-web-design'], 'japanese design': ['japanese-web-design'],
   '確定申告': [], '経費精算': [], 'kubernetes deploy': [], 'slide deck': [], 'レシピ': [], 'tax return': [], '翻訳': [],
 };
 let ng = 0;

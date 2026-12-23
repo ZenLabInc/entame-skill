@@ -1,0 +1,55 @@
+/* kumihan.css — base Japanese typesetting. Paste first, then add the direction's tokens.
+   和文の組版の土台。先にこれを置き、その上に型の色と字を足す。
+   Requires <html lang="ja">. Browser support: see japanese-typography.md (read 2026-12-23). */
+
+:root {
+  --u: clamp(14px, 1.15vw, 16px);     /* body size = the unit. Count gaps and sizes in multiples of it. */
+  --measure: 38em;                    /* max line length, in characters (horizontal ≤ 40, vertical ≤ 52) */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  font-size: var(--u);
+  line-break: strict;                 /* kinsoku: no 、。ー or small kana at a line start */
+  overflow-wrap: anywhere;            /* long URLs break instead of overflowing; never word-break: break-all */
+  font-synthesis: none;               /* never fake bold or italic */
+  text-spacing-trim: space-first;     /* Chromium 123+: no gap before an opening bracket at line start */
+  text-autospace: normal;             /* quarter-em between Japanese and Latin where supported */
+  -webkit-text-size-adjust: 100%;
+}
+body { margin: 0; line-height: 1.8; }
+
+/* 本文 body text */
+p { margin: 0; line-height: 1.9; text-align: justify; max-inline-size: var(--measure); }
+p + p { text-indent: 1em; }           /* indent OR gap between paragraphs, not both */
+
+/* 見出し headings: proportional kana, phrase-aware breaks, balanced lines */
+h1, h2, h3, h4 { margin: 0; line-height: 1.35; letter-spacing: .04em; font-feature-settings: "palt"; text-wrap: balance; word-break: auto-phrase; }
+
+/* 強調 emphasis: no italic in Japanese */
+em, i, cite, address { font-style: normal; }
+em { text-emphasis: filled dot; }
+
+/* ルビ ruby */
+ruby rt { font-size: .5em; letter-spacing: 0; }
+
+/* 縦組み vertical text: give it an inline-size (its height) */
+.tate { writing-mode: vertical-rl; text-orientation: mixed; }
+.tate h1, .tate h2, .tate h3, h1.tate, h2.tate, h3.tate { font-feature-settings: "vpal"; }
+.tate em { text-emphasis: filled sesame; }
+.tcy { text-combine-upright: all; }   /* <span class="tcy">11</span>時 — two digits only */
+.upright { text-orientation: upright; letter-spacing: .1em; }   /* short acronyms in vertical text */
+
+/* 欧文 Latin runs: mark them, give them the Latin face */
+[lang="en"] { font-style: normal; letter-spacing: .01em; }
+
+/* ラベル labels: wide tracking is the Japanese small caps; indent by the same amount to stay centred */
+.label { letter-spacing: .4em; text-indent: .4em; font-feature-settings: normal; }
+
+/* 分けない never break inside */
+.nowrap { white-space: nowrap; }
+
+/* 数字 numerals in tables and prices */
+.num { font-variant-numeric: tabular-nums; }
+
+/* 動きを減らす */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

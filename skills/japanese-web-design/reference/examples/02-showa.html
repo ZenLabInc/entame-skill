@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>たい焼き うろこ堂 — 昭和レトロの広告 / Showa-era retro ad</title>
+<!-- Fonts: all SIL OFL 1.1, loaded from Google Fonts. To work offline, self-host subsets (see ../fonts.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700&display=swap">
+<style>
+/* Direction: 昭和レトロの広告 (1960s–70s shop flyer). 3 spot inks on cream paper, slightly out of register. */
+:root{
+  --paper:#f2e4c0; --aka:#d2381d; --kon:#1c2a54; --kara:#eeb42b; --shiro:#fffaf0;
+  --disp:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;
+  --text:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+  --mis:.055em;                         /* misregistration offset, relative to type size */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--kon);font-family:var(--text);font-weight:700;font-size:clamp(14px,1.25vw,17px);
+  line-break:strict;font-synthesis:none;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;padding:clamp(.6rem,1.4vw,1.2rem);
+  background-image:radial-gradient(circle,#1c2a5412 1px,transparent 1.2px);background-size:5px 5px}
+.poster{min-height:calc(100vh - clamp(1.2rem,2.8vw,2.4rem));min-height:calc(100svh - clamp(1.2rem,2.8vw,2.4rem));
+  border:.3rem solid var(--kon);outline:1px solid var(--kon);outline-offset:-.75rem;
+  display:grid;grid-template-columns:1.32fr 1fr;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden}
+
+/* 帯 top band */
+.obi{grid-column:1/-1;background:var(--aka);color:var(--shiro);font-size:1rem;letter-spacing:.42em;
+  padding:.5rem 1.6rem .55rem;display:flex;justify-content:space-between;gap:1rem;white-space:nowrap;overflow:hidden}
+
+
+/* 主役 hero */
+.hero{position:relative;padding:1.4rem 1.2rem 1rem 2.6rem;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;column-gap:1rem;min-width:0}
+.catch{grid-column:1/-1;font-family:var(--disp);font-weight:400;line-height:.95;transform:skewY(-4deg) translateY(.5rem);transform-origin:left}
+.catch .big{display:block;font-size:clamp(4.2rem,min(9.6vw,17vh),8.6rem);color:var(--aka);letter-spacing:-.02em;
+  text-shadow:var(--mis) var(--mis) 0 var(--kon);-webkit-text-stroke:.012em var(--aka)}
+.catch .sub{display:inline-block;font-size:clamp(1.4rem,min(3.1vw,5.6vh),2.5rem);color:var(--shiro);background:var(--kon);padding:.18em .5em .22em;margin:.35em 0 0 .3em;letter-spacing:.08em}
+.fish{grid-column:2;grid-row:2/4;align-self:end;justify-self:end;inline-size:min(100%,27rem,48vh);position:relative;margin:0 .4rem .2rem 0}
+.fish svg{display:block;inline-size:100%;block-size:auto;overflow:visible}
+.fish .fill{--t-fill:var(--kara);--t-rim:var(--kara);--t-ink:transparent;transform:translate(1.6%,2.2%)}   /* colour plate, off register */
+.fish .line{--t-ink:var(--kon);--t-w:5}
+.fish .yuge{position:absolute;inset:-24% auto auto 36%;inline-size:26%;color:var(--aka)}
+.san{grid-column:1;grid-row:2;align-self:start;display:flex;gap:.5rem;list-style:none;margin-top:2.2rem}
+.san li{inline-size:4.4rem;block-size:4.4rem;border-radius:50%;border:.16rem solid var(--kon);display:grid;place-items:center;text-align:center;
+  font-size:0.875rem;line-height:1.2;letter-spacing:.02em;background:var(--shiro);box-shadow:.2rem .2rem 0 var(--kara)}
+.logo{grid-column:1;grid-row:3;align-self:end;line-height:1;white-space:nowrap}
+.logo small{display:block;font-size:1rem;letter-spacing:.5em;margin-bottom:.45rem}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.4rem,4.6vw,4rem);letter-spacing:.04em;display:inline-block;border-block:.22rem solid var(--kon);padding:.12em 0 .16em}
+.burst{position:absolute;inset:auto 43% 8% auto;inline-size:clamp(7.5rem,12vw,10.5rem);aspect-ratio:1;display:grid;place-items:center;text-align:center;color:var(--shiro);transform:rotate(-10deg);z-index:2;right:.9rem;top:clamp(8rem,27vh,12rem);bottom:auto}
+.burst svg{position:absolute;inset:0;fill:var(--aka);filter:drop-shadow(.25rem .25rem 0 var(--kon))}
+.burst p{position:relative;font-family:var(--disp);font-weight:400;line-height:1;white-space:nowrap}
+.burst .a{font-size:1rem;letter-spacing:.2em}
+.burst .n{font-size:clamp(2.4rem,3.9vw,3.2rem);color:var(--kara);display:block;margin:.08em 0 .02em;letter-spacing:-.02em}
+.burst .n i{font-style:normal;font-size:.42em;color:var(--shiro);margin-left:.08em}
+
+/* 品書き menu */
+.menu{border-left:.3rem solid var(--kon);background:var(--shiro);padding:0;display:flex;flex-direction:column;min-width:0}
+.menu h2{font-size:1.25rem;letter-spacing:.6em;text-indent:.6em;text-align:center;background:var(--kon);color:var(--shiro);padding:.5rem 0 .55rem}
+.menu ul{list-style:none;flex:1;display:flex;flex-direction:column}
+.menu li{flex:1;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;column-gap:.6rem;padding:.55rem 1.4rem .5rem;border-bottom:.12rem solid var(--kon)}
+.menu li:nth-child(odd){background:repeating-linear-gradient(-45deg,transparent 0 .45rem,#eeb42b2e .45rem .55rem)}
+.menu .nm{grid-column:1;grid-row:1;font-family:var(--disp);font-weight:400;font-size:1.5rem;letter-spacing:.04em;align-self:center}
+.menu .nm small{font-family:var(--text);font-weight:700;font-size:0.75rem;color:var(--shiro);background:var(--aka);padding:.1em .5em .15em;margin-left:.6em;vertical-align:.25em;letter-spacing:.1em;white-space:nowrap}
+.menu .en{grid-column:1/3;grid-row:2;font-size:0.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.menu .dots{grid-column:2;grid-row:1;border-bottom:.2rem dotted var(--kon);align-self:center;transform:translateY(.3rem);min-inline-size:1rem}
+.menu .pr{grid-row:1/3;grid-column:3;align-self:center;font-family:var(--disp);font-weight:400;font-size:2.5rem;color:var(--aka);letter-spacing:-.01em;text-shadow:var(--mis) var(--mis) 0 var(--kara)}
+.menu .pr i{font-style:normal;font-size:.42em;color:var(--kon);text-shadow:none;margin-left:.1em}
+
+/* 案内 foot */
+.foot{grid-column:1/-1;border-top:.3rem solid var(--kon);background:var(--kara);display:grid;grid-template-columns:auto auto 1fr;align-items:center}
+.foot p{padding:.5rem 1.5rem .55rem;font-size:1rem;letter-spacing:.06em;line-height:1.45}
+.foot p+p{border-left:.14rem solid var(--kon)}
+.foot b{font-family:var(--disp);font-weight:400;font-size:1.25rem;letter-spacing:.04em;margin-right:.3em}
+.foot .en{font-size:0.75rem;letter-spacing:.06em;line-height:1.6;font-weight:700}
+.foot .lab{display:inline-block;background:var(--kon);color:var(--kara);font-size:0.75rem;padding:.12em .55em .16em;margin-right:.6em;letter-spacing:.2em;vertical-align:.18em}
+
+@keyframes jitter{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-7deg) scale(1.03)}}
+@keyframes rise{from{transform:translateY(8%);opacity:.2}50%{opacity:1}to{transform:translateY(-10%);opacity:0}}
+@media (prefers-reduced-motion:no-preference){.burst{animation:jitter 1.2s steps(2,jump-none) infinite}.yuge path{animation:rise 2.4s linear infinite}.yuge path:nth-child(2){animation-delay:-.8s}.yuge path:nth-child(3){animation-delay:-1.6s}}
+
+@media (max-width:860px){
+  .poster{grid-template-columns:1fr}
+  .menu{border-left:0;border-top:.3rem solid var(--kon)}
+  .foot{grid-template-columns:1fr}.foot p+p{border-left:0;border-top:.14rem solid var(--kon)}
+  .obi span:nth-child(n+4){display:none}
+}
+@media (max-width:520px){
+  html{font-size:14px}
+  .obi{font-size:0.875rem;letter-spacing:.2em;padding-inline:1rem}
+  .hero{padding:1.2rem .9rem 1rem 1.3rem;grid-template-columns:1fr;row-gap:.2rem}
+  .catch .big{font-size:4.5rem}.catch .sub{font-size:1.25rem}
+  .burst{top:7.4rem;right:.5rem;inline-size:7.2rem}
+  .san{grid-row:auto;flex-direction:row;margin-top:2.2rem}.san li{inline-size:3.9rem;block-size:3.9rem;font-size:0.875rem}
+  .fish{grid-column:1;grid-row:auto;margin:2.6rem .3rem .6rem 0;inline-size:92%}
+  .logo{grid-row:auto;margin-top:.6rem}
+  .menu li{padding-inline:1rem}.menu .nm{font-size:1.25rem}.menu .pr{font-size:2rem}
+  .foot p{padding-inline:1rem}.foot b{margin-right:.5em}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="t-clip"><path d="M132 20h178v210h-178z"/></clipPath>
+<clipPath id="t-body"><path d="M30 130C40 70 120 28 205 34C255 38 290 62 312 96C335 80 362 50 384 40C372 85 372 150 386 200C360 192 334 168 312 150C290 190 240 214 190 212C110 210 42 180 30 130Z"/></clipPath>
+<symbol id="taiyaki" viewBox="0 0 420 246">
+<path d="M14 131C24 58 112 12 206 18C258 21 298 44 318 76C342 58 372 30 404 20C388 80 388 158 406 222C370 214 338 192 316 172C290 210 242 230 190 228C100 226 24 190 14 131Z" style="fill:var(--t-rim,none)"/>
+<path d="M30 130C40 70 120 28 205 34C255 38 290 62 312 96C335 80 362 50 384 40C372 85 372 150 386 200C360 192 334 168 312 150C290 190 240 214 190 212C110 210 42 180 30 130Z" style="fill:var(--t-fill,none);stroke:var(--t-ink,currentColor);stroke-width:var(--t-w,3)" stroke-linejoin="round"/>
+<g style="fill:none;stroke:var(--t-ink,currentColor);stroke-width:var(--t-w,3)" stroke-linecap="round" stroke-linejoin="round">
+<g clip-path="url(#t-body)"><g clip-path="url(#t-clip)"><path d="M150 52q13 10 0 20M176 52q13 10 0 20M202 52q13 10 0 20M228 52q13 10 0 20M254 52q13 10 0 20M280 52q13 10 0 20M163 72q13 10 0 20M189 72q13 10 0 20M215 72q13 10 0 20M241 72q13 10 0 20M267 72q13 10 0 20M293 72q13 10 0 20M150 92q13 10 0 20M176 92q13 10 0 20M202 92q13 10 0 20M228 92q13 10 0 20M254 92q13 10 0 20M280 92q13 10 0 20M163 112q13 10 0 20M189 112q13 10 0 20M215 112q13 10 0 20M241 112q13 10 0 20M267 112q13 10 0 20M293 112q13 10 0 20M150 132q13 10 0 20M176 132q13 10 0 20M202 132q13 10 0 20M228 132q13 10 0 20M254 132q13 10 0 20M280 132q13 10 0 20M163 152q13 10 0 20M189 152q13 10 0 20M215 152q13 10 0 20M241 152q13 10 0 20M267 152q13 10 0 20M293 152q13 10 0 20M150 172q13 10 0 20M176 172q13 10 0 20M202 172q13 10 0 20M228 172q13 10 0 20M254 172q13 10 0 20M280 172q13 10 0 20M163 192q13 10 0 20M189 192q13 10 0 20M215 192q13 10 0 20M241 192q13 10 0 20M267 192q13 10 0 20M293 192q13 10 0 20"/></g></g>
+<path d="M130 52C152 96 152 152 128 196"/>
+<path d="M116 58C136 100 136 150 114 190" style="stroke-width:calc(var(--t-w,3)*.6)"/>
+<path d="M322 104L371 52M322 110L372 75M322 117L373 98M322 123L374 121M322 129L373 144M322 136L372 167M322 142L371 190"/>
+<path d="M150 40q12-14 26-4q12-13 26-3q12-11 26-1q12-9 24 2" />
+<path d="M96 150C110 170 110 186 98 198C88 190 84 172 96 150Z" style="fill:var(--t-fill,none)"/>
+<path d="M36 142C50 150 62 148 70 140"/>
+<circle cx="84" cy="100" r="13" style="fill:var(--t-fill,none)"/>
+</g>
+<circle cx="84" cy="100" r="5.5" style="fill:var(--t-ink,currentColor)"/>
+</symbol></defs></svg>
+<main class="poster">
+  <p class="obi" aria-hidden="true"><span>毎日焼きたて</span><span>★</span><span>月見坂名物</span><span>★</span><span>一丁焼き</span><span>★</span><span>創業昭和四十九年</span></p>
+  <section class="hero">
+    <p class="catch"><span class="big">あつあつ!</span><span class="sub">一匹ずつ、手で焼いてます</span></p>
+    <ul class="san"><li>皮<br>うすい</li><li>あん<br>たっぷり</li><li>尾の先<br>まで</li></ul>
+    <figure class="fish">
+      <svg class="yuge" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><path d="M20 76c-14-18 14-28 0-48"/><path d="M60 76c-14-22 14-34 0-58"/><path d="M100 76c-14-18 14-28 0-48"/></svg>
+      <svg viewBox="0 0 420 246" role="img" aria-label="たい焼きの絵"><use class="fill" href="#taiyaki"/><use class="line" href="#taiyaki"/></svg>
+    </figure>
+    <div class="logo"><small>たい焼き</small><h1>うろこ堂</h1></div>
+    <div class="burst"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M198.0 100.0L178.8 113.9L192.1 133.5L169.3 140.0L175.1 163.0L151.4 161.3L149.0 184.9L127.4 175.2L117.0 196.5L100.0 180.0L83.0 196.5L72.6 175.2L51.0 184.9L48.6 161.3L24.9 163.0L30.7 140.0L7.9 133.5L21.2 113.9L2.0 100.0L21.2 86.1L7.9 66.5L30.7 60.0L24.9 37.0L48.6 38.7L51.0 15.1L72.6 24.8L83.0 3.5L100.0 20.0L117.0 3.5L127.4 24.8L149.0 15.1L151.4 38.7L175.1 37.0L169.3 60.0L192.1 66.5L178.8 86.1Z"/></svg><p><span class="a">一匹</span><span class="n">180<i>円</i></span><span class="a">より</span></p></div>
+  </section>
+  <section class="menu">
+    <h2>お品書き</h2>
+    <ul>
+      <li><span class="nm">つぶあん</span><span class="dots"></span><span class="en" lang="en">Red bean</span><span class="pr">180<i>円</i></span></li>
+      <li><span class="nm">カスタード</span><span class="dots"></span><span class="en" lang="en">Custard</span><span class="pr">200<i>円</i></span></li>
+      <li><span class="nm">白あん柚子<small>冬だけ</small></span><span class="dots"></span><span class="en" lang="en">White bean &amp; yuzu</span><span class="pr">220<i>円</i></span></li>
+      <li><span class="nm">あんバター</span><span class="dots"></span><span class="en" lang="en">Bean &amp; butter</span><span class="pr">260<i>円</i></span></li>
+      <li><span class="nm">ほうじ茶</span><span class="dots"></span><span class="en" lang="en">Hojicha tea</span><span class="pr">120<i>円</i></span></li>
+    </ul>
+  </section>
+  <footer class="foot">
+    <p><span class="lab">営業</span><b>11時〜18時半</b>水曜定休</p>
+    <p><span class="lab">場所</span><b>月見坂駅 東口</b>歩いて2分</p>
+    <p class="en" lang="en">TAIYAKI UROKODO — open 11:00–18:30, closed Wed. 2 min. walk from Tsukimizaka Sta. East Exit.<br>※ 架空のお店です(デザインの見本) / This shop is fictional — a design sample.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>たい焼き うろこ堂 — 駅の案内の仕組み / Station wayfinding system</title>
+<!-- Fonts: all SIL OFL 1.1, loaded from Google Fonts. To work offline, self-host subsets (see ../fonts.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700&display=swap">
+<style>
+/* Direction: 駅の案内の仕組み (station wayfinding). Colour is a code, not decoration: yellow = way out, one colour per line. */
+:root{
+  --wall:#e6e7e4; --sign:#1f2b38; --white:#fdfdfb; --ink:#14181d; --ki:#f5c400; --line:#c8460e; --grey:#8b949c;
+  --l1:#c8372d; --l2:#b07c00; --l3:#4c8a22; --l4:#2577b8; --l5:#7b5a3a;
+  --ja:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+  --en:"Helvetica Neue",Helvetica,Arial,"Zen Kaku Gothic New",sans-serif;
+  --g:clamp(.7rem,1.3vw,1.1rem);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--wall);color:var(--ink);font-family:var(--ja);font-weight:700;font-size:clamp(14px,1.2vw,16px);line-break:strict;font-synthesis:none;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;padding:var(--g);
+  background-image:linear-gradient(#0000000a 1px,transparent 1px),linear-gradient(90deg,#0000000a 1px,transparent 1px);background-size:12rem 6rem}
+[lang=en]{font-family:var(--en);font-weight:700;letter-spacing:.01em}
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--g);max-inline-size:1500px;margin-inline:auto}
+.panel{border-radius:3px;box-shadow:0 1px 0 #0003,0 .5rem 1rem -.6rem #0005;position:relative}
+
+/* 駅名標 station name board */
+.ekimei{grid-column:span 7;background:var(--white);display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto auto;align-items:center;text-align:center;padding-top:.7rem}
+.num{grid-row:1/3;grid-column:1;margin-left:1.4rem;inline-size:4.4rem;block-size:4.4rem;border:.34rem solid var(--line);border-radius:.6rem;display:grid;place-content:center;font-family:var(--en);line-height:1}
+.num b{font-size:1rem;letter-spacing:.04em}.num span{font-size:2rem;letter-spacing:-.02em}
+.ekimei .kana{grid-column:2;font-size:1rem;letter-spacing:.5em;text-indent:.5em;color:#39424c}
+h1{grid-column:2;font-size:clamp(3rem,min(6.2vw,11vh),5.4rem);line-height:1.15;letter-spacing:.14em;text-indent:.14em;font-weight:700}
+.roma{grid-column:1/-1;font-size:1.25rem;padding:0 0 .5rem;letter-spacing:.06em}
+.kind{grid-row:1/3;grid-column:3;margin-right:1.4rem;font-size:0.875rem;line-height:1.35;text-align:left;border-left:.25rem solid var(--ink);padding-left:.6rem}
+.band{grid-column:1/-1;background:var(--line);color:var(--white);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:.55rem 1.2rem;font-size:1rem;line-height:1.2;border-radius:0 0 3px 3px}
+.band small{display:block;font-size:0.75rem;}
+.band .prev{text-align:left}.band .next{text-align:right}
+.band .here{inline-size:1.1rem;block-size:1.1rem;background:var(--white);border-radius:2px}
+.band .prev,.band .next{position:relative;padding-inline:1.3em}
+.band .prev::before,.band .next::after{content:"";position:absolute;inset-block:50% auto;translate:0 -50%;border:.5em solid transparent}
+.band .prev::before{left:-.5em;border-right-color:currentColor}.band .next::after{right:-.5em;border-left-color:currentColor}
+
+/* 出口案内 exit sign — yellow means "the way out / the way there" */
+.deguchi{grid-column:span 5;background:var(--ki);display:grid;grid-template-columns:auto 1fr auto;column-gap:1rem;align-items:center;align-content:space-between;padding:.9rem 1.3rem .8rem}
+.deguchi .tag{grid-column:1/-1;justify-self:start;background:var(--ink);color:var(--ki);font-size:0.875rem;padding:.2rem .7rem;letter-spacing:.12em;margin-bottom:.7rem}
+.deguchi svg{inline-size:3.6rem;block-size:3.6rem}
+.deguchi .to{font-size:clamp(1.5rem,2.6vw,2.2rem);line-height:1.2;letter-spacing:.03em}
+.deguchi .to small{display:block;font-size:.5em;margin-top:.2em}
+.deguchi .arrow{inline-size:4.2rem;block-size:4.2rem}
+.deguchi .min{grid-column:1/-1;border-top:.18rem solid var(--ink);margin-top:.9rem;padding-top:.55rem;display:flex;justify-content:space-between;align-items:baseline;font-size:1rem}
+.deguchi .min b{font-family:var(--en);font-size:2rem;line-height:1;margin-right:.1em}
+
+/* のりば platforms = menu */
+.noriba{grid-column:span 7;background:var(--sign);color:var(--white);padding:.2rem 0 .3rem}
+.noriba h2,.jikoku h2,.keiro h2{font-size:0.875rem;letter-spacing:.14em;display:flex;justify-content:space-between;padding:.7rem 1.3rem .55rem}
+.noriba h2{border-bottom:1px solid #ffffff38}
+h2 [lang=en]{font-weight:700;letter-spacing:.04em;opacity:.85}
+.noriba ol{list-style:none}
+.noriba li{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;column-gap:1rem;padding:clamp(.25rem,.9vh,.5rem) 1.3rem;border-bottom:1px solid #ffffff22}
+.noriba li:last-child{border-bottom:0}
+.ban{inline-size:2.6rem;block-size:2.6rem;border-radius:50%;background:var(--c);display:grid;place-items:center;font-family:var(--en);font-size:1.5rem;color:#fff;box-shadow:inset 0 0 0 .16rem #fff}
+.nm{font-size:1.25rem;line-height:1.2;letter-spacing:.04em}
+.nm small{display:block;font-size:0.75rem;opacity:.9;margin-top:.1rem}
+.shu{font-size:0.75rem;border:1px solid #ffffff88;padding:.14rem .5rem .18rem;letter-spacing:.08em;white-space:nowrap;border-radius:2px}
+.shu.toki{background:var(--ki);color:var(--ink);border-color:var(--ki)}
+.yen{font-family:var(--en);font-size:1.5rem;letter-spacing:-.01em;min-inline-size:4.4rem;text-align:right;font-variant-numeric:tabular-nums}
+.yen i{font-style:normal;font-family:var(--ja);font-size:.5em;margin-left:.15em}
+
+/* 時刻表 timetable */
+.jikoku{grid-column:span 5;background:var(--white);display:flex;flex-direction:column}
+.jikoku h2{background:var(--sign);color:var(--white);border-radius:3px 3px 0 0}
+.jikoku table{border-collapse:collapse;inline-size:100%;flex:1;font-family:var(--en);font-variant-numeric:tabular-nums}
+.jikoku th{inline-size:3.4rem;background:#dfe3e6;font-size:1.25rem;border-bottom:1px solid #fff}
+.jikoku td{padding:.2rem .9rem;font-size:1rem;letter-spacing:.22em;border-bottom:1px solid #dfe3e6;word-spacing:.3em}
+.jikoku td i{font-style:normal;color:var(--l1)}
+.jikoku .rem{font-size:0.75rem;line-height:1.5;padding:.5rem 1.3rem .6rem;border-top:.18rem solid var(--ink)}
+.jikoku .rem b{color:var(--l1)}
+
+/* 経路 route */
+.keiro{grid-column:1/-1;background:var(--white);display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:1.5rem;padding:.2rem 1.3rem .2rem 0}
+.keiro h2{flex-direction:column;gap:.1rem;padding-block:.6rem}
+.keiro ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);position:relative;padding:.7rem 0}
+.keiro ol::before{content:"";position:absolute;inset:1.15rem 16.6% auto;block-size:.5rem;background:var(--line)}
+.keiro ol li{text-align:center;font-size:1rem;line-height:1.3;position:relative}
+.keiro ol li::before{content:"";display:block;inline-size:1.4rem;block-size:1.4rem;border-radius:50%;background:var(--white);border:.3rem solid var(--line);margin:0 auto .35rem;position:relative}
+.keiro ol li:last-child::before{background:var(--line);box-shadow:0 0 0 .22rem var(--white),0 0 0 .4rem var(--line)}
+.keiro ol li small{display:block;font-size:0.75rem;color:#39424c}
+.pict{display:flex;gap:.5rem;list-style:none}
+.pict li{inline-size:2.9rem;block-size:2.9rem;background:var(--sign);color:var(--white);border-radius:.3rem;display:grid;place-items:center}
+.pict svg{inline-size:2rem;block-size:2rem}
+.pict .no{background:var(--white);color:var(--ink);border:.22rem solid var(--l1);border-radius:50%;position:relative}
+.note{grid-column:1/-1;font-size:0.75rem;line-height:1.7;color:#39424c;letter-spacing:.04em;padding:.1rem .2rem}
+
+@keyframes nudge{0%,60%,100%{transform:none}80%{transform:translateX(.35rem)}}
+@keyframes here{50%{box-shadow:0 0 0 .22rem var(--white),0 0 0 .75rem #c8460e55}}
+@media (prefers-reduced-motion:no-preference){.deguchi .arrow{animation:nudge 1.8s ease-in-out infinite}.keiro ol li:last-child::before{animation:here 1.8s ease-in-out infinite}}
+
+@media (max-width:900px){
+  .ekimei,.deguchi,.noriba,.jikoku{grid-column:1/-1}
+  .keiro{grid-template-columns:1fr;padding:0 0 .8rem}.pict{padding-inline:1.3rem}
+}
+@media (max-width:520px){
+  .num{inline-size:3.3rem;block-size:3.3rem;margin-left:.8rem;border-width:.26rem}.num b{font-size:0.875rem}.num span{font-size:1.5rem}
+  .kind{display:none}.ekimei{grid-template-columns:auto 1fr 4.1rem}
+  h1{font-size:2.9rem;letter-spacing:.06em;text-indent:.06em}
+  .band{font-size:0.875rem;padding-inline:.8rem}.band small{font-size:0.75rem}
+  .deguchi svg{inline-size:2.8rem;block-size:2.8rem}.deguchi .arrow{inline-size:3rem;block-size:3rem}
+  .noriba li{column-gap:.7rem;padding-inline:.9rem;grid-template-columns:auto 1fr auto}
+  .noriba .shu{grid-column:2;grid-row:2;justify-self:start;margin-top:.25rem}.noriba .yen{grid-column:3;grid-row:1/3}
+  .nm{font-size:1.25rem}
+  .keiro li{font-size:0.875rem}
+}
+</style>
+</head>
+<body>
+<main class="board">
+  <header class="ekimei panel">
+    <div class="num" aria-label="店番号 UR01"><b>UR</b><span>01</span></div>
+    <p class="kana">うろこどう</p>
+    <h1>うろこ堂</h1>
+    <p class="kind">たい焼き<br><span lang="en">Taiyaki</span></p>
+    <p class="roma" lang="en">Urokodō</p>
+    <p class="band"><span class="prev">月見坂駅 東口<small lang="en">Tsukimizaka Sta. East Exit</small></span><span class="here"></span><span class="next">坂上公園<small lang="en">Sakaue Park</small></span></p>
+  </header>
+
+  <section class="deguchi panel" aria-label="駅からの行き方">
+    <p class="tag">東口 <span lang="en">East Exit</span></p>
+    <svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><circle cx="27" cy="7" r="5"/><path d="M19 15h11l5 9 7 3-1.6 3.6L32 27l-2-3-2 8 6 6v9h-4.4v-7l-7-6-3 8-9 5-2-3.6 7.4-4.4 4-13-5 2v7H10V20z"/></svg>
+    <p class="to">うろこ堂<small lang="en">Urokodō Taiyaki</small></p>
+    <svg class="arrow" viewBox="0 0 48 48" aria-label="右へ" fill="none" stroke="currentColor" stroke-width="7"><path d="M4 24h36M24 7l17 17-17 17"/></svg>
+    <p class="min"><span>徒歩 <b>2</b>分 <span lang="en">/ 2 min. walk</span></span><span>150 m</span></p>
+  </section>
+
+  <section class="noriba panel">
+    <h2><span>お品書き のりば案内</span><span lang="en">Menu</span></h2>
+    <ol>
+      <li style="--c:var(--l1)"><span class="ban">1</span><span class="nm">つぶあん<small lang="en">Red bean</small></span><span class="shu">定番</span><span class="yen">180<i>円</i></span></li>
+      <li style="--c:var(--l2)"><span class="ban">2</span><span class="nm">カスタード<small lang="en">Custard</small></span><span class="shu">定番</span><span class="yen">200<i>円</i></span></li>
+      <li style="--c:var(--l3)"><span class="ban">3</span><span class="nm">白あん柚子<small lang="en">White bean &amp; yuzu</small></span><span class="shu toki">冬季のみ</span><span class="yen">220<i>円</i></span></li>
+      <li style="--c:var(--l4)"><span class="ban">4</span><span class="nm">あんバター<small lang="en">Bean &amp; butter</small></span><span class="shu">定番</span><span class="yen">260<i>円</i></span></li>
+      <li style="--c:var(--l5)"><span class="ban">5</span><span class="nm">ほうじ茶<small lang="en">Hojicha tea</small></span><span class="shu">のみもの</span><span class="yen">120<i>円</i></span></li>
+    </ol>
+  </section>
+
+  <section class="jikoku panel">
+    <h2><span>焼き上がり時刻表</span><span lang="en">Fresh-batch timetable</span></h2>
+    <table>
+      <tr><th>11</th><td>00 12 24 36 48</td></tr>
+      <tr><th>12</th><td>00 12 24 36 48</td></tr>
+      <tr><th>13</th><td>00 12 24 36 48</td></tr>
+      <tr><th>14</th><td>00 12 24 36 48</td></tr>
+      <tr><th>15</th><td>00 12 24 36 48</td></tr>
+      <tr><th>16</th><td>00 12 24 36 48</td></tr>
+      <tr><th>17</th><td>00 12 24 36 48</td></tr>
+      <tr><th>18</th><td>00 12 <i>24</i></td></tr>
+    </table>
+    <p class="rem"><b>赤字は最終。水曜運休。</b>売り切れ次第おわります。<br><span lang="en">Red = last batch (18:24). No service on Wednesdays. Open 11:00–18:30.</span></p>
+  </section>
+
+  <section class="keiro panel">
+    <h2><span>経路</span><span lang="en">Route</span></h2>
+    <ol>
+      <li>月見坂駅 東口<small lang="en">Tsukimizaka Sta. — 0 min</small></li>
+      <li>月見坂交差点<small lang="en">Crossing — 1 min</small></li>
+      <li>うろこ堂<small lang="en">Urokodō — 2 min</small></li>
+    </ol>
+    <ul class="pict" aria-label="ご利用案内">
+      <li title="持ち帰り Takeaway"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M6 11h20l-2 17H8z"/><path d="M11 11V8a5 5 0 0110 0v3"/></svg></li>
+      <li title="現金 Cash"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><path d="M11 9l5 7 5-7M16 16v8M11.500 16.500h9M11.500 20.500h9"/></svg></li>
+      <li title="焼き上がり6分 6 min. wait"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="16" cy="17" r="10"/><path d="M16 11v6l4 3M13 4h6"/></svg></li>
+    </ul>
+  </section>
+  <p class="note">現金のみ・持ち帰り専門・焼き上がりまで約6分 <span lang="en">/ Cash only, takeaway only, about 6 min. per batch.</span> ※ 架空のお店と駅です(デザインの見本)。<span lang="en">The shop and the station are fictional — a design sample.</span></p>
+</main>
+</body>
+</html>

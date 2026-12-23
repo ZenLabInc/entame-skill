@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>たい焼き うろこ堂 — ゲームの攻略本 / Game strategy guide</title>
+<!-- Fonts: all SIL OFL 1.1, loaded from Google Fonts. To work offline, self-host subsets (see ../fonts.md). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@900&family=Zen+Kaku+Gothic+New:wght@700&display=swap">
+<style>
+/* Direction: ゲームの攻略本 (strategy-guide page). Density is the point: data tables, gauges, a map, tips — all on a strict small grid. */
+:root{
+  --paper:#fffdf4; --k:#1b1b1f; --c:#006fa8; --m:#e4006d; --y:#ffe24a; --y2:#fff6c2; --g:#1fa64a;
+  --disp:"Dela Gothic One",sans-serif; --maru:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif;
+  --text:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+  --bw:.14rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--k);font-family:var(--text);font-weight:700;font-size:clamp(14px,1.08vw,15px);line-break:strict;font-synthesis:none;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100svh;padding:0 3.2rem 0 0;
+  background-image:radial-gradient(circle,#0099d81f 1px,transparent 1.3px);background-size:.6rem .6rem}
+[lang=en]{letter-spacing:.04em}
+.page{display:grid;grid-template-columns:repeat(12,1fr);gap:.8rem 1rem;padding:.9rem 1.2rem 1rem 1.4rem;max-inline-size:1480px;margin-inline:auto}
+
+/* ツメ edge tabs */
+.tsume{position:fixed;inset:0 0 0 auto;inline-size:3.2rem;display:flex;flex-direction:column;border-left:var(--bw) solid var(--k);background:var(--k);gap:var(--bw);list-style:none;z-index:3}
+.tsume li{flex:1;writing-mode:vertical-rl;display:grid;place-items:center;font-family:var(--maru);font-weight:900;font-size:0.875rem;letter-spacing:.2em;background:var(--paper);color:#55555c}
+.tsume .on{background:var(--m);color:#fff;flex:1.6}
+.tsume li:nth-child(1){background:#d8eff9}.tsume li:nth-child(3){background:var(--y2)}.tsume li:nth-child(4){background:#dcf2e2}.tsume li:nth-child(5){background:#f3e4f1}
+
+/* 見出し header */
+.head{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:end;column-gap:1rem;border-bottom:.3rem solid var(--k);padding-bottom:.45rem;position:relative}
+.stage{background:var(--k);color:var(--y);font-family:var(--maru);font-weight:900;padding:.3rem .8rem .35rem;line-height:1.1;text-align:center;font-size:0.875rem;letter-spacing:.14em;clip-path:polygon(0 0,100% 0,100% 72%,86% 100%,0 100%)}
+.stage b{display:block;font-family:var(--disp);font-weight:400;font-size:2rem;color:#fff;letter-spacing:0}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(2.1rem,4.6vw,3.9rem);line-height:1.05;letter-spacing:.07em;color:var(--m);
+  -webkit-text-stroke:.06em var(--k);paint-order:stroke fill;text-shadow:.06em .06em 0 var(--k)}
+h1 small{font-family:var(--maru);font-weight:900;font-size:.36em;color:var(--k);-webkit-text-stroke:0;text-shadow:none;display:block;letter-spacing:.3em;margin-bottom:.35em}
+h1 em{font-style:normal;color:var(--y)}
+.folio{font-family:var(--disp);font-size:1.5rem;line-height:1;text-align:right}
+.folio small{display:block;font-family:var(--text);font-size:0.75rem;letter-spacing:.14em;margin-bottom:.2rem}
+
+h2{font-family:var(--maru);font-weight:900;font-size:1rem;letter-spacing:.1em;display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}
+h2::before{content:"";inline-size:.95rem;block-size:.95rem;background:var(--c);border:var(--bw) solid var(--k);transform:rotate(45deg) scale(.8)}
+h2 span{font-size:0.75rem;letter-spacing:.2em;color:#fff;background:var(--k);padding:.12rem .5rem .16rem;border-radius:99px}
+h2::after{content:"";flex:1;block-size:.5rem;background:repeating-linear-gradient(-55deg,var(--k) 0 .12rem,transparent .12rem .4rem)}
+.box{border:var(--bw) solid var(--k);background:#fff;box-shadow:.25rem .25rem 0 var(--c)}
+
+/* アイテム一覧 item table */
+.items{grid-column:1/8}
+.items table{inline-size:100%;border-collapse:collapse;font-size:1rem}
+.items th{background:var(--k);color:#fff;font-family:var(--maru);font-weight:900;font-size:0.75rem;letter-spacing:.12em;padding:.22rem .5rem;text-align:left;white-space:nowrap}
+.items td{padding:clamp(.24rem,.8vh,.42rem) .5rem;border-bottom:1px dashed #1b1b1f66;vertical-align:middle}
+.items tr:nth-child(odd) td{background:var(--y2)}
+.items tr:last-child td{border-bottom:0}
+.no{font-family:var(--disp);font-size:1.25rem;color:var(--c);inline-size:2.2rem}
+.name{font-family:var(--maru);font-weight:900;font-size:1.25rem;line-height:1.15;white-space:nowrap}
+.name small{display:block;font-family:var(--text);font-size:0.75rem;font-weight:700;color:#55555c}
+.rare{display:inline-block;font-family:var(--disp);font-size:0.75rem;background:var(--m);color:#fff;padding:.05rem .4rem .1rem;margin-left:.4rem;vertical-align:.3em;transform:rotate(-4deg);letter-spacing:.06em}
+.price{font-family:var(--disp);font-size:1.25rem;white-space:nowrap;text-align:right}
+.price i{font-style:normal;font-family:var(--text);font-size:.6em;margin-left:.1em}
+.gauge{display:flex;gap:.12rem;inline-size:5.2rem}
+.gauge i{flex:1;block-size:.72rem;border:1.5px solid var(--k);background:#fff;transform:skewX(-14deg)}
+.gauge[data-v="1"] i:nth-child(-n+1),.gauge[data-v="2"] i:nth-child(-n+2),.gauge[data-v="3"] i:nth-child(-n+3),.gauge[data-v="4"] i:nth-child(-n+4),.gauge[data-v="5"] i:nth-child(-n+5){background:var(--m)}
+.star{font-size:1rem;letter-spacing:.06em;color:var(--k);white-space:nowrap}.star i{font-style:normal}
+.memo{font-size:0.875rem;line-height:1.45;min-inline-size:9rem}
+.memo mark{background:linear-gradient(transparent 55%,var(--y) 55%);color:inherit}
+
+/* マップ map */
+.side{grid-column:8/-1;display:grid;grid-template-rows:auto 1fr;gap:.8rem;min-width:0}
+.map svg{display:block;inline-size:100%;block-size:auto;font-family:var(--maru);font-weight:900}
+.data dl{display:grid;grid-template-columns:auto 1fr auto 1fr;font-size:0.875rem}
+.data dt{background:var(--c);color:#fff;font-family:var(--maru);font-weight:900;padding:.26rem .6rem;letter-spacing:.1em;border-bottom:1px solid #fff;white-space:nowrap}
+.data dd{padding:.26rem .6rem;border-bottom:1px dashed #1b1b1f66;line-height:1.3}
+.data dd small{display:block;font-size:0.75rem;color:#55555c}
+
+/* 攻略メモ tips */
+.tips{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:1rem;align-items:stretch}
+.chara{display:flex;align-items:center;gap:.2rem}
+.chara svg{inline-size:8.4rem;--t-fill:var(--y);--t-ink:var(--k);--t-w:6;overflow:visible}
+.fuki{background:#fff;border:var(--bw) solid var(--k);border-radius:1.2rem;padding:.5rem .8rem;font-family:var(--maru);font-weight:900;font-size:1rem;line-height:1.35;position:relative;white-space:nowrap}
+.fuki::before{content:"";position:absolute;inset:50% auto auto -.62rem;inline-size:1rem;block-size:1rem;background:#fff;border-left:var(--bw) solid var(--k);border-bottom:var(--bw) solid var(--k);transform:translateY(-50%) rotate(45deg) skew(12deg,12deg)}
+.tip{background:var(--y);border:var(--bw) solid var(--k);padding:.5rem .8rem .55rem 3.3rem;position:relative;font-size:0.875rem;line-height:1.5;clip-path:polygon(0 0,calc(100% - .9rem) 0,100% .9rem,100% 100%,0 100%)}
+.tip b{display:block;font-family:var(--maru);font-weight:900;font-size:1rem;margin-bottom:.1rem}
+.tip::before{content:attr(data-n);position:absolute;inset:.5rem auto auto .6rem;inline-size:2.1rem;block-size:2.1rem;background:var(--k);color:var(--y);font-family:var(--disp);font-size:1.25rem;display:grid;place-items:center;border-radius:50%}
+.tip [lang=en]{display:block;font-size:0.75rem;line-height:1.4;margin-top:.2rem;color:#3b3b42}
+.note{grid-column:1/-1;font-size:0.75rem;color:#55555c;letter-spacing:.03em}
+
+@keyframes bob{50%{transform:translateY(-.3rem) rotate(-3deg)}}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:no-preference){.chara svg{animation:bob 1.6s ease-in-out infinite}.map .goal{animation:blink 1s steps(2,jump-none) infinite}}
+
+@media (max-width:980px){
+  .items,.side{grid-column:1/-1}.side{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .tips{grid-template-columns:1fr 1fr}.chara{grid-column:1/-1}
+}
+@media (max-width:600px){
+  body{padding-right:0;padding-bottom:2.6rem}
+  .tsume{inset:auto 0 0 0;inline-size:auto;block-size:2.6rem;flex-direction:row;border-left:0;border-top:var(--bw) solid var(--k)}
+  .tsume li{writing-mode:horizontal-tb;font-size:0.75rem;letter-spacing:.04em}
+  .page{padding:.7rem .7rem 1rem;gap:.9rem .6rem}
+  .head{grid-template-columns:auto 1fr}.folio{display:none}
+  h1{font-size:2rem}
+  .side,.tips{grid-template-columns:1fr}
+  /* table → cards: each row becomes a small data card */
+  .items thead{display:none}
+  .items tr{display:grid;grid-template-columns:2rem 1fr auto;column-gap:.5rem;padding:.5rem .6rem;border-bottom:1px dashed #1b1b1f66;align-items:center}
+  .items tr:nth-child(odd){background:var(--y2)}
+  .items td{padding:0;border:0;background:none !important}
+  .items .no{grid-row:1/3}
+  .items td:nth-child(4),.items td:nth-child(5){grid-column:2;display:flex;align-items:center;gap:.5rem;font-size:0.75rem;margin-top:.25rem}
+  .items td:nth-child(4)::before{content:"甘さ"}.items td:nth-child(5)::before{content:"おすすめ"}
+  .items td.price{grid-column:3;grid-row:1}
+  .items td.memo{grid-column:2/-1;margin-top:.3rem}
+  .fuki{white-space:normal}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="t-clip"><path d="M132 20h178v210h-178z"/></clipPath>
+<clipPath id="t-body"><path d="M30 130C40 70 120 28 205 34C255 38 290 62 312 96C335 80 362 50 384 40C372 85 372 150 386 200C360 192 334 168 312 150C290 190 240 214 190 212C110 210 42 180 30 130Z"/></clipPath>
+<symbol id="taiyaki" viewBox="0 0 420 246">
+<path d="M14 131C24 58 112 12 206 18C258 21 298 44 318 76C342 58 372 30 404 20C388 80 388 158 406 222C370 214 338 192 316 172C290 210 242 230 190 228C100 226 24 190 14 131Z" style="fill:var(--t-rim,none)"/>
+<path d="M30 130C40 70 120 28 205 34C255 38 290 62 312 96C335 80 362 50 384 40C372 85 372 150 386 200C360 192 334 168 312 150C290 190 240 214 190 212C110 210 42 180 30 130Z" style="fill:var(--t-fill,none);stroke:var(--t-ink,currentColor);stroke-width:var(--t-w,3)" stroke-linejoin="round"/>
+<g style="fill:none;stroke:var(--t-ink,currentColor);stroke-width:var(--t-w,3)" stroke-linecap="round" stroke-linejoin="round">
+<g clip-path="url(#t-body)"><g clip-path="url(#t-clip)"><path d="M150 52q13 10 0 20M176 52q13 10 0 20M202 52q13 10 0 20M228 52q13 10 0 20M254 52q13 10 0 20M280 52q13 10 0 20M163 72q13 10 0 20M189 72q13 10 0 20M215 72q13 10 0 20M241 72q13 10 0 20M267 72q13 10 0 20M293 72q13 10 0 20M150 92q13 10 0 20M176 92q13 10 0 20M202 92q13 10 0 20M228 92q13 10 0 20M254 92q13 10 0 20M280 92q13 10 0 20M163 112q13 10 0 20M189 112q13 10 0 20M215 112q13 10 0 20M241 112q13 10 0 20M267 112q13 10 0 20M293 112q13 10 0 20M150 132q13 10 0 20M176 132q13 10 0 20M202 132q13 10 0 20M228 132q13 10 0 20M254 132q13 10 0 20M280 132q13 10 0 20M163 152q13 10 0 20M189 152q13 10 0 20M215 152q13 10 0 20M241 152q13 10 0 20M267 152q13 10 0 20M293 152q13 10 0 20M150 172q13 10 0 20M176 172q13 10 0 20M202 172q13 10 0 20M228 172q13 10 0 20M254 172q13 10 0 20M280 172q13 10 0 20M163 192q13 10 0 20M189 192q13 10 0 20M215 192q13 10 0 20M241 192q13 10 0 20M267 192q13 10 0 20M293 192q13 10 0 20"/></g></g>
+<path d="M130 52C152 96 152 152 128 196"/>
+<path d="M116 58C136 100 136 150 114 190" style="stroke-width:calc(var(--t-w,3)*.6)"/>
+<path d="M322 104L371 52M322 110L372 75M322 117L373 98M322 123L374 121M322 129L373 144M322 136L372 167M322 142L371 190"/>
+<path d="M150 40q12-14 26-4q12-13 26-3q12-11 26-1q12-9 24 2" />
+<path d="M96 150C110 170 110 186 98 198C88 190 84 172 96 150Z" style="fill:var(--t-fill,none)"/>
+<path d="M36 142C50 150 62 148 70 140"/>
+<circle cx="84" cy="100" r="13" style="fill:var(--t-fill,none)"/>
+</g>
+<circle cx="84" cy="100" r="5.5" style="fill:var(--t-ink,currentColor)"/>
+</symbol></defs></svg>
+<ul class="tsume" aria-hidden="true"><li>駅前</li><li class="on">商店街</li><li>坂の上</li><li>川ぞい</li><li>索引</li></ul>
+<main class="page">
+  <header class="head">
+    <p class="stage">STAGE<b>3</b></p>
+    <h1><small>月見坂商店街・おやつ編</small>うろこ堂 <em>完全攻略</em></h1>
+    <p class="folio"><small lang="en">TAIYAKI UROKODO GUIDE</small>046</p>
+  </header>
+
+  <section class="items">
+    <h2>アイテム一覧 <span lang="en">ITEMS</span></h2>
+    <div class="box"><table>
+      <thead><tr><th>No.</th><th>なまえ <span lang="en">NAME</span></th><th>ねだん</th><th>甘さ <span lang="en">SWEET</span></th><th>おすすめ</th><th>攻略コメント</th></tr></thead>
+      <tbody>
+      <tr><td class="no">01</td><td class="name">つぶあん<small lang="en">Red bean</small></td><td class="price">180<i>円</i></td><td><span class="gauge" data-v="4" aria-label="甘さ4"><i></i><i></i><i></i><i></i><i></i></span></td><td class="star">★★★</td><td class="memo">はじめての人は<mark>まずコレ</mark>。尾の先まであん入り。</td></tr>
+      <tr><td class="no">02</td><td class="name">カスタード<small lang="en">Custard</small></td><td class="price">200<i>円</i></td><td><span class="gauge" data-v="5" aria-label="甘さ5"><i></i><i></i><i></i><i></i><i></i></span></td><td class="star">★★<i>☆</i></td><td class="memo">中身がとろとろ。<mark>やけど注意</mark>。</td></tr>
+      <tr><td class="no">03</td><td class="name">白あん柚子<span class="rare">RARE</span><small lang="en">White bean &amp; yuzu — winter only</small></td><td class="price">220<i>円</i></td><td><span class="gauge" data-v="3" aria-label="甘さ3"><i></i><i></i><i></i><i></i><i></i></span></td><td class="star">★★★</td><td class="memo"><mark>冬だけ</mark>出現。午後は売り切れやすい。</td></tr>
+      <tr><td class="no">04</td><td class="name">あんバター<small lang="en">Bean &amp; butter</small></td><td class="price">260<i>円</i></td><td><span class="gauge" data-v="4" aria-label="甘さ4"><i></i><i></i><i></i><i></i><i></i></span></td><td class="star">★★<i>☆</i></td><td class="memo">満腹度が高い。<mark>1匹で十分</mark>。</td></tr>
+      <tr><td class="no">05</td><td class="name">ほうじ茶<small lang="en">Hojicha tea</small></td><td class="price">120<i>円</i></td><td><span class="gauge" data-v="0" aria-label="甘さ0"><i></i><i></i><i></i><i></i><i></i></span></td><td class="star">★<i>☆☆</i></td><td class="memo">口直しの回復アイテム。あんと<mark>セットで</mark>。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <div class="side">
+    <section class="map">
+      <h2>ルートマップ <span lang="en">ROUTE</span></h2>
+      <div class="box">
+      <svg viewBox="0 0 440 150" role="img" aria-label="月見坂駅東口からうろこ堂までの地図。徒歩2分。">
+        <rect width="440" height="150" fill="#eaf6fb"/>
+        <g fill="#fff" stroke="#1b1b1f" stroke-width="1.5"><rect x="12" y="12" width="92" height="46"/><rect x="150" y="12" width="70" height="46"/><rect x="236" y="12" width="60" height="46"/><rect x="340" y="12" width="88" height="46"/><rect x="12" y="104" width="120" height="36"/><rect x="150" y="104" width="146" height="36"/></g>
+        <rect x="340" y="104" width="88" height="36" fill="#ffe24a" stroke="#1b1b1f" stroke-width="2.5"/>
+        <rect x="12" y="12" width="92" height="46" fill="#1b1b1f"/>
+        <path d="M0 81h440M318 0v150" stroke="#fff" stroke-width="30"/>
+        <path d="M0 81h440M318 0v150" stroke="#b9c7ce" stroke-width="1" stroke-dasharray="6 6"/>
+        <path d="M60 60v21h258v20h40" fill="none" stroke="#e4006d" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
+        <g font-size="11"><text x="58" y="40" fill="#fff" text-anchor="middle">月見坂駅</text><text x="384" y="126" text-anchor="middle" font-size="12">うろこ堂</text><text x="185" y="39" text-anchor="middle" fill="#55555c" font-size="9.5">本屋</text><text x="223" y="126" text-anchor="middle" fill="#55555c" font-size="9.5">月見坂商店街</text></g>
+        <g font-family="Dela Gothic One,sans-serif" font-size="12" fill="#fff" text-anchor="middle"><circle cx="60" cy="70" r="10" fill="#1b1b1f"/><text x="60" y="74.500">1</text><circle cx="318" cy="81" r="10" fill="#1b1b1f"/><text x="318" y="85.500">2</text><circle class="goal" cx="350" cy="101" r="10" fill="#e4006d"/><text x="350" y="105.500">3</text></g>
+      </svg></div>
+    </section>
+    <section class="data">
+      <h2>基本データ <span lang="en">DATA</span></h2>
+      <dl class="box">
+        <dt>営業</dt><dd>11:00〜18:30<small lang="en">Open daily exc. Wed.</small></dd>
+        <dt>定休</dt><dd>水曜<small lang="en">Closed Wednesdays</small></dd>
+        <dt>場所</dt><dd>東口から徒歩2分<small lang="en">2 min. from East Exit</small></dd>
+        <dt>待ち</dt><dd>約6分<small lang="en">About 6 min.</small></dd>
+        <dt>支払</dt><dd>現金のみ<small lang="en">Cash only</small></dd>
+        <dt>創業</dt><dd>1974年<small lang="en">Since 1974</small></dd>
+      </dl>
+    </section>
+  </div>
+
+  <section class="tips" aria-label="攻略メモ">
+    <div class="chara"><svg viewBox="0 0 420 246" aria-hidden="true"><use href="#taiyaki"/></svg><p class="fuki">しっぽまで<br>あんこだよ!</p></div>
+    <p class="tip" data-n="1"><b>毎時00分をねらえ!</b>焼き上がりは12分おき。待ち時間ゼロで買える。<span lang="en">A fresh batch every 12 minutes, on the hour.</span></p>
+    <p class="tip" data-n="2"><b>最終は18:24</b>売り切れると早じまい。水曜はお休み。<span lang="en">Last batch 18:24. Sold out = closed. Closed Wed.</span></p>
+    <p class="tip" data-n="3"><b>一丁焼きを見のがすな</b>型はひとつずつ。焼く手もとは店先で見られる。<span lang="en">Each one is baked in its own iron mould — watch it.</span></p>
+  </section>
+  <p class="note">※ 架空のお店です。デザインの見本として作りました。<span lang="en"> This shop is fictional — a design sample.</span></p>
+</main>
+</body>
+</html>

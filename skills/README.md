@@ -1,6 +1,6 @@
 # Free AI skills for games, anime, manga, music and video
 
-40 MIT-licensed [Agent Skills](https://agentskills.io) for Claude Code, Codex, Cursor and other AI coding agents. Demos and the latest versions are on [entame-skill.jp](https://entame-skill.jp).
+41 MIT-licensed [Agent Skills](https://agentskills.io) for Claude Code, Codex, Cursor and other AI coding agents. Demos and the latest versions are on [entame-skill.jp](https://entame-skill.jp).
 ゲーム・アニメ・漫画・音楽・映像を AI で作るための無料のスキルです。遊べる見本と最新版は [entame-skill.jp](https://entame-skill.jp) にあります。
 
 Install the small entry skill and your agent will look for the right one by itself:
@@ -17,6 +17,7 @@ npx skills add ZenLabInc/entame-skill --skill lyric-motion
 
 | Skill | What it makes |
 |---|---|
+| [japanese-web-design](japanese-web-design/SKILL.md) ([demo](https://entame-skill.jp/s/3s3VIFaSgw)) | Japanese web design directions that don't look AI-made: 12 styles, typesetting rules and a checker<br>AI っぽくない画面を、日本のデザインの型 12 種で作る(和文組版と点検つき) |
 | [anime-attack-vfx](anime-attack-vfx/SKILL.md) ([demo](https://entame-skill.jp/s/qf4wJrZQ1T)) | Anime Attack VFX: hand-drawn style slashes, fire, lightning and explosions in pure code<br>アニメの技の演出(斬撃・炎・雷・爆発をコードだけで描く手描き風エフェクト集) |
 | [manga-page-maker](manga-page-maker/SKILL.md) ([demo](https://entame-skill.jp/s/es5pH2S2FR)) | Manga Page Maker: panels, balloons, speed lines and screentone from one script<br>漫画のページを作る(コマ割り・吹き出し・集中線・トーンまで台本 1 つで) |
 | [vtuber-stream-overlay](vtuber-stream-overlay/SKILL.md) ([demo](https://entame-skill.jp/s/JtndcQb4zB)) | Stream overlay kit for VTubers: screens, chat skin, alerts and stinger from one config file<br>VTuber・配信者の画面一式を一言で作る(待機・雑談・ゲーム・コメント欄・通知・切り替え) |
