@@ -11,7 +11,7 @@ ${r.title_en ? r.title + '\n\n' : ''}${r.summary_en || r.summary}
 
 - Read and use it: ${SITE}/s/${r.id}.md
 - See the result: ${SITE}/en/s/${r.id}
-- Needs / 必要なもの: ${r.requirements.join(' / ') || '-'}
+- Needs: ${(r.requirements_en.length ? r.requirements_en : r.requirements).join(' / ') || '-'}
 - Install: \`${installCommand(r)}\`
 `;
   const body = !q ? `# Find a skill

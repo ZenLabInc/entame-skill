@@ -254,7 +254,7 @@ export async function listSkills(env, { q = '', category = '', creator = '', gen
   if (creator) { where.push('s.creator_id = ?'); args.push(creator); }
   if (genre && GENRE[genre]) { where.push("s.genres LIKE ?"); args.push('%"' + genre + '"%'); }
   const { results } = await env.DB.prepare(
-    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
+    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.requirements_en, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
             (SELECT COUNT(*) FROM works w WHERE w.skill = s.id AND w.hidden = 0) AS works,
             (SELECT ct.id || '|' || ct.kind || '|' || ct.entry || '|' || ifnull(ct.thumb, '') FROM contents ct
               WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0 ORDER BY ct.created_at ASC LIMIT 1) AS pv,
@@ -263,7 +263,7 @@ export async function listSkills(env, { q = '', category = '', creator = '', gen
       WHERE ${where.join(' AND ')} ORDER BY s.created_at DESC LIMIT ?`
   ).bind(...args, 500).all();
   const max = Math.max(1, Math.min(Number(limit) || 200, 500));
-  return rank(results || [], q).slice(0, max).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), requirements: safeJson(r.requirements, []), buggy: !!r.buggy, reviewed: !!r.reviewed, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
+  return rank(results || [], q).slice(0, max).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), requirements: safeJson(r.requirements, []), requirements_en: safeJson(r.requirements_en, []), buggy: !!r.buggy, reviewed: !!r.reviewed, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
 }
 // カードに出す「このスキルで作ったもの」の 1 つ目(絵があれば絵、映像だけなら映像)
 function preview(pv) {
