@@ -19,6 +19,7 @@ const T = {
   '漫画を描いて': ['manga-page-maker'], 'コマ割り': ['manga-page-maker'], '4コマ漫画': ['manga-page-maker'], 'make a manga page': ['manga-page-maker'], 'webtoon': ['manga-page-maker'], '斬撃エフェクト': ['anime-attack-vfx'], '必殺技の演出': ['anime-attack-vfx'], 'slash effect': ['anime-attack-vfx'], 'anime vfx': ['anime-attack-vfx'],
   'AIっぽくないデザイン': ['japanese-web-design'], 'LPを作って': ['japanese-web-design'], '昭和レトロ': ['japanese-web-design'], 'landing page design': ['japanese-web-design'], 'japanese design': ['japanese-web-design'],
   'テロップ': ['variety-telop'], 'バラエティ風の字幕': ['variety-telop'], 'japanese tv captions': ['variety-telop'], 'telop': ['variety-telop'],
+  '落ちものパズル': ['chain-puzzle-kit'], 'パズルゲームを作って': ['chain-puzzle-kit'], 'match-3 puzzle': ['chain-puzzle-kit'], '合体パズル': ['chain-puzzle-kit'], 'falling block puzzle': ['chain-puzzle-kit'],
   '確定申告': [], '経費精算': [], 'kubernetes deploy': [], 'slide deck': [], 'レシピ': [], 'tax return': [], '翻訳': [],
 };
 let ng = 0;

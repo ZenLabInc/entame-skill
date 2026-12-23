@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>chain-puzzle-kit starter</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #f5eddd; font-family: system-ui, "Hiragino Sans", sans-serif; }
+  body { display: flex; flex-direction: column; }
+  nav { display: flex; gap: 6px; padding: 8px; flex-wrap: wrap; justify-content: center; }
+  nav button { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid #d9c9aa; background: #fffaf0; min-height: 40px; }
+  nav button[aria-pressed="true"] { background: #7a2b21; color: #fff3e0; border-color: #7a2b21; }
+  #stage { flex: 1; min-height: 0; position: relative; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); background: #fffaf0; padding: 16px 22px; border-radius: 14px; text-align: center; display: none; box-shadow: 0 10px 30px rgba(40,20,10,.25); }
+</style>
+</head>
+<body>
+<nav id="nav">
+  <button data-mode="drop">落ちもの連鎖 / Drop</button><button data-mode="trace">なぞってコンボ / Trace</button><button data-mode="merge">落として合体 / Merge</button>
+  <button data-variant="solo">ひとり / Solo</button><button data-variant="versus">対戦 / Versus</button><button data-variant="daily">今日の一問 / Daily</button>
+</nav>
+<div id="stage"><canvas id="game"></canvas><div id="msg"></div></div>
+
+<!-- 読む順番を変えない(core → juice → 遊び → view → skin) / keep this order -->
+<script src="cpk-core.js"></script>
+<script src="cpk-juice.js"></script>
+<script src="cpk-drop.js"></script>
+<script src="cpk-trace.js"></script>
+<script src="cpk-merge.js"></script>
+<script src="cpk-view.js"></script>
+<script src="skin-wagashi.js"></script>
+<script>
+  var state = { mode: 'drop', variant: 'solo' }, session = null, msg = document.getElementById('msg');
+  function start() {
+    if (session) session.destroy();
+    msg.style.display = 'none';
+    session = CPK.play(document.getElementById('game'), {
+      mode: state.mode,                 // 'drop' | 'trace' | 'merge'
+      variant: state.variant,           // 'solo' | 'versus' | 'daily' | 'watch'
+      level: 2,                         // AI の強さ 1..4(対戦のとき)
+      resume: true,                     // 続きがあれば続きから(ひとりのとき)
+      // cfg: { colors: 5 },            // 遊びの設定(各ファイルの DEF を見る)
+      // juice: { shake: 0.5, stop: 1.5 },   // 気持ちよさの強さ
+      // skin: CPK.skins.plain,         // 見た目(既定は和菓子)
+      onEnd: function (r) {
+        msg.innerHTML = (r.win === true ? 'WIN' : r.win === false ? 'LOSE' : 'SCORE') + '<br><b style="font-size:32px">' + r.score + '</b><br><button onclick="start()" style="margin-top:10px;padding:8px 16px">もう一回 / Again</button>';
+        msg.style.display = 'block';
+      }
+    });
+    document.querySelectorAll('#nav button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode || b.dataset.variant === state.variant));
+    });
+  }
+  document.getElementById('nav').addEventListener('click', function (e) {
+    if (e.target.dataset.mode) state.mode = e.target.dataset.mode;
+    if (e.target.dataset.variant) state.variant = e.target.dataset.variant;
+    start(); e.target.blur();
+  });
+  start();
+</script>
+</body>
+</html>
