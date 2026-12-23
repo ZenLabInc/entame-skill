@@ -33,7 +33,7 @@
   function runner(cfg) {
     var game = cfg.game, agents = cfg.agents, n = cfg.n || 1000, seed = cfg.seed == null ? 1 : cfg.seed, opts = cfg.opts || {};
     var maxPlies = cfg.maxPlies || 2000, st = emptyStats(n), every = Math.max(1, Math.floor(n / 100));
-    if (!game || !agents || agents.length < 2) throw new Error('CardBalance: game と agents(2 つ)が要る');
+    if (!game || !agents || agents.length < 2) throw new Error('CardBalance: game and agents (two of them) are required (game と agents(2 つ)が要る)');
     var self = {
       stats: st, done: false, last: null,
       step: function (k) {
@@ -42,9 +42,9 @@
           var i = st.played, r = rng(seed * 100003 + i * 7919 + 17), state = game.init(r, opts), plies = 0, bad = null;
           while (!game.done(state)) {
             var mv = agents[game.current(state)](state, r);
-            if (mv == null) { bad = '手が返らない(合法手 0 のまま終局していない)'; break; }
+            if (mv == null) { bad = 'agent returned no move: 0 legal moves but the game is not done (手が返らない。合法手 0 のまま終局していない)'; break; }
             game.apply(state, mv);
-            if (++plies > maxPlies) { bad = maxPlies + ' 手を超えても終わらない'; break; }
+            if (++plies > maxPlies) { bad = 'not finished after ' + maxPlies + ' moves (' + maxPlies + ' 手を超えても終わらない)'; break; }
           }
           st.played++; st.plies += plies; if (plies > st.maxPlies) st.maxPlies = plies;
           if (bad) { if (st.errors.length < 20) st.errors.push({ game: i, error: bad }); st.draws++; continue; }
@@ -85,21 +85,32 @@
   }
   function pct(x, d) { return (x * 100).toFixed(d == null ? 1 : d) + '%'; }
   // 文字の表(Markdown)。コンソールや記録に貼れる
+  // 表に出る文字。report(st, game, { lang: 'en' })・suggestReport(res, { lang: 'en' })・suggester({ lang: 'en' }) で英語(既定は日本語。CardBalance.lang = 'en' でまとめて変えられる)
+  // English: pass { lang: 'en' } to report / suggestReport / suggest(er), or set CardBalance.lang = 'en' once. Override single strings with { labels: { … } }.
+  var LABELS = {
+    ja: { item: '項目', value: '値', games: '局数', firstRate: '先手の勝率(勝ち負けがついた局)', wld: '先手の勝ち / 後手の勝ち / 引き分け', avgScore: '平均の得点(先手 / 後手)', avgPlies: '1 局の平均の手数', time: 'かかった時間', sec: ' 秒',
+      unfinished: '終わらなかった局', eg: '(例:', egEnd: ')', combo: '役', rate: '出やすさ', avgPoints: '平均の点', firstSecond: '先手 / 後手', tag: '札(効く順)', tagWin: '持った側の勝率', tagHeld: '持たれた回数',
+      current: '(いまのルール)', plan: '案', change: '変化', miss: '50% との差', significant: '誤差より大きい変化か', yes: 'はい', no: 'いいえ(たまたまかも)' },
+    en: { item: 'Item', value: 'Value', games: 'Games', firstRate: 'First-player win rate (decided games)', wld: 'First wins / second wins / draws', avgScore: 'Average score (first / second)', avgPlies: 'Average moves per game', time: 'Time', sec: ' s',
+      unfinished: 'Unfinished games', eg: ' (e.g. ', egEnd: ')', combo: 'Combo', rate: 'Frequency', avgPoints: 'Avg points', firstSecond: 'First / second', tag: 'Card (most impactful first)', tagWin: 'Win rate of the holder', tagHeld: 'Times held',
+      current: '(current rules)', plan: 'Change', change: 'Delta', miss: 'Distance from 50%', significant: 'Beyond the error margin?', yes: 'yes', no: 'no (could be chance)' }
+  };
+  function labelsOf(o) { o = o || {}; var b = LABELS[o.lang || api.lang] || LABELS.ja, r = {}, k; for (k in b) r[k] = b[k]; for (k in o.labels || {}) r[k] = o.labels[k]; return r; }
   function report(st, game, o) {
-    o = o || {}; var L = [], top = o.top || 8;
-    L.push('| 項目 | 値 |', '|---|---|');
-    L.push('| 局数 | ' + st.played + ' |');
-    L.push('| 先手の勝率(勝ち負けがついた局) | ' + pct(st.firstWinRate) + ' ±' + pct(st.ci95) + ' |');
-    L.push('| 先手の勝ち / 後手の勝ち / 引き分け | ' + st.wins[0] + ' / ' + st.wins[1] + ' / ' + st.draws + ' |');
-    L.push('| 平均の得点(先手 / 後手) | ' + st.avgScore[0].toFixed(2) + ' / ' + st.avgScore[1].toFixed(2) + ' |');
-    L.push('| 1 局の平均の手数 | ' + st.avgPlies.toFixed(1) + ' |');
-    L.push('| かかった時間 | ' + (st.ms / 1000).toFixed(2) + ' 秒 |');
-    if (st.errors.length) L.push('| 終わらなかった局 | ' + st.errors.length + '(例:' + st.errors[0].error + ') |');
-    L.push('', '| 役 | 出やすさ | 平均の点 | 先手 / 後手 |', '|---|---|---|---|');
+    o = o || {}; var L = [], top = o.top || 8, T = labelsOf(o);
+    L.push('| ' + T.item + ' | ' + T.value + ' |', '|---|---|');
+    L.push('| ' + T.games + ' | ' + st.played + ' |');
+    L.push('| ' + T.firstRate + ' | ' + pct(st.firstWinRate) + ' ±' + pct(st.ci95) + ' |');
+    L.push('| ' + T.wld + ' | ' + st.wins[0] + ' / ' + st.wins[1] + ' / ' + st.draws + ' |');
+    L.push('| ' + T.avgScore + ' | ' + st.avgScore[0].toFixed(2) + ' / ' + st.avgScore[1].toFixed(2) + ' |');
+    L.push('| ' + T.avgPlies + ' | ' + st.avgPlies.toFixed(1) + ' |');
+    L.push('| ' + T.time + ' | ' + (st.ms / 1000).toFixed(2) + T.sec + ' |');
+    if (st.errors.length) L.push('| ' + T.unfinished + ' | ' + st.errors.length + T.eg + st.errors[0].error + T.egEnd + ' |');
+    L.push('', '| ' + T.combo + ' | ' + T.rate + ' | ' + T.avgPoints + ' | ' + T.firstSecond + ' |', '|---|---|---|---|');
     comboRows(st).forEach(function (r) { L.push('| ' + r.name + ' | ' + pct(r.rate) + ' | ' + r.avgPoints.toFixed(2) + ' | ' + r.first + ' / ' + r.second + ' |'); });
     var tr = tagRows(st, game);
     if (tr.length) {
-      L.push('', '| 札(効く順) | 持った側の勝率 | 持たれた回数 |', '|---|---|---|');
+      L.push('', '| ' + T.tag + ' | ' + T.tagWin + ' | ' + T.tagHeld + ' |', '|---|---|---|');
       tr.slice(0, top).forEach(function (r) { L.push('| ' + r.name + ' | ' + pct(r.winRate) + ' | ' + r.held + ' |'); });
       L.push('| … | | |');
       tr.slice(-Math.min(3, tr.length)).forEach(function (r) { L.push('| ' + r.name + ' | ' + pct(r.winRate) + ' | ' + r.held + ' |'); });
@@ -113,7 +124,7 @@
   }
   function suggester(cfg) {
     var game = cfg.game, knobs = cfg.knobs || game.knobs || [], target = cfg.target == null ? 0.5 : cfg.target, n = cfg.n || 1000;
-    var list = [{ label: '(いまのルール)', key: null, opts: cfg.opts || {} }];
+    var list = [{ label: labelsOf(cfg).current, key: null, opts: cfg.opts || {} }];
     knobs.forEach(function (k) { (k.values || []).forEach(function (v) { list.push({ label: k.label || (k.key + ' = ' + v), key: k.key, value: v, opts: withKnob(cfg.opts, k.key, v) }); }); });
     var idx = 0, cur = null, paired = false, out = { base: null, candidates: [], best: null, target: target, n: n };
     var self = {
@@ -154,10 +165,10 @@
     };
     return self;
   }
-  function suggestReport(res) {
-    var L = ['| 案 | 先手の勝率 | 変化 | 50% との差 | 誤差より大きい変化か |', '|---|---|---|---|---|'];
+  function suggestReport(res, o) {
+    var T = labelsOf(o), L = ['| ' + T.plan + ' | ' + T.firstRate.replace(/[((].*$/, '').trim() + ' | ' + T.change + ' | ' + T.miss + ' | ' + T.significant + ' |', '|---|---|---|---|---|'];
     L.push('| ' + res.base.label + ' | ' + pct(res.base.rate) + ' ±' + pct(res.base.stats.ci95) + ' | — | ' + pct(res.base.miss) + ' | — |');
-    res.candidates.forEach(function (c) { L.push('| ' + c.label + ' | ' + pct(c.rate) + ' | ' + (c.delta >= 0 ? '+' : '') + pct(c.delta) + ' | ' + pct(c.miss) + ' | ' + (c.significant ? 'はい' : 'いいえ(たまたまかも)') + ' |'); });
+    res.candidates.forEach(function (c) { L.push('| ' + c.label + ' | ' + pct(c.rate) + ' | ' + (c.delta >= 0 ? '+' : '') + pct(c.delta) + ' | ' + pct(c.miss) + ' | ' + (c.significant ? T.yes : T.no) + ' |'); });
     return L.join('\n');
   }
   // どのゲームにも使える AI:でたらめ / 1 手読み(game.evaluate(state, 手, …) が要る)/ 先読み(game.determinize と clone が要る)
@@ -181,5 +192,6 @@
       };
     }
   };
-  return { run: run, runner: runner, suggest: suggest, suggester: suggester, report: report, suggestReport: suggestReport, comboRows: comboRows, tagRows: tagRows, withKnob: withKnob, agents: agents, rng: rng, pct: pct };
+  var api = { run: run, runner: runner, suggest: suggest, suggester: suggester, report: report, suggestReport: suggestReport, comboRows: comboRows, tagRows: tagRows, withKnob: withKnob, agents: agents, rng: rng, pct: pct, lang: 'ja', LABELS: LABELS };
+  return api;
 });

@@ -5,6 +5,9 @@
 //   const list = gacha.drawMulti(10);  // 10 連
 //   gacha.table();                     // 画面に出す提供割合の表(レア度ごと・キャラごと・天井込みの実際の割合)
 //   gacha.verify(100000);              // 別の乱数で n 回引き、表示した割合どおりに出るかを点検した表を返す
+//   gacha.verifyText(100000, { lang: 'en' });   // 点検の表を文字で(既定は日本語。create({ lang: 'en' }) でも英語になる)
+// English: plain JS, no dependencies, works in the browser (window.GachaRates) and in Node (require). Item names/labels are your own data;
+//   the only built-in text is verifyText() — pass { lang: 'en' } (or create({ lang: 'en' })) for English. Error messages are English + Japanese.
 (function (root) {
   'use strict';
 
@@ -30,11 +33,11 @@
 
     // --- 設定の点検(割合の合計が 1 でない・中身のないレア度、を最初に止める) ---
     const sum = rarities.reduce((s, r) => s + r.rate, 0);
-    if (Math.abs(sum - 1) > 1e-9) throw new Error('GachaRates: 割合の合計が 1 になっていない(合計 ' + sum + ')');
+    if (Math.abs(sum - 1) > 1e-9) throw new Error('GachaRates: rarity rates must sum to 1, got ' + sum + ' (割合の合計が 1 になっていない)');
     const byRarity = {};
     for (const r of rarities) {
       const items = pool.filter(p => p.rarity === r.id);
-      if (!items.length && r.rate > 0) throw new Error('GachaRates: レア度 ' + r.id + ' に中身がない');
+      if (!items.length && r.rate > 0) throw new Error('GachaRates: rarity "' + r.id + '" has no items in pool (レア度に中身がない)');
       const picks = items.filter(p => p.pickup), others = items.filter(p => !p.pickup);
       const share = picks.length ? (others.length ? pickupShare : 1) : 0;
       const wP = picks.reduce((s, p) => s + p.weight, 0), wO = others.reduce((s, p) => s + p.weight, 0);
@@ -42,7 +45,7 @@
       const parts = items.map(p => ({ item: p, part: p.pickup ? share * p.weight / wP : (1 - share) * p.weight / wO }));
       byRarity[r.id] = { def: r, parts };
     }
-    if (pity && !byRarity[pity.rarity]) throw new Error('GachaRates: 天井のレア度 ' + pity.rarity + ' が表にない');
+    if (pity && !byRarity[pity.rarity]) throw new Error('GachaRates: pity rarity "' + pity.rarity + '" is not in rarities (天井のレア度が表にない)');
 
     let rng = makeRng(cfg.seed == null ? (Date.now() & 0x7fffffff) : cfg.seed);
     const st = { total: 0, sincePity: 0, counts: {}, items: {}, history: [] };
@@ -118,8 +121,15 @@
 
     const pct = (x, d) => (x * 100).toFixed(d == null ? 2 : d) + '%';
     // 点検の表を文字で出す(コンソール・ログ用)
+    // 言葉:create({ lang: 'en' }) か verifyText(n, { lang: 'en' }) で英語。既定は日本語 / Language: 'ja' (default) or 'en'
     function verifyText(n, opt) {
-      const v = verify(n, opt), L = [];
+      const v = verify(n, opt), L = [], en = ((opt && opt.lang) || cfg.lang) === 'en';
+      if (en) {
+        L.push('Self-test with ' + v.n + ' pulls … ' + (v.ok ? 'PASS' : 'FAIL'));
+        for (const r of v.rows) L.push((r.ok ? '○ ' : '× ') + r.label + '  shown ' + pct(r.shown, 3) + '  with pity ' + pct(r.expected, 3) + '  actual ' + pct(r.actual, 3) + ' (' + r.count + ' pulls)');
+        if (v.pity) L.push((v.pity.ok ? '○ ' : '× ') + 'pity ' + v.pity.count + ': longest gap ' + v.pity.maxGap + ' pulls, forced by pity ' + v.pity.forced + ' times');
+        return L.join('\n');
+      }
       L.push(v.n + ' 回引いた点検 … ' + (v.ok ? '合格' : '不合格'));
       for (const r of v.rows) L.push((r.ok ? '○ ' : '× ') + r.label + '  表示 ' + pct(r.shown, 3) + '  天井込み ' + pct(r.expected, 3) + '  実際 ' + pct(r.actual, 3) + '(' + r.count + ' 回)');
       if (v.pity) L.push((v.pity.ok ? '○ ' : '× ') + '天井 ' + v.pity.count + ' 回:いちばん長かった間 ' + v.pity.maxGap + ' 回、天井で確定 ' + v.pity.forced + ' 回');

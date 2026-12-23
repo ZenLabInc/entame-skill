@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/I17BCGvVCX  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a walkable 3D Japanese shopping arcade at night (rain-wet floor reflections, lanterns, shop fronts, signs), generated entirely in code — no image files. Made as the stage for a spot-the-anomaly game, also usable as a walkable backdrop.
+- **Fastest start:** open `reference/example-arcade.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). Add `?lang=en` for English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-arcade.html`. Press I for the anomaly inspection. The example already includes copies of `ihen-loop.js`, `ihen-catalog.js` and `arcade-anomalies.js` (from the `ihen-loop` / `ihen-loop-catalog` skills), so it runs on its own.
+- **Main API:** `const arcade = IHENARCADE.createArcade(THREE, renderer, { width, height, pixelRatio, seed, arcadeName })` → `arcade.layout` (pass to `IHEN.createLoop`), `arcade.parts`, `arcade.uniforms`, `arcade.obstacles`; every frame `arcade.update(dt); arcade.render(camera)`; `arcade.views()` / `arcade.shoot(view, w, h)` for the inspection; `arcade.setExit(true)`.
+- **Text / language:** shop signs and posters are Japanese on purpose (they are scenery; `arcadeName` changes the arcade's name). UI text lives in the example page: `?lang=en` gives English HUD, anomaly names and inspection report.
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** `THREE` must include the addons `EffectComposer`, `RenderPass`, `ShaderPass`, `UnrealBloomPass`, `OutputPass` and `BufferGeometryUtils` (the example's CDN tags and `three-entry.js` both provide them); call `arcade.render(camera)` instead of `renderer.render`; it is heavy — lower `pixelRatio` on weak GPUs.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。 `example-arcade.html` が読む `ihen-loop.js`・`ihen-catalog.js`・`arcade-anomalies.js` は、同じ中身の写しをこのスキルの `reference/` に入れた(このスキルだけで例が動く)。
+
 # 夜のアーケード(3D・画像ファイル 0 枚)
 
 ## 注意(バグ多め)
@@ -33,7 +46,7 @@ metadata:
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない。`file://` でも動くよう 1 本にまとめる)。`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。`arcade.js` は `THREE.EffectComposer`・`ShaderPass`・`UnrealBloomPass`・`OutputPass` を使うので、この入口でまとめた物を使う
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる。`file://` でも動くよう 1 本にまとめる)。`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。`arcade.js` は `THREE.EffectComposer`・`ShaderPass`・`UnrealBloomPass`・`OutputPass` を使うので、この入口でまとめた物を使う
 2. `reference/arcade.js` をゲームのフォルダに写す。`ihen-loop`・`ihen-loop-catalog` のファイル(`ihen-loop.js`・`ihen-catalog.js`・`arcade-anomalies.js`)も同じフォルダに写す
 3. ゲームがまだないときは、`reference/example-arcade.html` を `index.html` として写す。これだけで、歩いて異変を探せる(I キーで異変の点検)。あるときは、次の数行で入れる
 

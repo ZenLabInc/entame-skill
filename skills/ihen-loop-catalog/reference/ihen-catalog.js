@@ -10,16 +10,25 @@
 //   { part, tex: 'alt' }                                                  part.userData.textures.alt に絵を替える
 //   { uniform: 'uWarmK', to: [0.2, 0.5, 1] }                              全体のつまみ(uniforms[名前].value)
 //   { call: ctx => 元に戻す関数 }                                          上で書けないこと。戻す関数を必ず返す
+// 英語で使う / English: names are plain data, so write name/place/change in any language. For the report use
+//   IHEN.drawReport(g, results, x, y, w, h, null, { lang: 'en' })  (or set IHEN.lang = 'en' once). Grades in English: IHEN.LEVELS_EN[result.gradeNo].
 // 動く異変は tick(ctx, dt, info) を足す。点検のために pose(ctx, p) (p=通路の進み 0〜1 のときの姿)も足すとよい。
 (function () {
   'use strict';
   const IHEN = window.IHEN = window.IHEN || {};
   IHEN.LEVELS = ['気づけない', 'むずかしい', 'ふつう', 'すぐ分かる'];
+  // 英語の言い方 / English names of the same 4 grades(結果の gradeNo 0〜3 で引く。level に英語の名前を書いてもよい)
+  IHEN.LEVELS_EN = ['Too subtle', 'Hard', 'Normal', 'Obvious'];
+  // 点検の一覧(drawReport)に出る文字。IHEN.drawReport(g, results, x, y, w, h, title, { lang: 'en', labels: { … } }) で差し替える。既定は 'ja'
+  IHEN.REPORT_LABELS = {
+    ja: { title: '異変の点検', summary: (n, bad, lost) => `異変 ${n} 個 / 気づけない ${bad} 個 / 戻し忘れ ${lost} 個   (普通の絵との差を、歩く道すじから測った)`, sec: '秒', error: 'エラー', notRestored: '戻し忘れ', levels: IHEN.LEVELS },
+    en: { title: 'Anomaly check', summary: (n, bad, lost) => `${n} anomalies / ${bad} too subtle to notice / ${lost} not restored   (image difference from the normal scene, measured along the walk)`, sec: 's', error: 'Error', notRestored: 'Not restored', levels: IHEN.LEVELS_EN },
+  };
 
-  function walk(obj, path) { const ks = path.split('.'); let o = obj; for (let i = 0; i < ks.length - 1; i++) { o = o[ks[i]]; if (o == null) throw new Error('場所がない: ' + path); } return [o, ks[ks.length - 1]]; }
+  function walk(obj, path) { const ks = path.split('.'); let o = obj; for (let i = 0; i < ks.length - 1; i++) { o = o[ks[i]]; if (o == null) throw new Error('no such path (場所がない): ' + path); } return [o, ks[ks.length - 1]]; }
   function put(obj, path, val, add) {       // 値を入れ、元に戻す関数を返す
     const [o, k] = walk(obj, path), cur = o[k];
-    if (cur === undefined) throw new Error('場所がない: ' + path);
+    if (cur === undefined) throw new Error('no such path (場所がない): ' + path);
     if (cur && typeof cur === 'object' && cur.clone && cur.copy) {   // 色・ベクトル
       const old = cur.clone();
       if (Array.isArray(val)) { if (cur.isColor) cur.setRGB(val[0], val[1], val[2]); else cur.fromArray(val); } else if (typeof val === 'number' && cur.isColor) cur.setHex(val); else if (typeof val === 'number') cur.setScalar(val); else cur.copy(val);
@@ -32,18 +41,18 @@
   IHEN.defineAnomalies = function (list) {
     const ids = new Set();
     return list.map(src => {
-      if (!src.id || ids.has(src.id)) throw new Error('異変の id がない・重なっている: ' + src.id); ids.add(src.id);
+      if (!src.id || ids.has(src.id)) throw new Error('anomaly id is missing or duplicated (異変の id がない・重なっている): ' + src.id); ids.add(src.id);
       const a = Object.assign({ name: src.id, place: '', change: '', level: 'ふつう', ops: [] }, src);
       let undo = [];
       a.apply = function (ctx) {
         if (undo.length) a.revert(ctx);
         for (const op of a.ops) {
-          if (op.call) { const u = op.call(ctx); if (typeof u !== 'function') throw new Error(a.id + ': call は元に戻す関数を返す'); undo.push(u); continue; }
+          if (op.call) { const u = op.call(ctx); if (typeof u !== 'function') throw new Error(a.id + ': call must return an undo function (call は元に戻す関数を返す)'); undo.push(u); continue; }
           if (op.uniform) { undo.push(put(ctx.uniforms[op.uniform], 'value', op.to)); continue; }
-          const p = ctx.parts[op.part]; if (!p) throw new Error(a.id + ': 部品がない: ' + op.part);
+          const p = ctx.parts[op.part]; if (!p) throw new Error(a.id + ': no such part (部品がない): ' + op.part);
           if (op.set) for (const k in op.set) undo.push(put(p, k, op.set[k]));
           if (op.add) for (const k in op.add) undo.push(put(p, k, op.add[k], true));
-          if (op.tex) { const t = p.userData.textures && p.userData.textures[op.tex]; if (!t) throw new Error(a.id + ': 絵がない: ' + op.part + '.' + op.tex); const set = p.userData.setTexture || (x => { p.material.map = x; }); const old = p.userData.currentTexture || p.userData.textures.base; set(t); p.userData.currentTexture = t; undo.push(() => { set(old); p.userData.currentTexture = old; }); }
+          if (op.tex) { const t = p.userData.textures && p.userData.textures[op.tex]; if (!t) throw new Error(a.id + ': no such texture (絵がない): ' + op.part + '.' + op.tex); const set = p.userData.setTexture || (x => { p.material.map = x; }); const old = p.userData.currentTexture || p.userData.textures.base; set(t); p.userData.currentTexture = t; undo.push(() => { set(old); p.userData.currentTexture = old; }); }
         }
         if (src.apply) src.apply.call(a, ctx);
       };
@@ -89,23 +98,26 @@
   };
 
   // 点検の結果を 2D の canvas に一覧で描く(幅 w・高さ h の中に全部収める)
-  IHEN.drawReport = function (g, results, x, y, w, h, title) {
+  //   opts(なくてもよい): { lang: 'ja' | 'en', labels: { title, summary(n, bad, lost), sec, error, notRestored, levels: [4 つ] } }
+  IHEN.drawReport = function (g, results, x, y, w, h, title, opts) {
+    opts = opts || {}; const lang = opts.lang || IHEN.lang || 'ja', LB = Object.assign({}, IHEN.REPORT_LABELS[lang] || IHEN.REPORT_LABELS.ja, opts.labels || {});
+    title = title || LB.title;
     const COL = ['#ff5a4a', '#ffb23e', '#8fd3ff', '#7df5c8'];
     g.save(); g.textAlign = 'left'; g.fillStyle = 'rgba(8,10,22,0.93)'; g.fillRect(x, y, w, h); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    g.fillStyle = '#f3efe6'; g.font = '700 22px "Hiragino Sans","Yu Gothic",sans-serif'; g.textBaseline = 'middle'; g.fillText(title || '異変の点検', x + 22, y + 26);
+    g.fillStyle = '#f3efe6'; g.font = '700 22px "Hiragino Sans","Yu Gothic",sans-serif'; g.textBaseline = 'middle'; g.fillText(title, x + 22, y + 26);
     const bad = results.filter(r => r.gradeNo === 0).length, lost = results.filter(r => !r.restored).length;
     // 要約は題の右に置く(題が長ければ右へずらし、入らなければ字を小さくする)
-    const sum = `異変 ${results.length} 個 / 気づけない ${bad} 個 / 戻し忘れ ${lost} 個   (普通の絵との差を、歩く道すじから測った)`, sx = Math.max(x + 170, x + 22 + g.measureText(title || '異変の点検').width + 18);
+    const sum = LB.summary(results.length, bad, lost), sx = Math.max(x + 170, x + 22 + g.measureText(title).width + 18);
     let fs = 14; g.font = fs + 'px "Hiragino Sans","Yu Gothic",sans-serif'; while (fs > 8 && sx + g.measureText(sum).width > x + w - 12) { fs--; g.font = fs + 'px "Hiragino Sans","Yu Gothic",sans-serif'; }
     g.fillStyle = '#b9c0d8'; g.fillText(sum, sx, y + 27);
     const cols = results.length > 14 ? 2 : 1, rows = Math.ceil(results.length / cols), rh = Math.min(36, (h - 70) / rows), cw = (w - 30) / cols;
     results.forEach((r, i) => {
       const cx = x + 16 + Math.floor(i / rows) * cw, cy = y + 56 + (i % rows) * rh + rh / 2, c = COL[r.gradeNo];
-      g.fillStyle = r.big ? '#ffd9a0' : '#e8e6de'; g.font = (r.big ? '700 ' : '') + '16px "Hiragino Sans","Yu Gothic",sans-serif'; g.fillText((r.name || r.id).slice(0, 17), cx, cy);
+      g.fillStyle = r.big ? '#ffd9a0' : '#e8e6de'; g.font = (r.big ? '700 ' : '') + '16px "Hiragino Sans","Yu Gothic",sans-serif'; { let nm = String(r.name || r.id); if (lang === 'ja') nm = nm.slice(0, 17); else if (g.measureText(nm).width > 272) { while (nm.length > 1 && g.measureText(nm + '…').width > 272) nm = nm.slice(0, -1); nm += '…'; } g.fillText(nm, cx, cy); }
       const bx = cx + 282, bw = cw - 282 - 216, v = Math.min(1, Math.log10(1 + r.area * 30) / Math.log10(1 + 100 * 30));
       g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(bx, cy - 5, bw, 10); g.fillStyle = c; g.fillRect(bx, cy - 5, Math.max(2, bw * v), 10);
-      g.fillStyle = '#9aa2bd'; g.font = '12px "Hiragino Sans",monospace'; g.fillText(`${r.area.toFixed(2)}% ${r.seconds.toFixed(1)}秒`, bx + bw + 8, cy);
-      g.fillStyle = c; g.font = '700 15px "Hiragino Sans","Yu Gothic",sans-serif'; g.fillText(r.error ? 'エラー' : (!r.restored ? '戻し忘れ' : r.grade), bx + bw + 122, cy);
+      g.fillStyle = '#9aa2bd'; g.font = '12px "Hiragino Sans",monospace'; g.fillText(`${r.area.toFixed(2)}% ${r.seconds.toFixed(1)}${LB.sec}`, bx + bw + 8, cy);
+      g.fillStyle = c; g.font = '700 15px "Hiragino Sans","Yu Gothic",sans-serif'; g.fillText(r.error ? LB.error : (!r.restored ? LB.notRestored : (LB.levels[r.gradeNo] || r.grade)), bx + bw + 122, cy);
     });
     g.restore();
   };

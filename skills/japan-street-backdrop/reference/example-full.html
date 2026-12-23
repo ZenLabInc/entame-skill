@@ -1,22 +1,48 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><title>日本の街角の背景(3 つの部品を合わせた例)</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title data-en="Japanese street backdrop (three parts combined)">日本の街角の背景(3 つの部品を合わせた例)</title>
 <style>html,body{margin:0;height:100%;background:#0f172a;overflow:hidden}#stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0}#cv{display:block;width:1280px;height:720px}</style></head><body>
 <div id="stage"><canvas id="cv"></canvas></div>
-<script src="assets/three.min.js"></script>
-<script src="sky.js"></script>     <!-- japan-street-backdrop-sky(なければ example-street-only.html の光の置き方で) -->
-<script src="street.js"></script>  <!-- japan-street-backdrop -->
-<script src="novel.js"></script>   <!-- japan-street-backdrop-novel(なければカメラを自分で置く) -->
+<!-- three.js:版を固定して CDN から読む(Node もビルドも要らない。このファイルをダブルクリックで開いても動く)。
+     ネットなしで動かす・配るとき:three-entry.js の手順で assets/three.min.js を作り、下の 2 つの <script>(importmap と module)を
+     <script src="assets/three.min.js"></script> の 1 行に置き換える。
+     English: three.js is loaded from a CDN at a pinned version (no Node, no build; double-clicking this file works).
+     To run offline / ship: build assets/three.min.js as described in three-entry.js and replace the two tags below with
+     <script src="assets/three.min.js"></script>.  Language: add ?lang=en or ?lang=ja to the URL (default: browser language). -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+window.THREE = Object.assign({}, THREE, { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass, BufferGeometryUtils });
+window.dispatchEvent(new Event('three-ready'));
+</script>
+<!-- sky.js と novel.js は、スキル japan-street-backdrop-sky / japan-street-backdrop-novel と同じ中身の写しで、このフォルダに入っている。
+     English: sky.js and novel.js are copies of the files from the japan-street-backdrop-sky / -novel skills, included so this example runs on its own. -->
+<script src="sky.js"></script>     <!-- 空と光 / sky and light(使わないときは example-street-only.html の光の置き方で) -->
+<script src="street.js"></script>  <!-- 街角 / the street (this skill) -->
+<script src="novel.js"></script>   <!-- 会話の窓とカメラ / dialogue box and camera(使わないときはカメラを自分で置く) -->
 <script>
+function startExample() {
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1), stage = document.getElementById('stage');
 const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; }; addEventListener('resize', fit); fit();
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv'), antialias: false }); renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, W / H, 0.4, 4000);
-const street = JSB.createStreet(THREE, scene, { seed: 7, stationName: 'ゆうなぎ' });
+const street = JSB.createStreet(THREE, scene, { seed: 7, stationName: 'ゆうなぎ', lang: LANG });   // 看板の文字は日本の街の絵として日本語のまま。lang は構図の名前(shots[名前].label)だけ / signs stay Japanese (scenery); lang only affects shot labels
 const sky = JSB.createSky(THREE, renderer, scene, camera, { width: W, height: H, pixelRatio: DPR, shadowBox: street.shadowBox, time: 2 });   // 2 = 夜
 const novel = JSB.createNovel(stage, camera, { shots: street.shots });
-novel.cut('crossing'); novel.say('ユイ', '……踏切、鳴りはじめた。'); street.ring();
+novel.cut('crossing'); novel.say(EN ? 'Yui' : 'ユイ', EN ? '…The crossing bell just started ringing.' : '……踏切、鳴りはじめた。'); street.ring();
 // 進める操作:暗転のあいだは何もしない。文字のとちゅうなら全部出す。出終わっていたら、暗転してホームへ行き、明るくなってから次の台詞
-addEventListener('click', () => { if (novel.fading) return; if (novel.typing) { novel.skip(); return; } novel.hide(); novel.cut('platform', { fade: 0.4, onDone: () => novel.say('ユイ', '次の電車まで、あと少し。') }); });
+addEventListener('click', () => { if (novel.fading) return; if (novel.typing) { novel.skip(); return; } novel.hide(); novel.cut('platform', { fade: 0.4, onDone: () => novel.say(EN ? 'Yui' : 'ユイ', EN ? 'Just a little longer until the next train.' : '次の電車まで、あと少し。') }); });
 let last = performance.now();
 (function loop(now) { now = now || last; const dt = Math.min(0.05, (now - last) / 1000); last = now; sky.update(dt); street.update(dt, sky.state); novel.update(dt); sky.render(); requestAnimationFrame(loop); })();
+}
+// three.js が読めてから始める(CDN の module は後から届く。assets/three.min.js のときはすぐ始まる)/ start once three.js is ready
+if (window.THREE) startExample(); else { addEventListener('three-ready', startExample, { once: true });
+  setTimeout(() => { if (!window.THREE) document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:0;right:0;top:40%;text-align:center;color:#fff;background:#b00020;padding:12px;font:16px sans-serif">three.js could not be loaded from the CDN. Check your network, or build assets/three.min.js (see three-entry.js).<br>three.js を CDN から読めませんでした。ネットを確かめるか、three-entry.js の手順で assets/three.min.js を作ってください。</p>'); }, 8000); }
 </script></body></html>

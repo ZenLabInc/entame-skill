@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/ziew4UBOv3  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a 3D four-lane rhythm game core in three.js: notes flowing down lanes over a night lake, hit judgment (PERFECT / GREAT / GOOD / MISS), holds, combos, light pillars and a climax sky change.
+- **Fastest start:** open `reference/example-judge.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). Add `?lang=en` for English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-judge.html`. Click to start, play with D F J K (or touch); `?auto` plays by itself.
+- **Main API:** `const lane = RhythmLane.create(THREE, { canvas, width, height, pixelRatio, chart: { notes: [{ t, lane: 0–3, dur }], beats, bpm, offset, sections }, autoplay, inputOffsetMs, speed })`; `lane.options.clock = () => songTimeInSeconds`; `lane.onJudge = e => {}` (`e.type`, `e.combo`); `lane.stats`; every frame `lane.update(songTime); lane.render()`.
+- **Text / language:** the in-scene text (PERFECT, GREAT, GOOD, MISS, COMBO) is already English; the library has no Japanese strings. The example page HUD follows `?lang=en` / `?lang=ja`.
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** take song time from the audio clock (`AudioContext.currentTime`), never from frame counts; set `options.clock` so key presses are timed by the same clock; `dur` is in seconds; charts can be hand-written or generated with the separate `rhythm-lane-chart` skill.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。
+
 # rhythm-lane-judge — 3D のレーンと判定と演出
 
 three.js(本体だけ)で動く、4 レーンの音ゲーの「遊ぶ画面」の部品です。1 つの `lane.js`(約 65 KB)に次が入っています。画像は 1 枚も使いません。
@@ -24,9 +37,9 @@ three.js(本体だけ)で動く、4 レーンの音ゲーの「遊ぶ画面」�
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない)。
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる)。
    - ゲームがすでに three.js を使っているなら、それをそのまま使う(本体だけでよい。`THREE` を引数で渡すので、ES モジュールで読んでいても使える)
-   - まだなく、`file://` で開けるページにしたいとき:`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT。配るときも一緒に置く)。まとめ終わったら `node_modules`・`package.json`・`package-lock.json`・`three-entry.js` は要らない
+   - まだなく、`file://` で開けるページにしたいとき:`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT。配るときも一緒に置く)。まとめ終わったら `node_modules`・`package.json`・`package-lock.json`・`three-entry.js` は要らない
 2. `reference/lane.js` をゲームのフォルダに写し、three.js のあとに `<script src="lane.js"></script>` で読む(`window.RhythmLane` に入る)。中身を書き換えずに写す。
 3. canvas を 1 枚用意して、次のように置く。**毎フレーム `update(曲の時刻)` と `render()` を呼ぶだけ**です。
 

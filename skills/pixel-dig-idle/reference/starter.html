@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ピクセル掘りの放置ゲーム</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Pixel-digging idle game">ピクセル掘りの放置ゲーム</title>
 <style>
   html,body{margin:0;height:100%;background:#1b2440;color:#fff;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
   #app{display:flex;gap:20px;align-items:center;justify-content:center;height:100%;padding:12px;box-sizing:border-box;flex-wrap:wrap}
@@ -16,19 +16,24 @@
 <div id="app">
   <canvas id="board"></canvas>
   <div id="side">
-    <div class="muted">掘ったピクセル</div><div class="big" id="dug">0</div>
+    <div class="muted" data-en="Pixels dug">掘ったピクセル</div><div class="big" id="dug">0</div>
     <div class="bar"><i id="bar"></i></div><div id="pct">0%</div>
-    <div class="muted">持っているピクセル</div><div class="coins" id="coins">◆ 0</div>
+    <div class="muted" data-en="Pixels in hand">持っているピクセル</div><div class="coins" id="coins">◆ 0</div>
     <div id="shop"></div>
-    <div id="gold" class="muted">☆ 星のかけら 1 つ</div>
-    <label class="muted">絵を選ぶ:<input type="file" id="pick" accept="image/*"></label>
-    <div class="muted">(絵をここへドラッグしても入れ替わります)</div>
+    <div id="gold" class="muted" data-en="☆ 1 star shard is hidden">☆ 星のかけら 1 つ</div>
+    <label class="muted"><span data-en="Choose a picture: ">絵を選ぶ:</span><input type="file" id="pick" accept="image/*"></label>
+    <div class="muted" data-en="(or drag a picture onto this page)">(絵をここへドラッグしても入れ替わります)</div>
   </div>
 </div>
-<!-- 絵を最初から入れておくときは、assets/wall.js に window.WALL_SRC = "data:image/...;base64,..." を書いて、次の行を残す(掘ると出てくる 2 枚目は window.WALL_BACK_SRC) -->
+<!-- このファイルは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。言葉は URL に ?lang=en か ?lang=ja(既定はブラウザの言葉)。
+     絵を最初から入れておくときは、assets/wall.js に window.WALL_SRC = "data:image/...;base64,..." を書く(掘ると出てくる 2 枚目は window.WALL_BACK_SRC)。
+     English: just double-click this file (no Node, no server). Language: add ?lang=en or ?lang=ja (default: browser language).
+     To preload a picture, put a data URL in assets/wall.js (window.WALL_SRC; window.WALL_BACK_SRC is the second picture behind the wall). -->
 <script src="assets/wall.js"></script>
 <script src="pixel-dig.js"></script>
 <script>
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 const cv = document.getElementById('board'), g = cv.getContext('2d');
 let game = null;
 function fit() { const d = Math.min(3, devicePixelRatio || 1); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; }   // 枠線を除いた中の大きさ
@@ -37,9 +42,9 @@ function start(image) {
   // 絵の縦横比のまま、だいたい 100 万ピクセルの盤にする(正方形でない絵も引き伸ばさない)
   const ar = image ? image.naturalWidth / image.naturalHeight : 1, W = Math.round(Math.sqrt(1e6 * ar)), H = Math.round(1e6 / W);
   cv.style.setProperty('--ar', ar); fit();
-  game = new PixelDig({ image, backImage: backImg, width: W, height: H, seed: Date.now() % 100000 /* , ballHue: 0(赤), gold: { x: W * 0.8, y: H * 0.2 }(右上) */ });
-  document.getElementById('gold').textContent = '☆ 星のかけら 1 つ';
-  game.onEvent = e => { if (e.type === 'gold') document.getElementById('gold').textContent = '★ 星のかけら 見つけた!+' + e.bonus.toLocaleString('en-US'); };
+  game = new PixelDig({ image, backImage: backImg, width: W, height: H, seed: Date.now() % 100000, lang: LANG /* , ballHue: 0(赤), gold: { x: W * 0.8, y: H * 0.2 }(右上) */ });
+  document.getElementById('gold').textContent = EN ? '☆ 1 star shard is hidden' : '☆ 星のかけら 1 つ';
+  game.onEvent = e => { if (e.type === 'gold') document.getElementById('gold').textContent = (EN ? '★ Star shard found! +' : '★ 星のかけら 見つけた!+') + e.bonus.toLocaleString('en-US'); };
   buildShop();
 }
 // 絵は data URL か、ファイルを選ぶ・落とすで読む(file:// で直接 <img src="wall.png"> にすると、色が読めずに止まるため)
@@ -71,7 +76,7 @@ const fmt = n => Math.floor(n).toLocaleString('en-US');
     document.getElementById('coins').textContent = '◆ ' + fmt(game.coins);
     for (const k in PixelDig.KINDS) {
       const b = document.getElementById('buy-' + k), p = game.price(k), can = game.coins >= p;
-      const label = PixelDig.KINDS[k].name + ' (レベル ' + game.lv[k] + ')|' + (p === Infinity ? '最大' : '◆ ' + fmt(p)) + '|' + can;
+      const label = PixelDig.kindName(k, LANG) + (EN ? ' (Lv ' : ' (レベル ') + game.lv[k] + ')|' + (p === Infinity ? (EN ? 'MAX' : '最大') : '◆ ' + fmt(p)) + '|' + can;
       if (b._last !== label) {   // 毎フレーム作り直すと、押している途中にボタンが入れ替わって押せないことがある
         b._last = label; const [n, pr] = label.split('|');
         b.querySelector('.n').textContent = n; b.querySelector('small').textContent = pr; b.className = can ? 'can' : '';
@@ -80,5 +85,6 @@ const fmt = n => Math.floor(n).toLocaleString('en-US');
   }
   requestAnimationFrame(loop);
 })();
+window.__game = () => game;
 </script>
 </body></html>

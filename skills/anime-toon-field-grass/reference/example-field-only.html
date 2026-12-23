@@ -1,14 +1,24 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>草原のフィールド(field.js)だけの例</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="field.js only: windy grassland field">草原のフィールド(field.js)だけの例</title>
 <style>html,body{margin:0;height:100%;background:#0f172a;overflow:hidden}#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}canvas{display:block;width:1280px;height:720px}
 #ui{position:absolute;left:16px;top:14px;font:14px sans-serif;color:#22304a;background:rgba(255,255,255,.88);border:2px solid #22304a;border-radius:999px;padding:6px 14px}</style>
 </head><body>
-<div id="stage"><canvas id="cv"></canvas><div id="ui">風 <input id="k" type="range" min="0" max="1" step="0.01" value="0.4"> <span id="v">0.40</span></div></div>
-<script src="assets/three.min.js"></script>
+<div id="stage"><canvas id="cv"></canvas><div id="ui"><span data-en="Wind">風</span> <input id="k" type="range" min="0" max="1" step="0.01" value="0.4"> <span id="v">0.40</span></div></div>
+<!-- three.js:版を固定して CDN から読む(Node もビルドも要らない。このファイルをダブルクリックで開いても動く)。
+     ネットなしで動かす・配るとき:three-entry.js の手順で assets/three.min.js を作り、下の 2 つの <script>(importmap と module)を
+     <script src="assets/three.min.js"></script> の 1 行に置き換える。
+     English: three.js is loaded from a CDN at a pinned version (no Node, no build; double-clicking this file works).
+     To run offline / ship: build assets/three.min.js as described in three-entry.js and replace the two tags below with
+     <script src="assets/three.min.js"></script>.  Language: add ?lang=en or ?lang=ja to the URL (default: browser language). -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<script type="module">import * as THREE from 'three'; window.THREE = THREE; window.dispatchEvent(new Event('three-ready'));</script>
 <script src="field.js"></script>
 <script>
+function startExample() {
 'use strict';
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 // field.js だけで草原のフィールドを出す例(空と光は最小限を自分で置く。toon.js・animesky.js なし)
 const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1), stage = document.getElementById('stage');
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; }
@@ -35,5 +45,9 @@ let last = performance.now();
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 })();
+}
+// three.js が読めてから始める(CDN の module は後から届く。assets/three.min.js のときはすぐ始まる)/ start once three.js is ready
+if (window.THREE) startExample(); else { addEventListener('three-ready', startExample, { once: true });
+  setTimeout(() => { if (!window.THREE) document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:0;right:0;top:40%;text-align:center;color:#fff;background:#b00020;padding:12px;font:16px sans-serif">three.js could not be loaded from the CDN. Check your network, or build assets/three.min.js (see three-entry.js).<br>three.js を CDN から読めませんでした。ネットを確かめるか、three-entry.js の手順で assets/three.min.js を作ってください。</p>'); }, 8000); }
 </script>
 </body></html>

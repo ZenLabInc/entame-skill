@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/mA4MeMLQfB  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a complete rules engine for Koi-Koi (the Japanese hanafuda card game): 48 cards, dealing, matching, 12 yaku (scoring hands), the koi-koi / stop decision, scoring, regional-rule switches, and 4 AI levels. No UI, no dependencies; browser and Node.
+- **Fastest start:** open `reference/example-rules.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. (a full round in text; click your cards or leave auto-play on)
+- **Main API:** `const K = KoikoiRules; const s = K.newGame({ seed, lang: 'en' })`; `K.moves(s)` → legal moves; `K.apply(s, move)`; `s.phase` is `'play' | 'pick' | 'koi' | 'end'`, `s.turn`, `s.hands`, `s.field`, `s.taken`, `s.ev` (events of the last move); `K.yaku(taken, s.opts)`; AI: `K.ai.random | greedy | normal | strong (s, K.rng(seed))`.
+- **Text / language:** Japanese by default (unchanged). `lang: 'en'` in the options makes yaku names English; card names: `K.CARDS[id].nameEn` or `K.cardName(id, 'en')`; `K.game({ lang: 'en' })` gives English names to the balance tool. Lookup tables: `K.YAKU_EN`, `K.MONTHS_EN`.
+- **Common mistakes:** always choose from `K.moves(s)` (do not build moves by hand); handle all three decision phases (`play`, `pick` when two field cards match, `koi`); state is plain data — use `K.clone(s)` before trying moves.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。 英語の名前を足した:`newGame({ lang: 'en' })` で役の名前が英語、札は `K.CARDS[id].nameEn`・`K.cardName(id, 'en')`。
+
 # koikoi-cards-rules — こいこいのルール一式
 
 花札「こいこい」の 1 局ぶんのルールを、状態と手だけで扱う部品です(約 290 行・`reference/rules.js`・`KoikoiRules`)。画面は持たないので、どんな見た目のゲームにも入れられます。Node でもブラウザでも動きます。

@@ -1,8 +1,26 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>空と光だけ</title><style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:1280px;height:720px}</style></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>空と光だけ / Sky and light only</title><style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:1280px;height:720px}</style></head><body>
 <canvas id="cv"></canvas>
-<script src="assets/three.min.js"></script>
+<!-- three.js:版を固定して CDN から読む(Node もビルドも要らない。このファイルをダブルクリックで開いても動く)。
+     ネットなしで動かす・配るとき:three-entry.js の手順で assets/three.min.js を作り、下の 2 つの <script>(importmap と module)を
+     <script src="assets/three.min.js"></script> の 1 行に置き換える。
+     English: three.js is loaded from a CDN at a pinned version (no Node, no build; double-clicking this file works).
+     To run offline / ship: build assets/three.min.js as described in three-entry.js and replace the two tags below with
+     <script src="assets/three.min.js"></script>. -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+window.THREE = Object.assign({}, THREE, { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass, BufferGeometryUtils });
+window.dispatchEvent(new Event('three-ready'));
+</script>
 <script src="sky.js"></script>
 <script>
+function startExample() {
 const W = 1280, H = 720, DPR = Math.min(2, devicePixelRatio || 1);
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('cv') }); renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, W / H, 0.4, 4000); camera.position.set(0, 2, 14); camera.lookAt(0, 2, 0);
@@ -14,4 +32,8 @@ addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'ArrowRight') 
 addEventListener('click', () => { t += 0.5; });
 let last = performance.now();
 (function loop(now) { now = now || last; const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt / 10; sky.setTime(1 + Math.sin(t) * 1); sky.update(dt); sky.render(); requestAnimationFrame(loop); })();
+}
+// three.js が読めてから始める(CDN の module は後から届く。assets/three.min.js のときはすぐ始まる)/ start once three.js is ready
+if (window.THREE) startExample(); else { addEventListener('three-ready', startExample, { once: true });
+  setTimeout(() => { if (!window.THREE) document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:0;right:0;top:40%;text-align:center;color:#fff;background:#b00020;padding:12px;font:16px sans-serif">three.js could not be loaded from the CDN. Check your network, or build assets/three.min.js (see three-entry.js).<br>three.js を CDN から読めませんでした。ネットを確かめるか、three-entry.js の手順で assets/three.min.js を作ってください。</p>'); }, 8000); }
 </script></body></html>

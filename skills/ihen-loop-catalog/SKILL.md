@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/blIXmdLG3g  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** write anomalies for spot-the-anomaly games as small data entries ("which part, what changes") that are always restored, and automatically grade how noticeable each one is by comparing renders along the walking path (too subtle / hard / normal / obvious), catching anomalies that were not restored.
+- **Fastest start:** open `reference/example-catalog.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. (2D canvas demo; with three.js, parts are Object3Ds — see the `ihen-loop-arcade` skill for a full scene.)
+- **Main API:** `IHEN.defineAnomalies([{ id, name, place, change, level, ops: [{ part, set }, { part, add }, { part, tex }, { uniform, to }, { call }] }])` → objects with `apply(ctx)` / `revert(ctx)`; `ctx = { parts, uniforms }`; `IHEN.inspect({ anomalies, ctx, views, shoot, spacing, walkSpeed })` → `[{ id, area, seconds, gradeNo 0–3, restored, ok }]`; `IHEN.drawReport(g, results, x, y, w, h, title, { lang: 'en' })`.
+- **Text / language:** anomaly names are your data (any language). Report text is Japanese by default; pass `{ lang: 'en' }` to `drawReport` (or set `IHEN.lang = 'en'`), override with `{ labels }`. English grade names: `IHEN.LEVELS_EN[gradeNo]`. `IHENARCADE.anomalies(arcade, { lang: 'en' })` returns the 29 arcade anomalies in English.
+- **Common mistakes:** `shoot(view)` must render a still image (freeze particles/flicker) and return `{ data: RGBA Uint8Array, w, h }`; a `call` op must return an undo function; grades come from the single most-different view, so judge borderline cases by eye (see the caveats in the Japanese text).
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。 これだけで動く例 `reference/example-catalog.html` を足した(three.js も `ihen-loop.js` も要らない)。点検の一覧は `IHEN.drawReport(…, { lang: 'en' })`、アーケードの異変は `IHENARCADE.anomalies(arcade, { lang: 'en' })` で英語になる。
+
 # 異変のデータと、気づきやすさの点検
 
 ## 注意(バグ多め)

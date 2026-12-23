@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Anomalies as data + noticeability check (standalone example)">異変のデータと点検(これだけで動く例)</title>
+<style>html,body{margin:0;height:100%;background:#05060c;overflow:hidden}canvas{display:block;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:0 auto}</style>
+</head><body>
+<canvas id="cv" width="1280" height="720"></canvas>
+<!-- ihen-catalog.js だけで動く例(three.js も ihen-loop.js も要らない。このファイルをダブルクリックで開ける)。
+     部品は { position, rotation, scale, visible, userData } を持つ入れ物なら何でもよい。ここでは 2D の canvas に棚を描く。
+     English: standalone example using only ihen-catalog.js (no three.js, no ihen-loop.js; just double-click this file).
+     A "part" is any object with position / rotation / scale / visible / userData. Here a shelf is drawn on a 2D canvas.
+     Language: add ?lang=en or ?lang=ja to the URL (default: browser language). -->
+<script src="ihen-catalog.js"></script>
+<script>
+'use strict';
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
+const g = document.getElementById('cv').getContext('2d');
+// ---- 部品(名前 → 入れ物)。three.js なら Object3D をそのまま入れる / parts: name → object (an Object3D in three.js) ----
+const part = (x, y, color) => ({ position: { x, y, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 }, visible: true, userData: { color } });
+const parts = { vaseA: part(150, 150, '#c96a4a'), vaseB: part(330, 150, '#4a7fc9'), book: part(520, 150, '#d9c38a'), clock: part(700, 90, '#e8e6de'), extra: part(840, 150, '#8fbf6a'), dot: part(960, 60, '#3a3f58') };
+parts.extra.visible = false;
+const ctx = { parts, uniforms: { uLight: { value: 1 } } };
+// 1 枚描く(view.x だけ横にずらして見る)/ draw one frame, panned by view.x
+function drawScene(c, w, h, view) {
+  const k = w / 640; c.save(); c.scale(k, k); c.fillStyle = '#1a1d2c'; c.fillRect(0, 0, 640, 360); c.translate(-view.x, 60);
+  const L = ctx.uniforms.uLight.value; c.globalAlpha = Math.max(0.15, Math.min(1, L));
+  c.fillStyle = '#5a4630'; c.fillRect(0, 180, 1100, 16); c.fillRect(0, 20, 1100, 10);
+  for (const n in parts) { const p = parts[n]; if (!p.visible) continue; c.save(); c.translate(p.position.x, p.position.y); c.rotate(p.rotation.z); c.scale(p.scale.x, p.scale.y); c.fillStyle = p.userData.color;
+    if (n === 'clock') { c.beginPath(); c.arc(0, 0, 34, 0, 6.283); c.fill(); c.strokeStyle = '#222'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -24); c.moveTo(0, 0); c.lineTo(16, 8); c.stroke(); }
+    else if (n === 'book') c.fillRect(-46, -8, 92, 38);
+    else if (n === 'dot') c.fillRect(-1, -1, 2, 2);
+    else { c.beginPath(); c.ellipse(0, 0, 24, 30, 0, 0, 6.283); c.fill(); c.fillRect(-9, -44, 18, 18); }
+    c.restore(); }
+  c.restore();
+}
+// ---- 異変はデータで書く(当てる → 必ず元に戻る)/ anomalies are data (apply → always restored) ----
+const anomalies = IHEN.defineAnomalies([
+  { id: 'extra-vase', name: EN ? 'One extra vase' : '花びんが 1 つ多い', place: EN ? 'right end' : '右の端', change: EN ? 'added' : '増える', level: EN ? 'Obvious' : 'すぐ分かる', ops: [{ part: 'extra', set: { visible: true } }] },
+  { id: 'vase-big', name: EN ? 'The red vase is bigger' : '赤い花びんが大きい', place: EN ? 'left' : '左', change: EN ? 'size' : '大きさ', level: EN ? 'Normal' : 'ふつう', ops: [{ part: 'vaseA', set: { 'scale.x': 1.5, 'scale.y': 1.5 } }] },
+  { id: 'book-tilt', name: EN ? 'The book is tilted' : '本が傾いている', place: EN ? 'middle' : 'まん中', change: EN ? 'direction' : '向き', level: EN ? 'Hard' : 'むずかしい', ops: [{ part: 'book', add: { 'rotation.z': 0.12 } }] },
+  { id: 'dim', name: EN ? 'The room is a little darker' : '部屋が少し暗い', place: EN ? 'everything' : '全体', change: EN ? 'light' : '光', level: EN ? 'Normal' : 'ふつう', ops: [{ uniform: 'uLight', to: 0.8 }] },
+  { id: 'dot-move', name: EN ? 'A speck moved by 1 px' : '点が 1 px 動いた', place: EN ? 'top right' : '右上', change: EN ? 'position' : '位置', level: EN ? 'Hard' : 'むずかしい', ops: [{ part: 'dot', add: { 'position.x': 1 } }] },   // わざと気づけない異変 / deliberately unnoticeable
+]);
+// ---- 点検:歩く道すじ(ここでは横に 6 か所)から描いて、普通の絵と比べる / check: render from 6 spots and compare ----
+const off = document.createElement('canvas'); off.width = 320; off.height = 180; const og = off.getContext('2d', { willReadFrequently: true });
+const views = [0, 90, 180, 270, 360, 450].map((x, i) => ({ x, p: i / 5 }));
+const shoot = v => { drawScene(og, 320, 180, v); return { data: og.getImageData(0, 0, 320, 180).data, w: 320, h: 180 }; };
+const report = IHEN.inspect({ anomalies, ctx, views, shoot, spacing: 1, walkSpeed: 1 });
+window.__report = report;
+console.log(report.map(r => r.id + ': ' + (EN ? IHEN.LEVELS_EN[r.gradeNo] : r.grade) + ' (' + r.area + '%)').join('\n'));
+// ---- 見せる:上に場面(2 秒ごとに異変を入れ替える)、下に点検の一覧 / show: scene on top (cycles anomalies), report below ----
+let t = 0, cur = -1;
+(function loop() {
+  const i = Math.floor(t / 120) % (anomalies.length + 1) - 1;
+  if (i !== cur) { if (cur >= 0) anomalies[cur].revert(ctx); if (i >= 0) anomalies[i].apply(ctx); cur = i; }
+  g.fillStyle = '#05060c'; g.fillRect(0, 0, 1280, 720);
+  g.save(); g.translate(160, 16); g.beginPath(); g.rect(0, 0, 960, 540); g.clip(); drawScene(g, 960, 540, { x: 230 + Math.sin(t * 0.01) * 220 }); g.restore();
+  g.fillStyle = '#fff'; g.font = '700 22px "Hiragino Sans","Yu Gothic",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(cur < 0 ? (EN ? 'Normal (no anomaly)' : '普通(異変なし)') : (EN ? 'Anomaly: ' : '異変:') + anomalies[cur].name, 180, 40);
+  IHEN.drawReport(g, report, 160, 400, 960, 300, null, { lang: LANG });
+  t++; requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

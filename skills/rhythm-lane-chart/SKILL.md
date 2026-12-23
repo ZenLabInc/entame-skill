@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/3oFwl3Iw0q  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** generates rhythm-game charts (4 lanes, easy / normal / hard, holds and chords, calm/climax sections) from any audio file, entirely in the browser: tempo and beat detection, onset analysis, note placement. No dependencies.
+- **Fastest start:** open `reference/example-chart.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. Press “Try with a test sound” (should report about 120 BPM) or choose an mp3/wav.
+- **Main API:** `const audio = await RhythmChart.decode(arrayBuffer)`; `const analysis = RhythmChart.analyze(RhythmChart.monoOf(audio), audio.sampleRate)` (once per song); `const chart = RhythmChart.makeChart(analysis, { difficulty: 'easy' | 'normal' | 'hard' })` → `{ notes: [{ t, lane, dur }], beats, tempo, sections }`; `RhythmChart.summary(chart)`.
+- **Text / language:** `chart.js` produces data only, no on-screen text (section kinds are the English keys `calm` / `normal` / `climax`). The example page follows `?lang=en` / `?lang=ja`.
+- **Common mistakes:** analyze once and call only `makeChart` again when the difficulty changes; drive playback from `AudioContext.currentTime`; decoding needs Web Audio (`OfflineAudioContext`) — in Node pass your own mono Float32Array to `analyze`; to play the chart in 3D use the separate `rhythm-lane-judge` skill.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。
+
 # rhythm-lane-chart — 曲のファイルから音ゲーの譜面を作る
 
 ## 注意(バグ多め)

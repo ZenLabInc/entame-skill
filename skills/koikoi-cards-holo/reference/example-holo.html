@@ -1,13 +1,22 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ホロのカードの例(トランプの手札)</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Holographic cards example (a poker hand)">ホロのカードの例(トランプの手札)</title>
 <style>html,body{margin:0;height:100%;background:#050302;overflow:hidden}#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}#ov{pointer-events:none}#tip{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#e6c06a;font:14px serif;pointer-events:none}</style>
 </head><body>
-<div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas><div id="tip">マウスで手札をなでる / クリックかスペースで役の演出</div></div>
-<!-- three.js は自分でまとめて assets/three.min.js に置く(SKILL.md の「AI の仕事」1)。cards.js はこのファイルのとなりに置く -->
-<script src="assets/three.min.js"></script>
+<div id="stage"><canvas id="cv"></canvas><canvas id="ov"></canvas><div id="tip" data-en="Move the mouse over the hand / click or press Space for the winning-hand effect">マウスで手札をなでる / クリックかスペースで役の演出</div></div>
+<!-- three.js:版を固定して CDN から読む(Node もビルドも要らない。このファイルをダブルクリックで開いても動く)。
+     ネットなしで動かす・配るとき:three-entry.js の手順で assets/three.min.js を作り、下の 2 つの <script>(importmap と module)を
+     <script src="assets/three.min.js"></script> の 1 行に置き換える。
+     English: three.js is loaded from a CDN at a pinned version (no Node, no build; double-clicking this file works).
+     To run offline / ship: build assets/three.min.js as described in three-entry.js and replace the two tags below with
+     <script src="assets/three.min.js"></script>.  Language: add ?lang=en or ?lang=ja to the URL (default: browser language). -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<script type="module">import * as THREE from 'three'; window.THREE = THREE; window.dispatchEvent(new Event('three-ready'));</script>
 <script src="cards.js"></script>
 <script>
+function startExample() {
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 // 札の表の絵を差し替える例:トランプを canvas に描く。face は絵、foil は箔の地図(R = ホロの強さ、G = 金箔の強さ)
 const SUITS = ['♠', '♥', '♦', '♣'], RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 function trumpFace(id) {
@@ -33,7 +42,7 @@ const ids = [36, 40, 44, 48, 0], hand = ids.map((id, i) => T.addCard(id, { x: -4
 for (let i = 0; i < 6; i++) T.addCard(-1, { x: -4.6, y: -0.24 + i * 0.04 + 0.24, z: -0.6, faceUp: false, yaw: i * 0.02 });
 setTimeout(() => T.layoutHand(hand, { x: 0, y: 0.7, z: 3.0, pitch: 0.95, spread: 1.2, hover: true, stagger: 6 }), 300);
 let lastMove = 0, t = 0;
-function celebrate() { if (T.fx) return; T.pointer(null); T.setCamera('yaku', { speed: 4 }); T.celebrate({ cards: hand, title: 'ロイヤル', points: 100, unit: '点', onDone: () => T.setCamera({ pos: [0, 4.6, 8.6], look: [0, 0.9, 1.6], fov: 34 }) }); }
+function celebrate() { if (T.fx) return; T.pointer(null); T.setCamera('yaku', { speed: 4 }); T.celebrate({ cards: hand, title: EN ? 'ROYAL' : 'ロイヤル', points: 100, unit: EN ? 'pts' : '点', onDone: () => T.setCamera({ pos: [0, 4.6, 8.6], look: [0, 0.9, 1.6], fov: 34 }) }); }
 cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(); T.pointer((e.clientX - r.left) / r.width * 1280, (e.clientY - r.top) / r.height * 720); lastMove = t; });
 cv.addEventListener('click', celebrate); addEventListener('keydown', e => { if (e.code === 'Space') celebrate(); });
 const fit = () => { document.getElementById('stage').style.transform = 'scale(' + Math.min(innerWidth / 1280, innerHeight / 720) + ')'; }; fit(); addEventListener('resize', fit);
@@ -43,5 +52,9 @@ const fit = () => { document.getElementById('stage').style.transform = 'scale(' 
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, 1280, 720); T.drawOverlay(g);
   requestAnimationFrame(loop);
 })();
+}
+// three.js が読めてから始める(CDN の module は後から届く。assets/three.min.js のときはすぐ始まる)/ start once three.js is ready
+if (window.THREE) startExample(); else { addEventListener('three-ready', startExample, { once: true });
+  setTimeout(() => { if (!window.THREE) document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:0;right:0;top:40%;text-align:center;color:#fff;background:#b00020;padding:12px;font:16px sans-serif">three.js could not be loaded from the CDN. Check your network, or build assets/three.min.js (see three-entry.js).<br>three.js を CDN から読めませんでした。ネットを確かめるか、three-entry.js の手順で assets/three.min.js を作ってください。</p>'); }, 8000); }
 </script>
 </body></html>

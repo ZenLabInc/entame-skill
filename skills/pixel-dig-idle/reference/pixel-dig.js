@@ -1,21 +1,26 @@
 // pixel-dig.js — 絵 1 枚をピクセルの壁にして、跳ねる玉で掘り崩す放置ゲームの部品
 // 使い方:const game = new PixelDig({ image, size: 1000, seed: 7 }); 毎フレーム game.update(); game.draw(ctx, x, y, w);
 // 外から読み込むものはない。ブラウザのフロントだけで動く。
+// English: new PixelDig({ image, size: 1000, seed: 7, lang: 'en' }); call game.update() and game.draw(ctx, x, y, w) every frame. No dependencies.
 (function (root) {
   'use strict';
   // 決まった乱数(同じ seed なら同じ崩れ方。録画や試しで同じ結果を出すため)
   function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 1 | s) + 0x6D2B79F5 | 0, ((s ^ (s >>> 7)) >>> 0) / 4294967296)); }
 
   const KINDS = {
-    ball:  { name: '玉を増やす', base: 200,   grow: 1.36, max: 40 },
-    power: { name: '掘る力',     base: 1500,  grow: 2.0,  max: 6 },
-    speed: { name: '速さ',       base: 900,   grow: 1.8,  max: 6 },
-    big:   { name: '大玉',       base: 60000, grow: 3,    max: 3 },
+    ball:  { name: '玉を増やす', nameEn: 'More balls', base: 200,   grow: 1.36, max: 40 },
+    power: { name: '掘る力',     nameEn: 'Dig power',  base: 1500,  grow: 2.0,  max: 6 },
+    speed: { name: '速さ',       nameEn: 'Speed',      base: 900,   grow: 1.8,  max: 6 },
+    big:   { name: '大玉',       nameEn: 'Big ball',   base: 60000, grow: 3,    max: 3 },
   };
+  // 画面に出る文字。new PixelDig({ lang: 'en' }) で英語、labels: { gold: '…' } で差し替え(既定は日本語)。強化の名前は PixelDig.kindName(k, lang)
+  // English: new PixelDig({ lang: 'en' }) for English text; override with labels: { gold: '…' }. Upgrade names: PixelDig.kindName(kind, 'en').
+  const LABELS = { ja: { gold: '★ 星のかけら +' }, en: { gold: '★ Star shard +' } };
 
   function PixelDig(opt) {
     const W = opt.width || opt.size || 1000, H = opt.height || opt.size || 1000;
     this.W = W; this.H = H; this.rand = rng(opt.seed || 7);
+    this.lang = opt.lang || 'ja'; this.labels = Object.assign({}, LABELS[this.lang] || LABELS.ja, opt.labels || {});
     // 壁(1 ピクセル = 1 マス)。絵を縦横に合わせて描き、色を取り出す
     this.wall = document.createElement('canvas'); this.wall.width = W; this.wall.height = H;
     this.wg = this.wall.getContext('2d', { willReadFrequently: true });
@@ -55,7 +60,8 @@
     this.ballHue = opt.ballHue;           // 玉の色(色相 0〜360。0 で赤、200 で水色)。関数 (big) => 色相 でもよい
     this.addBall(false);
   }
-  PixelDig.KINDS = KINDS;
+  PixelDig.KINDS = KINDS; PixelDig.LABELS = LABELS;
+  PixelDig.kindName = function (k, lang) { return lang === 'en' ? KINDS[k].nameEn : KINDS[k].name; };
 
   // 絵がないときの代わり:色の帯と丸の模様
   PixelDig.pattern = function (g, W, H, rand) {
@@ -124,7 +130,7 @@
     this.coins += bonus; this.earned += bonus; this.flash = 1; this.shake = 14;
     for (let k = 0; k < 2; k++) this.rings.push({ x: this.gold.x, y: this.gold.y, r: 0, t: 34, t0: 34, d: k * 7 });
     for (let k = 0; k < 160; k++) { const a = this.rand() * 6.283, s = 2 + this.rand() * 9; const kind = this.rand(); this.parts.push({ x: this.gold.x, y: this.gold.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, c: `hsl(${38 + this.rand() * 24},100%,${62 + this.rand() * 30}%)`, z: kind < 0.3 ? 5 + this.rand() * 6 : 1.5 + this.rand() * 3, t: 60 + this.rand() * 70, rot: this.rand() * 6, glow: 1, star: kind < 0.3, round: kind > 0.7 }); }
-    this.texts.push({ x: Math.min(this.W - 260, Math.max(260, this.gold.x)), y: Math.max(90, this.gold.y + 70), s: '★ 星のかけら +' + bonus.toLocaleString('en-US'), t: 150, big: 1 });
+    this.texts.push({ x: Math.min(this.W - 260, Math.max(260, this.gold.x)), y: Math.max(90, this.gold.y + 70), s: this.labels.gold + bonus.toLocaleString('en-US'), t: 150, big: 1 });
     this.emit({ type: 'gold', x: this.gold.x, y: this.gold.y, bonus });
   };
 

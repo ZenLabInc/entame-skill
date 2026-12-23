@@ -1,21 +1,28 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>自己対戦でバランスを見る例(小さなカードゲーム)</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Balance check by self-play (a tiny card game)">自己対戦でバランスを見る例(小さなカードゲーム)</title>
 <style>body{margin:0;background:#0d0907;color:#f4ead2;font:15px/1.6 "Hiragino Mincho ProN","Yu Mincho",serif}main{max-width:980px;margin:0 auto;padding:22px}h1{font-size:22px;color:#e6c06a;margin:0 0 4px}canvas{width:100%;max-width:940px;height:auto;background:#150f0c;border:1px solid #5a4520;border-radius:4px}table{border-collapse:collapse;margin:10px 0}td,th{border-bottom:1px solid #3a2c16;padding:3px 12px;text-align:left}th{color:#e6c06a;font-weight:600}.dim{opacity:.5}.best{background:#3a2c10}button{font:inherit;background:#2a1a10;color:#f4ead2;border:1px solid #8a6a2a;border-radius:3px;padding:4px 14px;cursor:pointer}#big{font-size:44px;color:#ffe9b0}</style>
 </head><body><main>
-<h1>自己対戦 1,000 戦:先手はどれだけ有利か</h1>
-<div>例のゲーム「三すくみの 9 枚」(下の説明)を AI 同士で戦わせ、先手の勝率・技の出やすさ・札の効き方を数え、直す案をためします。<button id="again">もう一度(seed を変える)</button></div>
+<h1 data-en="1,000 self-play games: how much does going first help?">自己対戦 1,000 戦:先手はどれだけ有利か</h1>
+<div><span data-en="The sample game “Nine Cards” (described in the code below) is played AI vs AI; we count the first-player win rate, how often each combo happens and how much each card matters, then try rule changes. ">例のゲーム「三すくみの 9 枚」(下の説明)を AI 同士で戦わせ、先手の勝率・技の出やすさ・札の効き方を数え、直す案をためします。</span><button id="again" data-en="Run again (new seed)">もう一度(seed を変える)</button></div>
 <div id="big">—</div>
 <canvas id="cv" width="1880" height="420"></canvas>
 <div id="out"></div>
 </main>
+<!-- balance.js だけで動く(このファイルをダブルクリックで開ける)。言葉は URL に ?lang=en か ?lang=ja(既定はブラウザの言葉)
+     English: runs with balance.js alone (just double-click this file). Language: add ?lang=en or ?lang=ja (default: browser language). -->
 <script src="balance.js"></script>
 <script>
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
+CardBalance.lang = LANG;   // balance.js が出す文字(「(いまのルール)」など)の言葉 / language of the text balance.js itself produces
 // ---- 例のゲーム(ルールとの口の書き方の見本。自分のゲームに置きかえる)----
+// English: the sample game. 18 cards (1–9 twice), 5 cards each. The leader plays a card, the other answers; the higher card scores 1 point,
+// but a 1 beats a 9 ("upset"). On a tie the leader wins (tieToLead). After 5 tricks the higher score wins. Replace this object with your own game.
 // 札は 1〜9 が 2 組(18 枚)。手札 5 枚ずつ。先手から 1 枚ずつ出し、後手はそれを見てから出す。大きいほうが 1 点。ただし 1 は 9 に勝つ(下克上)。
 // 同じ数なら先に出した側の勝ち(tieToLead)。5 回出して点の多いほうの勝ち。
 const Mini = {
-  name: '三すくみの 9 枚',
+  name: EN ? 'Nine Cards' : '三すくみの 9 枚',
   init(rng, o) { const d = []; for (let i = 1; i <= 9; i++) d.push(i, i); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
     return { o: Object.assign({ tieToLead: true, gekokujo: true, bonus7: 0 }, o), hands: [d.slice(0, 5), d.slice(5, 10)], lead: 0, turn: 0, table: null, score: [0, 0], combos: [], played: [[], []] }; },
   current: s => s.turn,
@@ -23,15 +30,16 @@ const Mini = {
   apply(s, card) { const p = s.turn; s.hands[p].splice(s.hands[p].indexOf(card), 1); s.played[p].push(card);
     if (s.table == null) { s.table = card; s.turn = 1 - p; return; }
     const a = s.table, b = card, lead = 1 - p; let w;
-    if (s.o.gekokujo && a === 1 && b === 9) { w = lead; s.combos.push({ name: '下克上', player: lead, points: 1 }); }
-    else if (s.o.gekokujo && b === 1 && a === 9) { w = p; s.combos.push({ name: '下克上', player: p, points: 1 }); }
-    else if (a === b) { w = s.o.tieToLead ? lead : p; s.combos.push({ name: '同じ数', player: w, points: 1 }); }
+    if (s.o.gekokujo && a === 1 && b === 9) { w = lead; s.combos.push({ name: EN ? 'Upset (1 beats 9)' : '下克上', player: lead, points: 1 }); }
+    else if (s.o.gekokujo && b === 1 && a === 9) { w = p; s.combos.push({ name: EN ? 'Upset (1 beats 9)' : '下克上', player: p, points: 1 }); }
+    else if (a === b) { w = s.o.tieToLead ? lead : p; s.combos.push({ name: EN ? 'Tie' : '同じ数', player: w, points: 1 }); }
     else w = a > b ? lead : p;
     s.score[w] += 1 + ((w === lead ? a : b) === 7 ? s.o.bonus7 : 0); s.table = null; s.lead = w; s.turn = w; },
   done: s => s.hands[0].length === 0 && s.hands[1].length === 0 && s.table == null,
   result: s => ({ winner: s.score[0] > s.score[1] ? 0 : s.score[1] > s.score[0] ? 1 : -1, scores: s.score.slice(), combos: s.combos, tags: s.played }),
-  tagName: t => t + ' の札',
-  knobs: [{ key: 'tieToLead', label: '同じ数は後から出した側の勝ち', values: [false] }, { key: 'gekokujo', label: '下克上(1 が 9 に勝つ)をなくす', values: [false] }, { key: 'bonus7', label: '7 で勝つと +1 点', values: [1] }]
+  tagName: t => EN ? 'Card ' + t : t + ' の札',
+  knobs: EN ? [{ key: 'tieToLead', label: 'Ties go to the second card', values: [false] }, { key: 'gekokujo', label: 'Remove the upset (1 beats 9)', values: [false] }, { key: 'bonus7', label: '+1 point for winning with a 7', values: [1] }]
+    : [{ key: 'tieToLead', label: '同じ数は後から出した側の勝ち', values: [false] }, { key: 'gekokujo', label: '下克上(1 が 9 に勝つ)をなくす', values: [false] }, { key: 'bonus7', label: '7 で勝つと +1 点', values: [1] }]
 };
 // AI:先に出すときは中くらいの札、後から出すときは「勝てるいちばん小さい札」、勝てなければいちばん小さい札
 function ai(s, rng) { const h = s.hands[s.turn].slice().sort((a, b) => a - b); if (s.table == null) return h[Math.floor(h.length / 2)]; const win = h.filter(c => c > s.table || (s.o.gekokujo && c === 1 && s.table === 9)); return win.length ? win[0] : h[0]; }
@@ -48,18 +56,19 @@ function chart(st) {
 function table(head, rows, cls) { return '<table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map((r, i) => '<tr class="' + (cls ? cls(i) : '') + '">' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</table>'; }
 function show() {
   const st = run.stats, P = CardBalance.pct; let h = '';
-  h += table(['先手の勝ち', '後手の勝ち', '引き分け', '平均の点(先手 / 後手)', 'かかった時間'], [[st.wins[0], st.wins[1], st.draws, st.avgScore[0].toFixed(2) + ' / ' + st.avgScore[1].toFixed(2), (st.ms / 1000).toFixed(2) + ' 秒']]);
-  h += table(['技', '出やすさ', '平均の点', '先手 / 後手'], CardBalance.comboRows(st).map(r => [r.name, P(r.rate), r.avgPoints.toFixed(2), r.first + ' / ' + r.second]));
-  const tr = CardBalance.tagRows(st, Mini); h += table(['札(効く順)', '持った側の勝率', '出た回数'], tr.map(r => [r.name, P(r.winRate), r.held]));
-  if (sug) { const res = sug.result; h += '<h3>直す案(同じ配りで 1,000 戦ずつ。50% に近い順)' + (sug.done ? '' : ' … ' + Math.round(sug.progress * 100) + '%') + '</h3>';
-    if (res.base) h += table(['案', '先手の勝率', '変化', '誤差より大きい変化か'], [[res.base.label, P(res.base.rate) + ' ±' + P(res.base.stats.ci95), '—', '—']].concat(res.candidates.slice().sort((a, b) => a.miss - b.miss).map(c => [c.label, P(c.rate), (c.delta >= 0 ? '+' : '') + P(c.delta), c.significant ? 'はい' : 'いいえ(たまたまかも)'])), i => i === 1 && sug.done && res.best ? 'best' : ''); }
+  h += table(EN ? ['First wins', 'Second wins', 'Draws', 'Avg score (first / second)', 'Time'] : ['先手の勝ち', '後手の勝ち', '引き分け', '平均の点(先手 / 後手)', 'かかった時間'], [[st.wins[0], st.wins[1], st.draws, st.avgScore[0].toFixed(2) + ' / ' + st.avgScore[1].toFixed(2), (st.ms / 1000).toFixed(2) + (EN ? ' s' : ' 秒')]]);
+  h += table(EN ? ['Combo', 'Frequency', 'Avg points', 'First / second'] : ['技', '出やすさ', '平均の点', '先手 / 後手'], CardBalance.comboRows(st).map(r => [r.name, P(r.rate), r.avgPoints.toFixed(2), r.first + ' / ' + r.second]));
+  const tr = CardBalance.tagRows(st, Mini); h += table(EN ? ['Card (most impactful first)', 'Win rate of the holder', 'Times played'] : ['札(効く順)', '持った側の勝率', '出た回数'], tr.map(r => [r.name, P(r.winRate), r.held]));
+  if (sug) { const res = sug.result; h += '<h3>' + (EN ? 'Rule changes to try (1,000 games each on the same deals; closest to 50% first)' : '直す案(同じ配りで 1,000 戦ずつ。50% に近い順)') + (sug.done ? '' : ' … ' + Math.round(sug.progress * 100) + '%') + '</h3>';
+    if (res.base) h += table(EN ? ['Change', 'First-player win rate', 'Delta', 'Beyond the error margin?'] : ['案', '先手の勝率', '変化', '誤差より大きい変化か'], [[res.base.label, P(res.base.rate) + ' ±' + P(res.base.stats.ci95), '—', '—']].concat(res.candidates.slice().sort((a, b) => a.miss - b.miss).map(c => [c.label, P(c.rate), (c.delta >= 0 ? '+' : '') + P(c.delta), c.significant ? (EN ? 'yes' : 'はい') : (EN ? 'no (could be chance)' : 'いいえ(たまたまかも)')])), i => i === 1 && sug.done && res.best ? 'best' : ''); }
   out.innerHTML = h;
 }
 (function loop() {
-  if (phase === 'run') { run.step(8); const st = run.stats; big.textContent = '先手の勝率 ' + CardBalance.pct(st.firstWinRate) + ' ±' + CardBalance.pct(st.ci95) + '(' + st.played + ' / 1000 戦)'; chart(st); show(); if (run.done) { phase = 'suggest'; sug = CardBalance.suggester({ game: Mini, agents: [ai, ai], n: 1000, seed }); } }
+  if (phase === 'run') { run.step(8); const st = run.stats; big.textContent = EN ? 'First-player win rate ' + CardBalance.pct(st.firstWinRate) + ' ±' + CardBalance.pct(st.ci95) + ' (' + st.played + ' / 1000 games)' : '先手の勝率 ' + CardBalance.pct(st.firstWinRate) + ' ±' + CardBalance.pct(st.ci95) + '(' + st.played + ' / 1000 戦)'; chart(st); show(); if (run.done) { phase = 'suggest'; sug = CardBalance.suggester({ game: Mini, agents: [ai, ai], n: 1000, seed }); } }
   else if (phase === 'suggest') { sug.step(60); show(); if (sug.done) phase = 'done'; }
   requestAnimationFrame(loop);
 })();
+window.__state = () => ({ phase, rate: run.stats.firstWinRate, played: run.stats.played, best: sug && sug.result.best && sug.result.best.label, cands: sug ? sug.result.candidates.map(c => c.label + ':' + c.rate.toFixed(4)) : [] });
 document.getElementById('again').onclick = () => { seed++; start(); }; addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { seed++; start(); } });
 start();
 </script>

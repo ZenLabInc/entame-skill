@@ -1,15 +1,19 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><title>曲から譜面を作る(試すページ)</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title data-en="Generate a rhythm chart from a song (try-it page)">曲から譜面を作る(試すページ)</title>
 <style>body{margin:0;background:#0b1020;color:#e8ebff;font-family:sans-serif}main{max-width:960px;margin:0 auto;padding:24px}button,select,input{font:inherit;margin-right:8px}canvas{display:block;width:100%;background:#111936;border-radius:8px;margin-top:12px}pre{white-space:pre-wrap;font-size:13px;color:#b9c0f0}</style></head>
 <body><main>
-<h1>曲から譜面を作る</h1>
-<p>音声ファイル(mp3・wav など)を選ぶと、ブラウザの中だけで解析して 4 レーンの譜面を作ります。ファイルがなければ「テストの音で試す」を押してください。</p>
-<input id="file" type="file" accept="audio/*"><button id="test">テストの音で試す(120 BPM)</button>
-<select id="diff"><option>easy</option><option selected>normal</option><option>hard</option></select><button id="play" disabled>再生</button><button id="save" disabled>譜面を保存(JSON)</button>
-<canvas id="cv" width="1920" height="640"></canvas><pre id="out">まだ解析していません</pre>
+<h1 data-en="Generate a rhythm chart from a song">曲から譜面を作る</h1>
+<p data-en="Choose an audio file (mp3, wav, …) and it is analyzed entirely in your browser into a 4-lane chart. No file at hand? Press “Try with a test sound”.">音声ファイル(mp3・wav など)を選ぶと、ブラウザの中だけで解析して 4 レーンの譜面を作ります。ファイルがなければ「テストの音で試す」を押してください。</p>
+<input id="file" type="file" accept="audio/*"><button id="test" data-en="Try with a test sound (120 BPM)">テストの音で試す(120 BPM)</button>
+<select id="diff"><option>easy</option><option selected>normal</option><option>hard</option></select><button id="play" disabled data-en="Play">再生</button><button id="save" disabled data-en="Save chart (JSON)">譜面を保存(JSON)</button>
+<canvas id="cv" width="1920" height="640"></canvas><pre id="out" data-en="Not analyzed yet">まだ解析していません</pre>
 </main>
+<!-- chart.js だけで動く(このファイルをダブルクリックで開ける)。言葉は URL に ?lang=en か ?lang=ja(既定はブラウザの言葉)
+     English: runs with chart.js alone (just double-click this file). Language: add ?lang=en or ?lang=ja (default: browser language). -->
 <script src="chart.js"></script>
 <script>
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 // chart.js(rhythm-lane-chart)の使い方の例。2D の 4 キーの音ゲーの形で、できた譜面を流して見せる
 const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d');
 let audio = null, analysis = null, chart = null, actx = null, startAt = 0, playing = false;
@@ -21,7 +25,8 @@ async function load(audioBuffer) {
 function build(ms) {
   chart = RhythmChart.makeChart(analysis, { difficulty: $('diff').value });
   const s = RhythmChart.summary(chart);
-  $('out').textContent = `テンポ ${chart.tempo.map(t => t.bpm).join(' → ')} BPM / 拍 ${chart.beats.length} / ノーツ ${s.notes}(長押し ${s.holds}・同時押し ${s.chords})/ レーンごと ${s.perLane.join('・')}\n区間 ${s.sections.join(' / ')}` + (ms ? `\n解析 ${(ms / 1000).toFixed(2)} 秒` : '');
+  $('out').textContent = EN ? `Tempo ${chart.tempo.map(t => t.bpm).join(' → ')} BPM / beats ${chart.beats.length} / notes ${s.notes} (holds ${s.holds}, chords ${s.chords}) / per lane ${s.perLane.join(', ')}\nSections ${s.sections.join(' / ')}` + (ms ? `\nAnalyzed in ${(ms / 1000).toFixed(2)} s` : '')
+    : `テンポ ${chart.tempo.map(t => t.bpm).join(' → ')} BPM / 拍 ${chart.beats.length} / ノーツ ${s.notes}(長押し ${s.holds}・同時押し ${s.chords})/ レーンごと ${s.perLane.join('・')}\n区間 ${s.sections.join(' / ')}` + (ms ? `\n解析 ${(ms / 1000).toFixed(2)} 秒` : '');
   $('play').disabled = $('save').disabled = false; draw(0);
 }
 $('file').onchange = async e => { const f = e.target.files[0]; if (f) load(await RhythmChart.decode(await f.arrayBuffer())); };

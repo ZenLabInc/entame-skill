@@ -1,13 +1,17 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>会話の窓だけ</title><style>html,body{margin:0;height:100%;background:#000}#stage{position:relative;width:1280px;height:720px;overflow:hidden}canvas{display:block}</style></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title data-en="Dialogue box only">会話の窓だけ</title><style>html,body{margin:0;height:100%;background:#000}#stage{position:relative;width:1280px;height:720px;overflow:hidden}canvas{display:block}</style></head><body>
 <div id="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+<!-- novel.js だけで動く(three.js なし。このファイルをダブルクリックで開ける)。言葉は URL に ?lang=en か ?lang=ja(既定はブラウザの言葉)
+     English: runs with novel.js alone (no three.js; just double-click this file). Language: add ?lang=en or ?lang=ja (default: browser language). -->
 <script src="novel.js"></script>
 <script>
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 // 3D がなくても動く:カメラの代わりに、位置と向きを受け取る入れ物を渡す(ここでは 2D の絵を少しずらすのに使う)
 const g = document.getElementById('cv').getContext('2d');
 const cam = { position: { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, lookAt() {}, fov: 50, updateProjectionMatrix() {} };
 const shots = { a: { pos: [0, 0, 0], look: [0, 0, -1], move: [-40, 0, 0], sec: 12 }, b: { pos: [200, 0, 0], look: [0, 0, -1], move: [0, -20, 0], sec: 12 } };
 const novel = JSB.createNovel(document.getElementById('stage'), cam, { shots });
-const lines = [['ユイ', '……もう、こんな時間か。'], ['ユイ', 'また明日、この踏切で。']]; let n = 1;
+const lines = EN ? [['Yui', '…Is it already this late?'], ['Yui', 'See you tomorrow, at this crossing.']] : [['ユイ', '……もう、こんな時間か。'], ['ユイ', 'また明日、この踏切で。']]; let n = 1;
 novel.cut('a'); novel.say(lines[0][0], lines[0][1]);
 // 進める操作:暗転のあいだは何もしない。文字のとちゅうなら全部出す。出終わっていたら、窓をしまって暗転し、明るくなってから次の台詞
 const next = () => { if (novel.fading) return; if (novel.typing) { novel.skip(); return; } const l = lines[n % 2], to = n % 2 ? 'b' : 'a'; n++; novel.hide(); novel.cut(to, { fade: 0.4, onDone: () => novel.say(l[0], l[1]) }); };

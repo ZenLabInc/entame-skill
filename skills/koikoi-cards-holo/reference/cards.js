@@ -3,6 +3,8 @@
 // 役ができた瞬間の演出(一瞬の止め・札が並ぶ・役名と得点の数え上げ・金の粒・画面の揺れ)・後処理(にじみ・色・周辺減光・粒)
 // 札の表の絵は face(id) → canvas か { face, foil } で差し替えられる(花札でもトランプでも)。
 // 使い方: const T = CardHolo.create(THREE, { canvas, width: 1280, height: 720, face: id => HanafudaArt.face(id) });
+// 画面の文字は celebrate({ title, sub, unit }) で渡したものだけ。点の単位の既定は '文'(create の unit で変える。lang: 'en' なら 'pts')
+// English: the only on-screen text is what you pass to celebrate({ title, sub, unit }). Default score unit is '文'; set create({ unit: 'pts' }) or { lang: 'en' }.
 //         const c = T.addCard(3, { x: 0, z: 0 }); c.to({ x: 2, z: 1 }); 毎フレーム T.update(1/60); T.render();
 (function (root) {
   'use strict';
@@ -394,7 +396,9 @@
       var out = Math.max(0, (f - (fx.hold - 14)) / 14), al = 1 - out, title = p.title || '', n = title.length, size = Math.min(104, 640 / Math.max(3, n)), cx = W / 2, cy = H * 0.17;
       var font = o.font || '"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';
       g.save(); g.globalAlpha = al;
-      var ptsW = p.points != null ? 150 : 0, full = n * size * 1.1 + 110 + ptsW, bh = size * 1.3, x0 = cx - full / 2;
+      // 点の単位。'pts' のように 1 字より長い単位は、そのぶん帯を広げ、数字を左へ寄せる('文' など 1 字なら前と同じ)
+      var unit = p.unit || o.unit || (o.lang === 'en' ? 'pts' : '文'); g.font = '700 24px ' + font; var unitW = Math.max(24, g.measureText(unit).width);
+      var ptsW = p.points != null ? 150 + (unitW - 24) : 0, full = n * size * 1.1 + 110 + ptsW, bh = size * 1.3, x0 = cx - full / 2;
       brush(g, x0, cy, full, bh, 'rgba(14,10,8,0.94)', f / 12, 11 + n, 170);
       cx = x0 + 60 + n * size * 0.55;
       // 役名:金箔の 1 色。1 字ずつ、上からすっと置く
@@ -410,8 +414,8 @@
       if (p.points != null && fx.count > 0) {
         var bump = fx.count >= p.points ? 1 + 0.2 * Math.max(0, 1 - (f - 60) / 10) : 1;
         g.save(); g.translate(x0 + full - 34, cy + 6); g.scale(bump, bump); g.textAlign = 'right';
-        g.font = '700 24px ' + font; g.fillStyle = '#e6c06a'; g.fillText(p.unit || '文', 0, 12);
-        g.font = '900 62px ' + font; g.fillStyle = '#f4ead2'; g.fillText('+' + fx.count, -30, 0);
+        g.font = '700 24px ' + font; g.fillStyle = '#e6c06a'; g.fillText(unit, 0, 12);
+        g.font = '900 62px ' + font; g.fillStyle = '#f4ead2'; g.fillText('+' + fx.count, -(unitW + 6), 0);
         g.restore();
       }
       g.restore();

@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/jiX9eLt4vF  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** the gacha drawing logic only (no visuals, no dependencies): drop-rate table, pickup share, pity (guaranteed after N pulls), seeded RNG, save/load, and a self-test that pulls 10,000+ times and compares shown vs. actual rates. Works in browsers and Node.
+- **Fastest start:** open `reference/example.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. With Node: `node example-check.mjs en` (exit code 0 = all checks passed).
+- **Main API:** `const gacha = GachaRates.create({ seed, rarities: [{ id, label, rate }], pool: [{ id, name, rarity, pickup, weight }], pickupShare, pity: { rarity, count }, lang })`; `gacha.draw()`, `gacha.drawMulti(10)` → `{ item, rarity, pity, isNew }`; `gacha.table()` (the numbers to show players); `gacha.pityLeft()`; `gacha.verify(n)` / `gacha.verifyText(n)`; `gacha.save()` / `gacha.load(json)`.
+- **Text / language:** names and labels are your own data. The only built-in text is `verifyText()`: Japanese by default, English with `create({ lang: 'en' })` or `verifyText(n, { lang: 'en' })`. Error messages are English + Japanese.
+- **Common mistakes:** `rarities` must be listed rarest first and `rate` must sum to 1 (otherwise `create` throws); every rarity with a rate needs at least one item in `pool`; show players `table()` (same numbers the roller uses), not hand-written percentages; with pity the real top-rarity rate is higher than the base rate — `table().rarities[].effective` has it.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。 ブラウザで開く例 `reference/example.html` を足した(表・引く・点検)。Node の例は `node example-check.mjs en` で英語になる。
+
 # ガチャの抽選(提供割合・ピックアップ・天井・自己点検)
 
 ガチャの「中身を決める」部分だけの部品です。見た目には依らない素の JavaScript(ブラウザでも Node でも動く。ライブラリなし)。

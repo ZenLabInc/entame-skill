@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/5ISixb1TTZ  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a visual-novel dialogue box (name tag, typewriter text, next marker) plus a slowly drifting background camera with fade cuts between named shots. Plain DOM + CSS; works with or without three.js.
+- **Fastest start:** open `reference/example-novel-only.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. Click or press a key to advance.
+- **Main API:** `const novel = JSB.createNovel(stageElement, camera, { shots, charsPerSec })` (`shots`: `{ name: { pos, look, move, sec, fov } }`; `camera` is a three.js camera or any object with `position.set`, `lookAt`, `fov`, `updateProjectionMatrix`); `novel.cut(name, { fade, onDone })`; `novel.say(speaker, text)`; `novel.skip()`; `novel.hide()`; flags `novel.typing`, `novel.fading`; every frame `novel.update(dt)`.
+- **Text / language:** no built-in strings — speaker names and lines are whatever you pass to `say()`, in any language (English wraps on spaces). Fonts are set in the CSS at the top of `novel.js`.
+- **Common mistakes:** on click: ignore input while `novel.fading`, call `skip()` while `novel.typing`, otherwise advance (the example shows this order); the stage element must be `position: relative` with a fixed size; call `update(dt)` every frame or the text never types out.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。
+
 # 会話の窓と、動く背景のカメラ
 
 ## 注意(バグ多め)

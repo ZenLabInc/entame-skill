@@ -669,12 +669,13 @@
     }
     // おすすめの構図(eye = 地面からの目の高さ、look = 見る先)
     const shots = {
-      meadow: { label: '草原', pos: [3.4, 27], eye: 1.5, look: [-1.5, 5.2, -22], fov: 50, move: [-0.5, 0, -3.5] },
-      lookup: { label: '見上げる', pos: [-1, 13], eye: 0.9, look: [-2.5, 9.5, -15], fov: 50, move: [0.4, 0, -1.2] },
-      vista: { label: '見下ろす', pos: [36, 30], eye: 14, look: [-30, 0, -112], fov: 46, move: [-2.5, 0.4, -3] },
-      tower: { label: '塔', pos: [8, -9], eye: 1.5, look: [13.5, 8.6, -35], fov: 54, move: [0.8, 0, -1.4] },
-      evening: { label: '夕方の道', pos: [-7, 19], eye: 1.45, look: [9, 5.6, -30], fov: 48, move: [0.8, 0, -2.5] }
+      meadow: { label: '草原', labelEn: 'Meadow', pos: [3.4, 27], eye: 1.5, look: [-1.5, 5.2, -22], fov: 50, move: [-0.5, 0, -3.5] },
+      lookup: { label: '見上げる', labelEn: 'Look up', pos: [-1, 13], eye: 0.9, look: [-2.5, 9.5, -15], fov: 50, move: [0.4, 0, -1.2] },
+      vista: { label: '見下ろす', labelEn: 'Vista', pos: [36, 30], eye: 14, look: [-30, 0, -112], fov: 46, move: [-2.5, 0.4, -3] },
+      tower: { label: '塔', labelEn: 'Tower', pos: [8, -9], eye: 1.5, look: [13.5, 8.6, -35], fov: 54, move: [0.8, 0, -1.4] },
+      evening: { label: '夕方の道', labelEn: 'Evening path', pos: [-7, 19], eye: 1.45, look: [9, 5.6, -30], fov: 48, move: [0.8, 0, -2.5] }
     };
+    if (opt.lang === 'en') for (const k in shots) shots[k].label = shots[k].labelEn;   // createField(THREE, scene, { lang: 'en' }):構図の名前を英語に / English shot labels
     return { group, ground, hero, tower, water, petals, grassMeshes, curve, height, pathDist, update, shots, places: { tree: TREE, tower: TOWER, lake: LAKE }, shadowBox: { center: [0, 0, -8], size: 170, depth: 520 } };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/iyzPTw31qj  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a windy grassland RPG field for three.js: about 190,000 grass blades swaying in the wind, flowers, a big tree, forest, tower, lake, mountains and a path, generated in code with no image files, plus ready-made camera shots.
+- **Fastest start:** open `reference/example-field-only.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). Add `?lang=en` for English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-field-only.html`.
+- **Main API:** `const field = ATF.createField(THREE, scene, { seed, grass, trees, tower, lake, lang })`; every frame `field.update(dt, camera)`; `field.height(x, z)` (ground height, for placing characters); `field.shots.meadow | lookup | vista | tower | evening` → `{ label, pos, eye, look, fov, move }`; wind: `ATF.getShared(THREE).uAtfWind.value = 0..1`.
+- **Text / language:** the only strings are the camera-shot labels: Japanese by default, English with `createField(THREE, scene, { lang: 'en' })` (or read `shots[name].labelEn`).
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** the field brings no lights — add a sun (DirectionalLight with shadows) and a HemisphereLight, or use the `anime-toon-field-sky` skill; lower `grass` on weak GPUs; camera `far` should be about 4000; three.js core only.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。
+
 # 草原のフィールド(風になびく草・花・木・塔・山)
 
 ## 注意(バグ多め)
@@ -41,9 +54,9 @@ three.js の場面に、RPG のフィールドの情景を 1 つ置きます。�
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない)。本体だけでよい。
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる)。本体だけでよい。
    - ゲームがすでに three.js を使っているなら、それをそのまま使う
-   - まだなく、`file://` で開けるページにしたいとき:`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。まとめ終わったら、`node_modules`・`package.json`・`package-lock.json`・`three-entry.js` は配るときに要らない
+   - まだなく、`file://` で開けるページにしたいとき:`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。まとめ終わったら、`node_modules`・`package.json`・`package-lock.json`・`three-entry.js` は配るときに要らない
 2. `reference/field.js` をゲームのフォルダに写し、three.js のあとに `<script src="field.js"></script>` で読む(`window.ATF` に入る)。
 3. 場面を作ったあとに、次のように置く。
 

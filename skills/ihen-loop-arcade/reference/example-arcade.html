@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>異変探し:夜のアーケード</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Spot the anomaly: night arcade">異変探し:夜のアーケード</title>
 <style>
 html,body{margin:0;height:100%;background:#05060c;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;background:#000}
@@ -8,14 +8,36 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden}
 #hud{pointer-events:none}
 </style></head><body>
 <div id="stage"><canvas id="cv"></canvas><canvas id="hud"></canvas></div>
-<!-- 歩ける夜のアーケード+異変+点検(I キー)。同じフォルダに ihen-loop.js・ihen-catalog.js・arcade.js・arcade-anomalies.js と assets/three.min.js を置く -->
-<script src="assets/three.min.js"></script>
+<!-- 歩ける夜のアーケード+異変+点検(I キー)。ihen-loop.js・ihen-catalog.js・arcade-anomalies.js は、スキル ihen-loop / ihen-loop-catalog と同じ中身の写しで、このフォルダに入っている。
+     English: walkable night arcade + anomalies + inspection (press I). ihen-loop.js, ihen-catalog.js and arcade-anomalies.js are copies of the files
+     from the ihen-loop / ihen-loop-catalog skills, included here so this example runs on its own. -->
+<!-- three.js:版を固定して CDN から読む(Node もビルドも要らない。このファイルをダブルクリックで開いても動く)。
+     ネットなしで動かす・配るとき:three-entry.js の手順で assets/three.min.js を作り、下の 2 つの <script>(importmap と module)を
+     <script src="assets/three.min.js"></script> の 1 行に置き換える。
+     English: three.js is loaded from a CDN at a pinned version (no Node, no build; double-clicking this file works).
+     To run offline / ship: build assets/three.min.js as described in three-entry.js and replace the two tags below with
+     <script src="assets/three.min.js"></script>.  Language: add ?lang=en or ?lang=ja to the URL (default: browser language). -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+window.THREE = Object.assign({}, THREE, { EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass, BufferGeometryUtils });
+window.dispatchEvent(new Event('three-ready'));
+</script>
 <script src="ihen-loop.js"></script>
 <script src="ihen-catalog.js"></script>
 <script src="arcade.js"></script>
 <script src="arcade-anomalies.js"></script>
 <script>
+function startExample() {
 'use strict';
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 const QS = {}; location.search.replace(/^\?/, '').split(/[?&]/).forEach(x => { const [k, v] = x.split('='); if (k) QS[k] = v == null ? '' : decodeURIComponent(v); });
 const CAPTURE = 'capture' in QS;                        // 確かめ用:自前のループを止め、window.__advance(n) で進める
 const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1);
@@ -30,18 +52,23 @@ renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
 const camera = new THREE.PerspectiveCamera(62, W / H, 0.08, 120);
 const arcade = IHENARCADE.createArcade(THREE, renderer, { width: W, height: H, pixelRatio: DPR, seed: 8 });
 const ctx = { parts: arcade.parts, uniforms: arcade.uniforms, arcade };       // 異変に渡す入れ物
-const anomalies = IHEN.defineAnomalies(IHENARCADE.anomalies(arcade));
+const anomalies = IHEN.defineAnomalies(IHENARCADE.anomalies(arcade, { lang: LANG }));   // 異変の名前を画面の言葉に合わせる / anomaly names in the UI language
 const audio = IHEN.createAudio();
 const GOAL = +(QS.goal || 8);
+// 画面の文字(日本語と英語)/ on-screen text
+const TX = EN ? { correct: 'Correct', anomaly: 'Anomaly: ', none: 'There was no anomaly', miss: 'Missed…  back to 0', wrongBack: 'You turned back, but nothing was wrong', goal: n => `${n} correct`, exitAhead: 'The exit is ahead', toExit: 'To the exit', round: n => `Round ${n}`,
+    help: 'WASD to walk · mouse to look (click to start) · Shift to run / Turn back if you spot an anomaly, otherwise keep going / I: inspect anomalies', report: 'Anomaly check', exit: 'EXIT', exitFont: '800 54px Georgia,"Times New Roman",serif' }
+  : { correct: '正解', anomaly: '異変:', none: '異変はなかった', miss: '見逃し…  0 にもどる', wrongBack: '異変はなかったのに引き返した', goal: n => `${n} 回正解`, exitAhead: 'この先が出口', toExit: '出口へ', round: n => `${n} 回目`,
+    help: 'WASD で歩く・マウスで見回す(クリックで開始)・Shift で走る / 異変があれば引き返す。なければ進む / I で異変の点検', report: '異変の点検', exit: '出口', exitFont: '800 54px "Hiragino Mincho ProN","Yu Mincho",serif' };
 let banner = null, flash = 0, blink = 0, fadeWhite = 0, cleared = -1, report = null, showReport = false;
 const loop = IHEN.createLoop(Object.assign({}, arcade.layout, {
   goal: GOAL, seed: +(QS.seed || (Date.now() % 100000)), anomalies, ctx, obstacles: arcade.obstacles,
   onEvent(type, d) {
     if (type === 'step') audio.step(d.run);
     if (type === 'round') { lv = d.round; if (d.blink) blink = 22; if (d.exit) arcade.setExit(true); }   // 全体が変わる異変の入れ替えは、一瞬灯りを落として隠す
-    if (type === 'correct') { audio.correct(); banner = { f: frame, ok: true, t1: `正解  ${d.count} / ${GOAL}`, t2: d.name ? `異変:${d.name}` : '異変はなかった' }; }
-    if (type === 'miss') { audio.miss(); flash = 50; blink = 34; banner = { f: frame, ok: false, t1: '見逃し…  0 にもどる', t2: d.name ? `異変:${d.name}` : '異変はなかったのに引き返した' }; }
-    if (type === 'exit') banner = { f: frame, ok: true, t1: `${GOAL} 回正解`, t2: 'この先が出口' };
+    if (type === 'correct') { audio.correct(); banner = { f: frame, ok: true, t1: `${TX.correct}  ${d.count} / ${GOAL}`, t2: d.name ? TX.anomaly + d.name : TX.none }; }
+    if (type === 'miss') { audio.miss(); flash = 50; blink = 34; banner = { f: frame, ok: false, t1: TX.miss, t2: d.name ? TX.anomaly + d.name : TX.wrongBack }; }
+    if (type === 'exit') banner = { f: frame, ok: true, t1: TX.goal(GOAL), t2: TX.exitAhead };
     if (type === 'clear') { audio.clear(); cleared = frame; }
   }
 }));
@@ -76,17 +103,21 @@ function drawHud() {
     const x = 34 + i * 30, y = 40, on = i < loop.count; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x - 5, y - 20, 10, 5); g.fillRect(x - 5, y + 15, 10, 5);
     g.beginPath(); g.ellipse(x, y, 10, 15, 0, 0, 6.283); g.fillStyle = on ? '#ff5a36' : 'rgba(255,255,255,0.10)'; if (on) { g.shadowColor = '#ff3a1a'; g.shadowBlur = 16; } g.fill(); g.shadowBlur = 0; g.strokeStyle = on ? 'rgba(255,220,200,0.8)' : 'rgba(255,255,255,0.35)'; g.lineWidth = 1.2; g.stroke();
   }
-  g.font = `600 13px ${F}`; g.fillStyle = 'rgba(255,255,255,0.6)'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(loop.state === 'exit' ? '出口へ' : `${loop.round} 回目`, 34 + GOAL * 30 + 6, 41);
-  if (frame < 600) { g.textAlign = 'center'; g.font = `600 15px ${F}`; g.fillStyle = `rgba(255,255,255,${Math.min(0.8, (600 - frame) / 100)})`; g.fillText('WASD で歩く・マウスで見回す(クリックで開始)・Shift で走る / 異変があれば引き返す。なければ進む / I で異変の点検', W / 2, H - 28); }
+  g.font = `600 13px ${F}`; g.fillStyle = 'rgba(255,255,255,0.6)'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(loop.state === 'exit' ? TX.toExit : TX.round(loop.round), 34 + GOAL * 30 + 6, 41);
+  if (frame < 600) { g.textAlign = 'center'; g.font = `600 15px ${F}`; g.fillStyle = `rgba(255,255,255,${Math.min(0.8, (600 - frame) / 100)})`; g.fillText(TX.help, W / 2, H - 28); }
   if (banner) { const t = frame - banner.f; if (t > 170) banner = null; else { const a = Math.min(1, t / 10) * Math.min(1, (170 - t) / 25); g.globalAlpha = a; g.fillStyle = 'rgba(6,8,18,0.72)'; g.fillRect(W / 2 - 260, 84, 520, 78); g.fillStyle = banner.ok ? '#7df5c8' : '#ff6a5a'; g.fillRect(W / 2 - 260, 84, 5, 78);
     g.textAlign = 'center'; g.font = `800 27px ${F}`; g.fillStyle = banner.ok ? '#eafff6' : '#ffd9d2'; g.fillText(banner.t1, W / 2, 110); g.font = `600 16px ${F}`; g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillText(banner.t2, W / 2, 142); g.globalAlpha = 1; } }
   if (flash > 0) { g.fillStyle = `rgba(120,0,0,${flash / 50 * 0.35})`; g.fillRect(0, 0, W, H); }
-  if (showReport && report) IHEN.drawReport(g, report, 50, 52, W - 100, H - 104, '異変の点検');
-  if (fadeWhite > 0) { g.fillStyle = `rgba(255,246,228,${fadeWhite})`; g.fillRect(0, 0, W, H); if (fadeWhite > 0.6) { g.textAlign = 'center'; g.fillStyle = `rgba(60,40,20,${(fadeWhite - 0.6) / 0.4})`; g.font = '800 54px "Hiragino Mincho ProN","Yu Mincho",serif'; g.fillText('出口', W / 2, H / 2 - 10); } }
+  if (showReport && report) IHEN.drawReport(g, report, 50, 52, W - 100, H - 104, TX.report, { lang: LANG });
+  if (fadeWhite > 0) { g.fillStyle = `rgba(255,246,228,${fadeWhite})`; g.fillRect(0, 0, W, H); if (fadeWhite > 0.6) { g.textAlign = 'center'; g.fillStyle = `rgba(60,40,20,${(fadeWhite - 0.6) / 0.4})`; g.font = TX.exitFont; g.fillText(TX.exit, W / 2, H / 2 - 10); } }
 }
 function draw() { arcade.render(camera); drawHud(); }
 window.__advance = n => { for (let i = 0; i < n; i++) update(); draw(); return { frame, state, lv }; };
 window.__api = { arcade, loop, anomalies, camera, runInspect };
 if (!CAPTURE) (function tick() { update(); draw(); requestAnimationFrame(tick); })(); else { update(); draw(); }
+}
+// three.js が読めてから始める(CDN の module は後から届く。assets/three.min.js のときはすぐ始まる)/ start once three.js is ready
+if (window.THREE) startExample(); else { addEventListener('three-ready', startExample, { once: true });
+  setTimeout(() => { if (!window.THREE) document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:0;right:0;top:40%;text-align:center;color:#fff;background:#b00020;padding:12px;font:16px sans-serif">three.js could not be loaded from the CDN. Check your network, or build assets/three.min.js (see three-entry.js).<br>three.js を CDN から読めませんでした。ネットを確かめるか、three-entry.js の手順で assets/three.min.js を作ってください。</p>'); }, 8000); }
 </script>
 </body></html>

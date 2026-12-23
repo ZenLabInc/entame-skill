@@ -5,10 +5,12 @@
 (function () {
   'use strict';
   const NS = window.IHENARCADE = window.IHENARCADE || {};
-  NS.anomalies = function (arcade) {
+  //   NS.anomalies(arcade, { lang: 'en' }) で、name・place・change・level を英語にして返す(既定は日本語。動きは同じ)
+  //   English: IHENARCADE.anomalies(arcade, { lang: 'en' }) returns the same 29 anomalies with English name/place/change/level.
+  NS.anomalies = function (arcade, opt) {
     const U = arcade.uniforms, P = arcade.parts, L = arcade.layout.L;
     const lerp = (a, b, k) => a + (b - a) * k;
-    return [
+    const list = [
       // ---- 提灯 ----
       { id: 'lantern-plus', name: '提灯が 1 つ多い', place: '右の列のまん中', change: '増える', level: 'むずかしい', ops: [{ part: 'lanternExtra', set: { visible: true } }] },
       { id: 'lantern-blue', name: '提灯が 1 つだけ青い', place: '左の列の手前', change: '色', level: 'むずかしい', ops: [{ part: 'lanternL3', set: { 'userData.lanternMat.uniforms.uSel.value': [0, 0, 0], 'userData.lanternMat.uniforms.uEmTint.value': [0.25, 0.55, 1.0] } }] },
@@ -60,5 +62,40 @@
         revert() { P.figure.rotation.y = 0; } },   // 板はカメラの方へ回るので、向きも戻す(点検で「戻し忘れ」と出て気づいた)
       { id: 'tilt', name: '商店街が少し傾いている', place: '全体', change: '向き', level: 'むずかしい', global: true, ops: [{ call: () => { arcade.cameraRoll = 0.045; return () => { arcade.cameraRoll = 0; }; } }] }
     ];
+    // 英語の名前・場所・変わり方(id で引く)/ English name, place and kind of change, keyed by id
+    const EN = {
+      'lantern-plus': ['One extra lantern', 'Right row, middle', 'added'],
+      'lantern-blue': ['One lantern is blue', 'Left row, near end', 'color'],
+      'lantern-off': ['Three lanterns are out', 'Right row, far end', 'missing'],
+      'lantern-low': ['One lantern hangs low', 'Left row, far end', 'position'],
+      'sign-mirror': ['Shop sign is mirrored', 'Right: butcher sign', 'direction'],
+      'sign-wrong': ['Shop sign has a different name', 'Right: butcher sign', 'text'],
+      'poster-eyes': ['Poster grows and its eyes follow you', 'Right: butcher shutter', 'image / size'],
+      'poster-swarm': ['The same poster covers every wall', 'Both sides of the arcade', 'added'],
+      'shutter-feet': ['Shutter is open and feet show', 'Right: empty shop at the far end', 'opens'],
+      'clock-same': ['Every clock glows at 4:44', 'Left: clock shop window', 'image / light'],
+      'cafe-figure': ['A figure in the cafe window', 'Left: cafe window', 'image'],
+      'cafe-door': ['The cafe door is open', 'Left: cafe door', 'opens'],
+      'board-center': ['Sandwich board in the middle of the path', 'In front of the cafe → path', 'position'],
+      'pole-red': ['Barber pole is solid red and stopped', 'Left: barber shop', 'color / motion'],
+      'vending-same': ['Vending machine sells only one drink', 'Right: next to the pharmacy', 'image'],
+      'vending-red': ['Vending machine light is red', 'Right: next to the pharmacy', 'color'],
+      'gacha-plus': ['One extra capsule-toy machine', 'Right: beside the empty shop', 'added'],
+      'bike-gone': ['The bicycle is gone', 'Left: in front of the clock shop', 'missing'],
+      'bike-flip': ['The bicycle faces the other way', 'Right: in front of the butcher', 'direction'],
+      'pot-grow': ['The potted plant has grown huge', 'Left: in front of the hardware shop', 'size'],
+      'cone-float': ['A traffic cone is floating', 'Right: in front of the dry cleaner', 'position'],
+      'flags-red': ['All the bunting flags are red', 'Ceiling', 'color'],
+      'tube-low': ['A fluorescent light hangs low', 'Ceiling, far end', 'position'],
+      'refl-figure': ['A figure only in the floor reflection', 'Floor: past the bookshop', 'reflection'],
+      'refl-color': ['Lanterns are blue only in the reflection', 'Whole floor', 'reflection'],
+      'lights-out': ['Lights go out one by one from the far end', 'Whole arcade', 'light'],
+      'color-swap': ['Lantern and tube light colors are swapped', 'Whole arcade', 'light'],
+      'figure-approach': ['A figure comes closer whenever you look away', 'Far end → right beside you', 'motion'],
+      'tilt': ['The arcade is slightly tilted', 'Everything', 'direction'],
+    };
+    const LV = { '気づけない': 'Too subtle', 'むずかしい': 'Hard', 'ふつう': 'Normal', 'すぐ分かる': 'Obvious' };
+    if (opt && opt.lang === 'en') for (const a of list) { const e = EN[a.id]; if (e) { a.name = e[0]; a.place = e[1]; a.change = e[2]; } a.level = LV[a.level] || a.level; }
+    return list;
   };
 })();

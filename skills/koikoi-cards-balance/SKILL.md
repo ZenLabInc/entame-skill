@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/CfwZECXLJv  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** balance any 2-player card game by self-play: run AI vs AI 1,000 times, report the first-player win rate with its error margin, how often each combo occurs, which cards matter most, then try rule changes ("knobs") on the same deals and rank them by how close they bring the game to 50/50.
+- **Fastest start:** open `reference/example-balance.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. (a tiny sample game runs 1,000 games, draws the chart and suggests fixes)
+- **Main API:** `const st = CardBalance.run({ game, agents: [ai0, ai1], n: 1000, seed })`; `CardBalance.report(st, game)` (Markdown); `const res = CardBalance.suggest({ game, agents, n, seed, knobs })`; `CardBalance.suggestReport(res)`; step-wise for live UIs: `CardBalance.runner(cfg).step(8)`, `CardBalance.suggester(cfg).step(60)`. `game = { init(rng, opts), current(s), moves(s), apply(s, m), done(s), result(s) → { winner, scores, combos, tags } }`.
+- **Text / language:** combo/card/knob names come from your `game` object. Built-in report text is Japanese by default; use `report(st, game, { lang: 'en' })`, `suggestReport(res, { lang: 'en' })`, `suggest({ …, lang: 'en' })`, or set `CardBalance.lang = 'en'` once.
+- **Common mistakes:** use the same `seed` when comparing rule variants (same deals); read the ± margin before trusting a change (the report says when it could be chance); an agent must return one of `game.moves(s)`; for Koi-Koi take `game` from the separate `koikoi-cards-rules` skill (`KoikoiRules.game()`).
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。
+
 # koikoi-cards-balance — 自己対戦でバランスを数字で見る
 
 ## 注意(バグ多め)

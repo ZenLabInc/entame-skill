@@ -22,6 +22,11 @@
     ['桐', ['hikari', 'kasu', 'kasu', 'kasu'], '桐に鳳凰', '']
   ];
   var KIND_JA = { hikari: '光', tane: 'たね', tan: '短冊', kasu: 'かす' };
+  // 英語の言い方(opts.lang = 'en' で、役の名前・自己対戦の表の名前が英語になる。札は CARDS[id].nameEn、または cardName(id, 'en'))
+  // English: pass { lang: 'en' } in opts (newGame / yaku / game) to get English yaku names; card names are CARDS[id].nameEn or cardName(id, 'en').
+  var KIND_EN = { hikari: 'Bright', tane: 'Animal', tan: 'Ribbon', kasu: 'Plain' };
+  var MONTHS_EN = ['Pine', 'Plum', 'Cherry', 'Wisteria', 'Iris', 'Peony', 'Bush Clover', 'Pampas', 'Chrysanthemum', 'Maple', 'Willow', 'Paulownia'];
+  var FIRST_EN = ['Pine with Crane', 'Plum with Bush Warbler', 'Cherry with Curtain', 'Wisteria with Cuckoo', 'Iris with Bridge', 'Peony with Butterflies', 'Bush Clover with Boar', 'Pampas with Moon', 'Chrysanthemum with Sake Cup', 'Maple with Deer', 'Willow with Rain Man', 'Paulownia with Phoenix'];
   var CARDS = [];
   for (var m = 0; m < 12; m++) for (var i = 0; i < 4; i++) {
     var kind = M[m][1][i], name = M[m][0] + 'の' + KIND_JA[kind];
@@ -30,7 +35,14 @@
     if (m === 10 && i === 1) name = '柳に燕';
     if (kind === 'tan') name = M[m][0] + (M[m][3] === 'aka' ? 'に赤短' : M[m][3] === 'ao' ? 'に青短' : 'に短冊');
     if (kind === 'kasu') name = M[m][0] + 'のかす' + (M[m][1].filter(function (k) { return k === 'kasu'; }).length > 1 ? (i - M[m][1].indexOf('kasu') + 1) : '');
-    CARDS.push({ id: m * 4 + i, month: m, monthName: M[m][0], index: i, kind: kind, tan: kind === 'tan' ? (M[m][3] || 'plain') : '', name: name });
+    // 英語の名前(nameEn・monthNameEn)/ English names
+    var mEn = MONTHS_EN[m], nameEn = mEn + ' ' + KIND_EN[kind];
+    if (i === 0 && kind !== 'kasu') nameEn = FIRST_EN[m];
+    if (m === 7 && i === 1) nameEn = 'Pampas with Geese';
+    if (m === 10 && i === 1) nameEn = 'Willow with Swallow';
+    if (kind === 'tan') nameEn = mEn + (M[m][3] === 'aka' ? ' Red Poetry Ribbon' : M[m][3] === 'ao' ? ' Blue Ribbon' : ' Ribbon');
+    if (kind === 'kasu') nameEn = mEn + ' Plain' + (M[m][1].filter(function (k) { return k === 'kasu'; }).length > 1 ? ' ' + (i - M[m][1].indexOf('kasu') + 1) : '');
+    CARDS.push({ id: m * 4 + i, month: m, monthName: M[m][0], index: i, kind: kind, tan: kind === 'tan' ? (M[m][3] || 'plain') : '', name: name, nameEn: nameEn, monthNameEn: mEn });
   }
   var ID = { crane: 0, curtain: 8, moon: 28, rain: 40, phoenix: 44, boar: 24, deer: 36, butterfly: 20, sake: 32 };
   var AKA = [1, 5, 9], AO = [21, 33, 37], ISC = [24, 36, 20], LIGHTS = [0, 8, 28, 40, 44];
@@ -51,6 +63,9 @@
     dealerMin: 1          // 親(先手)が上がれる最低の文数(バランスの直し用。ふつうは 1。2 にすると親は 1 文の役だけでは上がれない)
   };
   var YAKU_JA = { goko: '五光', shiko: '四光', ameshiko: '雨四光', sanko: '三光', inoshikacho: '猪鹿蝶', akatan: '赤短', aotan: '青短', hanami: '花見で一杯', tsukimi: '月見で一杯', tane: 'たね', tan: 'たん', kasu: 'かす' };
+  var YAKU_EN = { goko: 'Five Brights', shiko: 'Four Brights', ameshiko: 'Rainy Four Brights', sanko: 'Three Brights', inoshikacho: 'Boar-Deer-Butterfly', akatan: 'Red Poetry Ribbons', aotan: 'Blue Ribbons', hanami: 'Cherry Blossom Viewing', tsukimi: 'Moon Viewing', tane: 'Animals', tan: 'Ribbons', kasu: 'Plains' };
+  function cardName(id, lang) { return lang === 'en' ? CARDS[id].nameEn : CARDS[id].name; }
+  function yakuName(key, lang) { return (lang === 'en' ? YAKU_EN : YAKU_JA)[key]; }
   function options(o) {
     o = o || {}; var r = {}; for (var k in DEFAULTS) r[k] = DEFAULTS[k];
     for (var k2 in o) if (k2 !== 'points') r[k2] = o[k2];
@@ -66,7 +81,7 @@
   function yaku(taken, opts) {
     opts = opts && opts.points ? opts : options(opts);
     var P = opts.points, out = [], h = countIn(taken, LIGHTS), rain = has(taken, ID.rain);
-    function add(key, pts, cards) { if (pts > 0) out.push({ key: key, name: YAKU_JA[key], points: pts, cards: cards }); }
+    function add(key, pts, cards) { if (pts > 0) out.push({ key: key, name: yakuName(key, opts.lang), points: pts, cards: cards }); }
     var lights = LIGHTS.filter(function (c) { return has(taken, c); });
     if (h === 5) add('goko', P.goko, lights);
     else if (h === 4 && !rain) add('shiko', P.shiko, lights);
@@ -161,7 +176,7 @@
     s.ev = []; s.ply++; var p = s.turn;
     if (s.phase === 'play') {
       var hand = s.hands[p], ix = hand.indexOf(mv.card);
-      if (ix < 0) throw new Error('KoikoiRules: 手札にない札 ' + mv.card);
+      if (ix < 0) throw new Error('KoikoiRules: card is not in hand (手札にない札) ' + mv.card);
       hand.splice(ix, 1); s.ev.push({ e: 'play', p: p, card: mv.card });
       resolve(s, mv.card, mv.take, 'hand');
       var d = s.deck.pop(); s.ev.push({ e: 'draw', p: p, card: d });
@@ -172,7 +187,7 @@
     } else if (s.phase === 'koi') {
       if (mv.koi) { s.koi[p]++; s.lastPts[p] = sum(yaku(s.taken[p], s.opts)); s.ev.push({ e: 'koikoi', p: p }); nextTurn(s); }
       else finish(s, p);
-    } else throw new Error('KoikoiRules: 終わった局に手を打った');
+    } else throw new Error('KoikoiRules: move applied to a finished round (終わった局に手を打った)');
     return s;
   }
   // 相手の手札と山札を、見えていない札でまぜ直す(強い AI の先読み用。のぞき見をさせない)
@@ -260,8 +275,9 @@
 
   // ---- 自己対戦の部品(koikoi-cards-balance)に渡す「ルールとの口」 ----
   function game(baseOpts) {
+    var en = !!baseOpts && baseOpts.lang === 'en', L = function (ja, e) { return en ? e : ja; };
     return {
-      name: 'こいこい',
+      name: L('こいこい', 'Koi-Koi'),
       init: function (r, o) { var a = {}, k; for (k in baseOpts || {}) a[k] = baseOpts[k]; for (k in o || {}) a[k] = o[k]; return newGame(a, r); },
       current: function (s) { return s.turn; },
       moves: moves, apply: apply, clone: clone, determinize: determinize,
@@ -271,23 +287,23 @@
           combos: s.yakuFinal.map(function (y) { return { name: y.name, player: s.winner, points: y.points }; }),
           tags: [s.taken[0].slice(), s.taken[1].slice()] };
       },
-      tagName: function (id) { return CARDS[id].name; },
+      tagName: function (id) { return cardName(id, en ? 'en' : 'ja'); },
       agents: ai,
       knobs: [
-        { key: 'dealerMin', label: '親は 2 文以上でないと上がれない', values: [2] },
-        { key: 'oyaKen', label: '流局は親に 6 点(親権)', values: [6] },
-        { key: 'drawToGote', label: '流局は後手に 1 点', values: [1] },
-        { key: 'hanami', label: '花見で一杯をなくす', values: [false] },
-        { key: 'tsukimi', label: '月見で一杯をなくす', values: [false] },
-        { key: 'points.hanami', label: '花見で一杯を 3 点に', values: [3] },
-        { key: 'points.tsukimi', label: '月見で一杯を 3 点に', values: [3] },
-        { key: 'sakeAsKasu', label: '盃をかすに数えない', values: [false] },
-        { key: 'double7', label: '7 文以上の 2 倍をなくす', values: [false] },
-        { key: 'koikoiDouble', label: 'こいこい返しの 2 倍をなくす', values: [false] }
+        { key: 'dealerMin', label: L('親は 2 文以上でないと上がれない', 'Dealer needs 2+ points to win'), values: [2] },
+        { key: 'oyaKen', label: L('流局は親に 6 点(親権)', 'Draw gives the dealer 6 points (oya-ken)'), values: [6] },
+        { key: 'drawToGote', label: L('流局は後手に 1 点', 'Draw gives the second player 1 point'), values: [1] },
+        { key: 'hanami', label: L('花見で一杯をなくす', 'Remove Cherry Blossom Viewing'), values: [false] },
+        { key: 'tsukimi', label: L('月見で一杯をなくす', 'Remove Moon Viewing'), values: [false] },
+        { key: 'points.hanami', label: L('花見で一杯を 3 点に', 'Cherry Blossom Viewing is worth 3'), values: [3] },
+        { key: 'points.tsukimi', label: L('月見で一杯を 3 点に', 'Moon Viewing is worth 3'), values: [3] },
+        { key: 'sakeAsKasu', label: L('盃をかすに数えない', 'Sake Cup does not count as a Plain'), values: [false] },
+        { key: 'double7', label: L('7 文以上の 2 倍をなくす', 'Remove the ×2 for 7+ points'), values: [false] },
+        { key: 'koikoiDouble', label: L('こいこい返しの 2 倍をなくす', 'Remove the ×2 for winning after the opponent called koi-koi'), values: [false] }
       ]
     };
   }
-  return { CARDS: CARDS, MONTHS: M.map(function (x) { return x[0]; }), ID: ID, YAKU_JA: YAKU_JA, DEFAULTS: DEFAULTS, options: options, rng: rng,
+  return { CARDS: CARDS, MONTHS: M.map(function (x) { return x[0]; }), MONTHS_EN: MONTHS_EN, ID: ID, YAKU_JA: YAKU_JA, YAKU_EN: YAKU_EN, cardName: cardName, yakuName: yakuName, DEFAULTS: DEFAULTS, options: options, rng: rng,
     newGame: newGame, clone: clone, moves: moves, apply: apply, matches: matches, captureOf: captureOf, yaku: yaku, yakuTotal: function (t, o) { return sum(yaku(t, o)); }, finalScore: finalScore,
     determinize: determinize, evaluate: evaluate, ai: ai, game: game };
 });

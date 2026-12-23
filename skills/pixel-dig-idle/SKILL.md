@@ -5,6 +5,18 @@ metadata:
   source: https://entame-skill.jp/s/Kz71VwPPvJ  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** an idle game where your picture becomes a wall of one million pixels and bouncing glowing balls dig through it: buy upgrades (more balls, dig power, speed, big balls), find a hidden star shard, and reveal a second picture behind the wall. Plain canvas, no dependencies.
+- **Fastest start:** open `reference/starter.html` in a browser — double-click works, no Node, no server, no dependencies. Add `?lang=en` for English. Choose or drag in any picture; without one it starts on a generated color pattern.
+- **Main API:** `const game = new PixelDig({ image, backImage, width, height, seed, lang: 'en' })`; every frame `game.update(2); game.draw(ctx, x, y, w)`; `game.buy(kind)`, `game.price(kind)` with kinds `ball | power | speed | big` (`PixelDig.KINDS`, names via `PixelDig.kindName(kind, 'en')`); `game.coins`, `game.progress()`, `game.onEvent = e => {}` (`e.type === 'gold'`).
+- **Text / language:** Japanese by default (unchanged). `lang: 'en'` switches the in-game text; override with `labels: { gold: '…' }`. The starter page follows `?lang=en` / `?lang=ja`.
+- **Common mistakes:** on `file://` an `<img src="wall.png">` cannot be read back (SecurityError) — load pictures via the file picker / drag-and-drop or as a data URL in `reference/assets/wall.js` (`window.WALL_SRC = "data:image/jpeg;base64,…"`); do not rebuild the shop buttons every frame (clicks get lost); about one million pixels is the tested size.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、ダブルクリックで開けばそのまま動く(Node もサーバーも要らない)。URL に `?lang=en` で画面の文字が英語になる(既定はブラウザの言葉。部品そのものの既定は今までどおり日本語)。 `starter.html` が読む `assets/wall.js`(中身は `window.WALL_SRC = null;`)を `reference/assets/` に入れたので、写せばそのまま開ける。
+
 # ピクセル掘りの放置ゲーム(pixel-dig-idle)
 
 手持ちの絵 1 枚が、そのまま遊びの盤になります。絵を 1000×1000 のピクセルの壁にし、光る玉が跳ね回って穴を開け、崩した数で玉を強化していく放置ゲームです。

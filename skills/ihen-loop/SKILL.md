@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/ExcEf2fKbS  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** the base of a "spot the anomaly" walking game (the corridor-loop genre): walk the same corridor again and again, turn back if something is off, go on if not. Seamless loop, direction/pass detection, anomaly scheduling, score, exit, first-person walking and footsteps. Rendering is yours (three.js not required by the base).
+- **Fastest start:** open `reference/example-minimal.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). Add `?lang=en` for English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-minimal.html`. `?bot` makes it walk by itself.
+- **Main API:** `const loop = IHEN.createLoop({ L, W, C, Z0, goal, seed, anomalies: [{ id, name, apply(), revert() }], onEvent(type, d) })`; put your end piece at each of `loop.placements` (4 spots); `loop.start()`; every frame `loop.update(1 / 60, input)` and `loop.applyCamera(camera)`; `IHEN.attachInput(canvas)` (WASD + mouse), `IHEN.createAudio()`. Events: `step`, `round`, `correct`, `miss`, `exit`, `clear`.
+- **Text / language:** `ihen-loop.js` draws no text at all — every string (HUD, messages, anomaly names) is in your page. The example shows both languages (`?lang=en` / `?lang=ja`).
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** put anomalies only in the middle section (never in the end pieces, or the loop seam shows); `revert()` must restore everything `apply()` changed; keep the 4 end pieces identical; the bundle built from `three-entry.js` also contains post-processing addons because the `ihen-loop-arcade` skill shares it.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。
+
 # 異変探しゲームの土台(通路のループ・判定・一人称の歩き)
 
 「同じ通路を繰り返し歩き、異変があれば引き返す・なければ進む。続けて正解すると出口に着く」ゲームの土台です。見た目には依りません(学校の廊下・駅・病院・商店街、どんな通路にも使えます)。入っているもの:
@@ -41,7 +54,7 @@ metadata:
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(three.js で描く場合。実行時に CDN から読まない。`file://` で開いても動くよう 1 本の普通のスクリプトにまとめる)。`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT。配るときも一緒に置く)。まとめたあとは `node_modules`・`package.json`・`three-entry.js` は配らなくてよい
+1. **three.js を手元に置く**(three.js で描く場合。試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる。`file://` で開いても動くよう 1 本の普通のスクリプトにまとめる)。`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT。配るときも一緒に置く)。まとめたあとは `node_modules`・`package.json`・`three-entry.js` は配らなくてよい
 2. `reference/ihen-loop.js` をゲームのフォルダに写し、`<script src="ihen-loop.js"></script>` で読む(`window.IHEN` に入る)
 3. ゲームがまだないときは、`reference/example-minimal.html` を `index.html` として写し、見た目を頼まれた通路に作り替える。あるときは、次の数行で入れる
 

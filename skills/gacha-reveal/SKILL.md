@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/fkrSNf5hSY  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a complete 3D gacha pull animation (three.js): a crystal charges, hints the rarity by color, promotes blue → gold → rainbow, shatters with a hit-stop, then the character appears; 10-pulls end with a summary screen. You pass in the results; it does not roll.
+- **Fastest start:** open `reference/example-minimal.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). Add `?lang=en` for English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-minimal.html`.
+- **Main API:** `const rv = GachaReveal.create({ THREE, canvas, width: 1280, height: 720, dpr, lang: 'en', onEvent })` → `rv.play([{ id, name, title, rarity: 'blue'|'gold'|'rainbow', isNew }])`; every frame `rv.update(); rv.render(); rv.drawOverlay(ctx2d)`; `rv.pointer(x, y)` for taps; `rv.setArt(id, urlOrDataURL)`; `rv.busy()`; event `gacha_done`.
+- **Text / language:** default is Japanese (unchanged). `lang: 'en'` switches every on-screen string; override any with `labels: { skip, next, summary, newBadge, ok }`. Character names/titles are your data.
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** it needs two stacked canvases (WebGL below, 2D overlay above); call `update()` once per 1/60 s; on `file://` pass images as data URLs; the example's built-in roller is only a demo — use the separate `gacha-rates` skill (or your own) for real rates and pity.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。 例の抽選は、入っていない `gacha-rates.js` を読まなくなった(置けば使う)。画面の文字は `lang: 'en'` と `labels` で変えられる。
+
 # ガチャ演出(召喚の光 → 昇格 → 割れる → キャラ登場 → 10 連のまとめ)
 
 ガチャの結果(配列)を渡すと、その結果に合わせて演出する部品です。動画ではなく、その場で描く 3D(three.js)なので、結果ごとに毎回変わります。
@@ -23,7 +36,7 @@ metadata:
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない。`file://` で開いても動くよう 1 本の普通のスクリプトにまとめる)。`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。すでに `window.THREE` があるゲームなら、それを使う(r150 以降で確かめたのは r187)
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる。`file://` で開いても動くよう 1 本の普通のスクリプトにまとめる)。`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。すでに `window.THREE` があるゲームなら、それを使う(r150 以降で確かめたのは r187)
 2. `reference/gacha-reveal.js` をゲームのフォルダに写し、`<script src="gacha-reveal.js"></script>` で読む(`window.GachaReveal` に入る)
 3. ゲームがまだないときは、`reference/example-minimal.html` を `index.html` として写して始める。あるときは、canvas を 2 枚重ね(下が WebGL、上が文字と枠を描く 2D)、次のように入れる
 

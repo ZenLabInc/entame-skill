@@ -7,9 +7,16 @@
 //   rv.play([{ id:'miori', name:'ミオリ', title:'暁星の巫女', rarity:'rainbow', path:['gold','rainbow'] }, ...]);
 //   毎フレーム rv.update(); rv.render(); rv.drawOverlay(ctx2d);   // ctx2d は上に重ねた 2D の canvas(論理 1280x720)
 //   rv.pointer(x, y) でタップ(スキップ・次へ・まとめを閉じる)、rv.skip()、rv.next()
+// 画面の文字:create({ lang: 'en' }) で英語、labels: { skip, next, summary, newBadge, ok } で 1 つずつ差し替え(既定は日本語)。rv.labels はあとからも書き換えられる
+// English: GachaReveal.create({ THREE, canvas, lang: 'en' }) switches all on-screen text to English; override any of it with labels: { ... }.
 (function (root) {
   'use strict';
   const RAR = ['blue', 'gold', 'rainbow'];
+  // 画面に出る文字 / On-screen text. create({ lang: 'ja' | 'en', labels: { skip: '...', ... } }) で差し替える(既定は 'ja')
+  const LABELS = {
+    ja: { skip: 'スキップ  ▶▶', next: 'タップで次へ  ▶', summary: '召喚結果', newBadge: 'NEW', ok: 'OK' },
+    en: { skip: 'SKIP  ▶▶', next: 'Tap to continue  ▶', summary: 'Summon Results', newBadge: 'NEW', ok: 'OK' },
+  };
   const DEFAULTS = {
     speed: 1,                                                   // 全体の速さ(大きいほど短い)
     colors: { blue: '#3b8fff', gold: '#ffa51f', rainbow: '#ffffff' },
@@ -99,7 +106,8 @@
 
   function create(opt) {
     const THREE = opt.THREE || root.THREE;
-    if (!THREE) throw new Error('GachaReveal: three.js が読み込まれていない');
+    if (!THREE) throw new Error('GachaReveal: three.js is not loaded — pass { THREE } or set window.THREE first (three.js が読み込まれていない)');
+    const LB = Object.assign({}, LABELS[opt.lang] || LABELS.ja, opt.labels || {});
     const W = opt.width || 1280, H = opt.height || 720, dpr = opt.dpr || 1;
     const T = Object.assign({}, DEFAULTS, opt.tuning || {});
     for (const k of ['colors', 'stars', 'charge', 'crack', 'hitstop', 'burst', 'wait']) T[k] = Object.assign({}, DEFAULTS[k], (opt.tuning || {})[k] || {});
@@ -657,7 +665,7 @@
       if (S.phase === 'reveal') {
         // スキップ
         g.save(); g.globalAlpha = 0.9; rr(g, SKIP.x, SKIP.y, SKIP.w, SKIP.h, 21); g.fillStyle = 'rgba(8,12,36,.55)'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
-        g.fillStyle = '#fff'; g.font = `600 17px ${T.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('スキップ  ▶▶', SKIP.x + SKIP.w / 2, SKIP.y + SKIP.h / 2 + 1); g.restore();
+        g.fillStyle = '#fff'; g.font = `600 17px ${T.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(LB.skip, SKIP.x + SKIP.w / 2, SKIP.y + SKIP.h / 2 + 1); g.restore();
         if (S.multi) { g.save(); g.font = `600 18px ${T.font}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.85)'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.fillText(`${S.idx + 1} / ${S.queue.length}`, SKIP.x - 16, SKIP.y + SKIP.h / 2 + 1); g.restore(); }
         // レア度の枠と名前
         if (S.plate > 0.01 && S.cur) {
@@ -670,14 +678,14 @@
           g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 8;
           if (res.title) { fitText(g, res.title, 520, 23, 700); g.fillStyle = '#e6eeff'; g.fillText(res.title, x + 4, y + 86); }
           const fs = fitText(g, res.name, 540, 52, 800); g.fillStyle = '#fff'; g.fillText(res.name, x + 2, y + 86 + fs + 2);
-          if (res.isNew) { const nw = x + 12 + g.measureText(res.name).width + 14; g.shadowBlur = 0; rr(g, nw, y + 100, 64, 28, 14); g.fillStyle = '#ff4f7b'; g.fill(); g.fillStyle = '#fff'; g.font = `800 16px ${T.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NEW', nw + 32, y + 115); }
+          if (res.isNew) { const nw = x + 12 + g.measureText(res.name).width + 14; g.shadowBlur = 0; rr(g, nw, y + 100, 64, 28, 14); g.fillStyle = '#ff4f7b'; g.fill(); g.fillStyle = '#fff'; g.font = `800 16px ${T.font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(LB.newBadge, nw + 32, y + 115); }
           g.restore();
-          const b = S.beats[S.bi]; if (b && b.n === 'wait' && !S.auto && !S.fast) { g.save(); g.globalAlpha = 0.55 + 0.4 * Math.sin(f * 0.1); g.font = `600 18px ${T.font}`; g.textAlign = 'right'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 6; g.fillText('タップで次へ  ▶', 1240, 684); g.restore(); }
+          const b = S.beats[S.bi]; if (b && b.n === 'wait' && !S.auto && !S.fast) { g.save(); g.globalAlpha = 0.55 + 0.4 * Math.sin(f * 0.1); g.font = `600 18px ${T.font}`; g.textAlign = 'right'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 6; g.fillText(LB.next, 1240, 684); g.restore(); }
         }
       } else if (S.phase === 'summary') {
         const t = S.summaryT, a = clamp(t / 12, 0, 1), n = S.queue.length, cols = Math.min(5, n), rows = Math.ceil(n / cols), cw = 176, chh = 232, gap = 20, x0 = (W - (cols * cw + (cols - 1) * gap)) / 2, y0 = 112 + (2 - rows) * 120;
         g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = `800 34px ${T.font}`; g.fillStyle = '#fff'; g.shadowColor = 'rgba(80,120,255,.8)'; g.shadowBlur = 18; g.fillText('召喚結果', W / 2, 58); g.shadowBlur = 0;
+        g.font = `800 34px ${T.font}`; g.fillStyle = '#fff'; g.shadowColor = 'rgba(80,120,255,.8)'; g.shadowBlur = 18; g.fillText(LB.summary, W / 2, 58); g.shadowBlur = 0;
         g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(W / 2 - 150, 84, 300, 1.5);
         for (let i = 0; i < n; i++) {
           const res = S.queue[i], tt = t - 14 - i * 7; if (tt < 0) continue; const k = easeOut(tt / 14), cx = x0 + (i % cols) * (cw + gap) + cw / 2, cy = y0 + Math.floor(i / cols) * (chh + 26) + chh / 2, rar = res.rarity, flip = Math.abs(Math.cos((1 - k) * Math.PI * 0.5 + Math.PI * 0.5)) ;
@@ -698,10 +706,10 @@
           const ns = T.stars[rar] || 3; rr(g, -(ns * 19 + 14) / 2, chh / 2 - 62, ns * 19 + 14, 24, 12); g.fillStyle = 'rgba(4,7,24,.78)'; g.fill();
           for (let s = 0; s < ns; s++) { star(g, (s - (ns - 1) / 2) * 19, chh / 2 - 50, 9.5); g.fillStyle = rarityFill(g, rar, -50, 0, 50, 0); g.fill(); g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke(); }
           fitText(g, res.name, cw - 22, 19, 700); g.fillStyle = '#fff'; g.fillText(res.name, 0, chh / 2 - 23);
-          if (res.isNew) { rr(g, -cw / 2 + 10, -chh / 2 + 10, 50, 22, 11); g.fillStyle = '#ff4f7b'; g.fill(); g.fillStyle = '#fff'; g.font = `800 13px ${T.font}`; g.fillText('NEW', -cw / 2 + 35, -chh / 2 + 22); }
+          if (res.isNew) { rr(g, -cw / 2 + 10, -chh / 2 + 10, 50, 22, 11); g.fillStyle = '#ff4f7b'; g.fill(); g.fillStyle = '#fff'; g.font = `800 13px ${T.font}`; g.fillText(LB.newBadge, -cw / 2 + 35, -chh / 2 + 22); }
           g.restore();
         }
-        if (S.cardsShown >= n && t > 14 + n * 7 + 16) { const bx = W / 2 - 110, by = 652; rr(g, bx, by, 220, 48, 24); const bg2 = g.createLinearGradient(0, by, 0, by + 48); bg2.addColorStop(0, '#8fb4ff'); bg2.addColorStop(0.5, '#4a72e8'); bg2.addColorStop(1, '#2a3fae'); g.shadowColor = 'rgba(90,140,255,.6)'; g.shadowBlur = 18; g.fillStyle = bg2; g.fill(); g.shadowBlur = 0; g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke(); rr(g, bx + 4, by + 4, 212, 19, 12); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(); g.fillStyle = '#fff'; g.font = `700 20px ${T.font}`; g.fillText('OK', W / 2, by + 25); }
+        if (S.cardsShown >= n && t > 14 + n * 7 + 16) { const bx = W / 2 - 110, by = 652; rr(g, bx, by, 220, 48, 24); const bg2 = g.createLinearGradient(0, by, 0, by + 48); bg2.addColorStop(0, '#8fb4ff'); bg2.addColorStop(0.5, '#4a72e8'); bg2.addColorStop(1, '#2a3fae'); g.shadowColor = 'rgba(90,140,255,.6)'; g.shadowBlur = 18; g.fillStyle = bg2; g.fill(); g.shadowBlur = 0; g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke(); rr(g, bx + 4, by + 4, 212, 19, 12); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(); g.fillStyle = '#fff'; g.font = `700 20px ${T.font}`; g.fillText(LB.ok, W / 2, by + 25); }
         g.restore();
       }
     }
@@ -711,13 +719,13 @@
       return false;
     }
 
-    return { play, update, render, drawOverlay, pointer, skip, next, setArt, tuning: T, sfx,
+    return { play, update, render, drawOverlay, pointer, skip, next, setArt, tuning: T, sfx, labels: LB,
       artReady: () => pendingArt === 0, busy: () => S.phase !== 'idle', phase: () => S.phase, beat: () => (S.phase === 'reveal' && S.beats[S.bi] ? S.beats[S.bi].n : S.phase),
       current: () => S.cur, index: () => S.idx, setBeauty: v => { S.beauty = !!v; }, state: S, renderer, scene, camera,
       dispose: () => { renderer.dispose(); [rtScene, rtRefl].concat(rtB.flat()).forEach(t => t.dispose()); } };
   }
 
-  const api = { create, sfx, DEFAULTS, RARITIES: RAR };
+  const api = { create, sfx, DEFAULTS, LABELS, RARITIES: RAR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GachaReveal = api;
 })(typeof window !== 'undefined' ? window : globalThis);

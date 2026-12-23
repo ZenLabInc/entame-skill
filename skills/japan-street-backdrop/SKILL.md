@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/VUVEnkd7TA  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** a 3D Japanese street-corner backdrop in three.js, generated in code with no image files: railway crossing with working gates and bell lights, tracks and a passing train, power lines, a small station with a name board, houses, a corner shop and vending machines. Made for visual novels and game backgrounds.
+- **Fastest start:** open `reference/example-street-only.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). `?lang=en` switches the dialogue in `example-full.html` to English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-street-only.html`. (night). `example-street-evening.html` is evening (`?day` for daytime); `example-full.html` adds the sky and a dialogue box (copies of `sky.js` and `novel.js` from the sibling skills are included).
+- **Main API:** `const street = JSB.createStreet(THREE, scene, { seed, stationName, stationRoman, prevName, nextName, shopName, lang })`; every frame `street.update(dt, { lamp: 0..1, time })` (or `street.update(dt, sky.state)` with the sky skill); `street.ring()` starts the crossing; `street.shots.crossing | platform | vending | street | wide | sign` → `{ pos, look, fov, move, label }`.
+- **Text / language:** signs in the scene are Japanese on purpose (scenery); change them with `stationName`, `stationRoman`, `shopName` (use fictional names). Shot labels are Japanese by default, English with `{ lang: 'en' }`.
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** the street has no lights of its own — without a sun/moon DirectionalLight, a HemisphereLight and fog it renders black (see the two street-only examples); use `THREE.PCFShadowMap`; `THREE` must include `BufferGeometryUtils` (the example's CDN tags and `three-entry.js` provide it).
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。 `example-full.html` が読む `sky.js`・`novel.js` は、同じ中身の写しをこのスキルの `reference/` に入れた(このスキルだけで例が動く)。
+
 # 日本の街角の背景(3D・画像ファイル 0 枚)
 
 ## 注意(バグ多め)
@@ -21,8 +34,8 @@ metadata:
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない)。ページを `file://` で開いても動くように、three.js は 1 本の普通のスクリプトにまとめる。
-   - `reference/three-entry.js` をユーザーの作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる)。ページを `file://` で開いても動くように、three.js は 1 本の普通のスクリプトにまとめる。
+   - `reference/three-entry.js` をユーザーの作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`
    - `node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT。配るときも一緒に置く)
    - まとめ終わったら、`node_modules`・`package.json`・`package-lock.json`・`three-entry.js` はゲームを配るときに要らない(要るのは `assets/three.min.js` と `assets/LICENSE-three.txt` だけ)
    - すでにゲームが three.js を ES モジュールで読んでいて、http(s) で配るだけなら、まとめ直さなくてよい。その場合は `window.THREE = Object.assign({}, THREE, { BufferGeometryUtils })` を先に実行してから `street.js` を読む(`street.js` は `THREE.BufferGeometryUtils.mergeGeometries` を使う)

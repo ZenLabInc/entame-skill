@@ -599,13 +599,14 @@
     }
     // 構図(カメラの位置・見る先・画角・ゆっくり動く向き)
     const shots = {
-      crossing: { pos: [2.95, 1.6, 13.6], look: [0.3, 2.5, -40], fov: 50, move: [-0.1, 0.03, -1.6], label: '踏切' },
-      platform: { pos: [-3.7, PH + 1.5, -43.2], look: [-2.9, 2.3, -10], fov: 50, move: [0.0, 0.0, 1.3], label: 'ホーム' },
-      vending: { pos: [15.3, 1.3, 0.7], look: [9.6, 1.6, -3.8], fov: 44, move: [-0.5, 0.03, -0.15], label: '自販機' },
-      street: { pos: [6.9, 1.5, -24], look: [-1.5, 2.7, 8], fov: 50, move: [-0.2, 0.02, 1.4], label: '通り' },
-      wide: { pos: [-6.5, 9.5, 30], look: [3, 2.2, -30], fov: 42, move: [0.8, -0.3, -1.6], label: '全景' },
-      sign: { pos: [-2.25, PH + 1.5, -14.4], look: [-4.85, PH + 1.5, -17.9], fov: 46, move: [0.0, 0.0, -0.5], label: '駅名標' }
+      crossing: { pos: [2.95, 1.6, 13.6], look: [0.3, 2.5, -40], fov: 50, move: [-0.1, 0.03, -1.6], label: '踏切', labelEn: 'Crossing' },
+      platform: { pos: [-3.7, PH + 1.5, -43.2], look: [-2.9, 2.3, -10], fov: 50, move: [0.0, 0.0, 1.3], label: 'ホーム', labelEn: 'Platform' },
+      vending: { pos: [15.3, 1.3, 0.7], look: [9.6, 1.6, -3.8], fov: 44, move: [-0.5, 0.03, -0.15], label: '自販機', labelEn: 'Vending machines' },
+      street: { pos: [6.9, 1.5, -24], look: [-1.5, 2.7, 8], fov: 50, move: [-0.2, 0.02, 1.4], label: '通り', labelEn: 'Street' },
+      wide: { pos: [-6.5, 9.5, 30], look: [3, 2.2, -30], fov: 42, move: [0.8, -0.3, -1.6], label: '全景', labelEn: 'Wide' },
+      sign: { pos: [-2.25, PH + 1.5, -14.4], look: [-4.85, PH + 1.5, -17.9], fov: 46, move: [0.0, 0.0, -0.5], label: '駅名標', labelEn: 'Station sign' }
     };
+    if (opt.lang === 'en') for (const k in shots) shots[k].label = shots[k].labelEn;   // createStreet(THREE, scene, { lang: 'en' }):構図の名前を英語に / English shot labels
     const api = { root, update, ring, shots, cross, train, trainNear: false, shadowBox: { min: [-50, -1, -120], max: [50, 14, 30] }, materials: mats, options: opt };
     return api;
   };

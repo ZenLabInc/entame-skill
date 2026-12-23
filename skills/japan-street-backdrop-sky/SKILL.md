@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/Nmr26cOA2k  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** sky and lighting for three.js scenes with switchable day, sunset and night: sky gradient with clouds, sun/moon light with shadows, fog, stars, and bloom/tone-mapping post-processing — one value moves between the three times of day.
+- **Fastest start:** open `reference/example-sky-only.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-sky-only.html`. (click or press Space to step the time)
+- **Main API:** `const sky = JSB.createSky(THREE, renderer, scene, camera, { width, height, pixelRatio, time, shadowBox: { min: [x, y, z], max: [x, y, z] } })` (`time`: 0 = day, 1 = sunset, 2 = night); `sky.setTime(t)`; every frame `sky.update(dt); sky.render()` (instead of `renderer.render`); `sky.state` → pass to other parts (e.g. `street.update(dt, sky.state)`).
+- **Text / language:** `sky.js` draws no text; nothing to translate.
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** `THREE` must include the addons `EffectComposer`, `RenderPass`, `ShaderPass`, `UnrealBloomPass`, `OutputPass` (the example's CDN tags and `three-entry.js` provide them); `width` / `height` are fixed after creation — scale the canvas with CSS; call `sky.render()`, not `renderer.render`.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。
+
 # 時間帯の空と光(昼・夕方・夜)
 
 three.js で作った 3D の場面に、時間帯を 1 つの数(0 = 昼、1 = 夕方、2 = 夜。とちゅうの値も可)で切り替えられる空と光を入れます。入るもの:
@@ -20,8 +33,8 @@ three.js で作った 3D の場面に、時間帯を 1 つの数(0 = 昼、1 = �
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない)。後処理の道具(EffectComposer・ShaderPass・UnrealBloomPass・OutputPass)が `THREE` に入っている必要がある。
-   - `reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる)。後処理の道具(EffectComposer・ShaderPass・UnrealBloomPass・OutputPass)が `THREE` に入っている必要がある。
+   - `reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`
    - `node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)
    - まとめ終わったら、`node_modules`・`package.json`・`package-lock.json`・`three-entry.js` はゲームを配るときに要らない(要るのは `assets/three.min.js` と `assets/LICENSE-three.txt` だけ)
 2. `reference/sky.js` をゲームのフォルダに写し、three.js のあとに `<script src="sky.js"></script>` で読む。

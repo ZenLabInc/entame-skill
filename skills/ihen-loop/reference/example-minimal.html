@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>異変探しの通路(最小の例:夜の学校の廊下)</title>
+<html lang="ja"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Spot-the-anomaly corridor (minimal example: a school hallway at night)">異変探しの通路(最小の例:夜の学校の廊下)</title>
 <style>
 html,body{margin:0;height:100%;background:#05060c;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden;transform-origin:0 0;background:#000}
@@ -10,12 +10,22 @@ html,body{margin:0;height:100%;background:#05060c;overflow:hidden}
 #help{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:600 14px "Hiragino Sans","Yu Gothic",sans-serif;color:rgba(255,255,255,.7);pointer-events:none}
 </style></head><body>
 <div id="stage"><canvas id="cv"></canvas><div id="hud"></div><div id="msg"></div>
-<div id="help">WASD で歩く・マウスで見回す(クリックで開始)・Shift で走る / おかしな所があれば引き返す。なければ進む</div></div>
-<!-- 土台 ihen-loop.js の最小の例。通路の見た目は箱だけ。three.js は assets/three.min.js(手元でまとめた 1 本)を読む -->
-<script src="assets/three.min.js"></script>
+<div id="help" data-en="WASD to walk · mouse to look (click to start) · Shift to run / If something looks wrong, turn back. If nothing is wrong, keep going.">WASD で歩く・マウスで見回す(クリックで開始)・Shift で走る / おかしな所があれば引き返す。なければ進む</div></div>
+<!-- 土台 ihen-loop.js の最小の例。通路の見た目は箱だけ / Minimal example of the ihen-loop.js base; the corridor is just boxes. -->
+<!-- three.js:版を固定して CDN から読む(Node もビルドも要らない。このファイルをダブルクリックで開いても動く)。
+     ネットなしで動かす・配るとき:three-entry.js の手順で assets/three.min.js を作り、下の 2 つの <script>(importmap と module)を
+     <script src="assets/three.min.js"></script> の 1 行に置き換える。
+     English: three.js is loaded from a CDN at a pinned version (no Node, no build; double-clicking this file works).
+     To run offline / ship: build assets/three.min.js as described in three-entry.js and replace the two tags below with
+     <script src="assets/three.min.js"></script>.  Language: add ?lang=en or ?lang=ja to the URL (default: browser language). -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }</script>
+<script type="module">import * as THREE from 'three'; window.THREE = THREE; window.dispatchEvent(new Event('three-ready'));</script>
 <script src="ihen-loop.js"></script>
 <script>
+function startExample() {
 'use strict';
+const LANG = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'), EN = LANG === 'en';   // 画面の言葉 / UI language: ?lang=en or ?lang=ja (default: browser language)
+document.documentElement.lang = LANG; if (EN) document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; });
 const QS = new Set(location.search.replace(/^\?/, '').split(/[?&]/).map(x => x.split('=')[0]));
 const BOT = QS.has('bot'), CAPTURE = QS.has('capture');
 const W = 1280, H = 720, DPR = Math.min(3, window.devicePixelRatio || 1);
@@ -73,19 +83,19 @@ scene.add(mid);
 const hud = document.getElementById('hud'), msg = document.getElementById('msg'); let msgUntil = 0;
 const say = t => { msg.textContent = t; msgUntil = frame + 150; };
 const anomalies = [   // 異変は「当てる」「必ず元に戻す」の組で書く
-  { id: 'posters', name: '掲示物が増えている', apply() { posters.forEach(p => { p.visible = true; }); }, revert() { posters.forEach((p, i) => { p.visible = i < 3; }); } },
-  { id: 'locker', name: 'ロッカーの扉が開いている', apply() { lockers[2].rotation.y = -1.3; lockers[4].rotation.y = -0.9; }, revert() { lockers[2].rotation.y = 0; lockers[4].rotation.y = 0; } },
-  { id: 'lamp', name: '蛍光灯が赤い', apply() { midLamp.color.set(0xff3020); M.lampRed = M.lampRed || mat(0xffffff, { emissive: 0xff3020, emissiveIntensity: 1.6 }); this.mesh = mid.children.find(c => c.material === M.lamp); this.mesh.material = M.lampRed; }, revert() { midLamp.color.set(0xdfe8ff); this.mesh.material = M.lamp; } }
+  { id: 'posters', name: EN ? 'More posters on the board' : '掲示物が増えている', apply() { posters.forEach(p => { p.visible = true; }); }, revert() { posters.forEach((p, i) => { p.visible = i < 3; }); } },
+  { id: 'locker', name: EN ? 'Locker doors are open' : 'ロッカーの扉が開いている', apply() { lockers[2].rotation.y = -1.3; lockers[4].rotation.y = -0.9; }, revert() { lockers[2].rotation.y = 0; lockers[4].rotation.y = 0; } },
+  { id: 'lamp', name: EN ? 'The ceiling light is red' : '蛍光灯が赤い', apply() { midLamp.color.set(0xff3020); M.lampRed = M.lampRed || mat(0xffffff, { emissive: 0xff3020, emissiveIntensity: 1.6 }); this.mesh = mid.children.find(c => c.material === M.lamp); this.mesh.material = M.lampRed; }, revert() { midLamp.color.set(0xdfe8ff); this.mesh.material = M.lamp; } }
 ];
 const audio = IHEN.createAudio();
 const loop = IHEN.createLoop(Object.assign({}, LAY, { goal: BOT ? 2 : 5, seed: 7, anomalies, ctx: null,
   onEvent(type, d) {
     if (type === 'step') audio.step(d.run);
     if (type === 'round') { lv = d.round; window.__log.push({ frame, type: 'level', anomaly: d.anomaly }); }
-    if (type === 'correct') { audio.correct(); say(`正解 ${d.count} / ${loop.goal}` + (d.name ? `(${d.name})` : '(異変なし)')); window.__log.push({ frame, type: 'star', count: d.count }); }
-    if (type === 'miss') { audio.miss(); say('見逃し… 0 にもどる' + (d.name ? `(${d.name})` : '')); window.__log.push({ frame, type: 'miss' }); }
-    if (type === 'exit') say('この先が出口');
-    if (type === 'clear') { audio.clear(); say('出口!'); window.__log.push({ frame, type: 'clear' }); state = 'end'; }
+    if (type === 'correct') { audio.correct(); say(EN ? `Correct ${d.count} / ${loop.goal}` + (d.name ? ` (${d.name})` : ' (no anomaly)') : `正解 ${d.count} / ${loop.goal}` + (d.name ? `(${d.name})` : '(異変なし)')); window.__log.push({ frame, type: 'star', count: d.count }); }
+    if (type === 'miss') { audio.miss(); say(EN ? 'Missed… back to 0' + (d.name ? ` (${d.name})` : '') : '見逃し… 0 にもどる' + (d.name ? `(${d.name})` : '')); window.__log.push({ frame, type: 'miss' }); }
+    if (type === 'exit') say(EN ? 'The exit is ahead' : 'この先が出口');
+    if (type === 'clear') { audio.clear(); say(EN ? 'You made it out!' : '出口!'); window.__log.push({ frame, type: 'clear' }); state = 'end'; }
   } }));
 // 端の部品を 4 か所に同じ形で置く(placements の x・z・ry のとおり)
 loop.placements.forEach((p, i) => { const g = i === 0 ? endT : endT.clone(); g.position.set(p.x, 0, p.z); g.rotation.y = p.ry; scene.add(g); });
@@ -108,12 +118,16 @@ function update() {
 }
 function draw() {
   loop.applyCamera(camera);
-  hud.textContent = `正解 ${'●'.repeat(loop.count)}${'○'.repeat(Math.max(0, loop.goal - loop.count))}  ${loop.round} 回目`;
+  hud.textContent = `${EN ? 'Correct' : '正解'} ${'●'.repeat(loop.count)}${'○'.repeat(Math.max(0, loop.goal - loop.count))}  ${EN ? 'Round ' + loop.round : loop.round + ' 回目'}`;
   if (frame > msgUntil) msg.textContent = '';
   renderer.render(scene, camera);
 }
 window.__advance = n => { for (let i = 0; i < n; i++) update(); draw(); return { frame, state, lv }; };
 window.__api = { loop, scene, camera };
 if (!CAPTURE) (function tick() { update(); draw(); requestAnimationFrame(tick); })(); else { update(); draw(); }
+}
+// three.js が読めてから始める(CDN の module は後から届く。assets/three.min.js のときはすぐ始まる)/ start once three.js is ready
+if (window.THREE) startExample(); else { addEventListener('three-ready', startExample, { once: true });
+  setTimeout(() => { if (!window.THREE) document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;left:0;right:0;top:40%;text-align:center;color:#fff;background:#b00020;padding:12px;font:16px sans-serif">three.js could not be loaded from the CDN. Check your network, or build assets/three.min.js (see three-entry.js).<br>three.js を CDN から読めませんでした。ネットを確かめるか、three-entry.js の手順で assets/three.min.js を作ってください。</p>'); }, 8000); }
 </script>
 </body></html>

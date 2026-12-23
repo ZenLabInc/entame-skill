@@ -5,6 +5,19 @@ metadata:
   source: https://entame-skill.jp/s/8Lg8Oi8b3D  # 元のスキル。改造して配るときも、この行は残してください
 ---
 
+## Quick start (English)
+
+- **What it does:** an anime-style sky for three.js: deep blue gradient, towering summer cumulus clouds, sun light with shadows and fog, blending from afternoon to sunset with one value.
+- **Fastest start:** open `reference/example-sky-only.html` in a browser — double-click works, no Node or build (three.js r187 is loaded from jsDelivr at the pinned version `three@0.187.0`, so you need internet). Add `?lang=en` for English. If the page stays blank from `file://` (a browser blocking modules there), run `python3 -m http.server 8000` in `reference/` and open `http://localhost:8000/example-sky-only.html`.
+- **Main API:** `const sky = ATF.createSky(THREE, scene, { time: 0, shadowBox: { center: [x, y, z], size, depth } })` (`time`: 0 = summer afternoon, 1 = sunset); `sky.setTime(t)`; every frame `sky.update(dt)`; `sky.sun` (the DirectionalLight — pass it to `ATF.createToon` if you use the toon skill); `sky.state` for other parts.
+- **Text / language:** `animesky.js` draws no text. The example page's slider label follows `?lang=en` / `?lang=ja`.
+- **Offline / shipping:** `npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`, then replace the two CDN `<script>` tags with `<script src="assets/three.min.js"></script>` (details in `reference/three-entry.js`).
+- **Common mistakes:** it adds its own sun, hemisphere light and fog — remove yours or the scene gets double-lit; set `shadowBox` around the area that needs shadows; camera `far` must reach the sky dome (the example uses 4000); `renderer.shadowMap.type = THREE.PCFShadowMap`.
+
+The Japanese text below is the full manual (options, tuning knobs, pitfalls, how to verify).
+
+> **始め方(2026-12-23 に追加)**:例のページは、版を固定した three.js(`three@0.187.0`)を CDN(jsDelivr)から読むようにしたので、Node もビルドもなしで、そのまま開いて試せる(ネットが要る)。URL に `?lang=en` で画面の文字が英語になる。下の本文の「three.js を手元に置く」(`assets/three.min.js` を作る)は、**ネットなしで動かす・ゲームを配るとき**の手順で、例のページでは CDN を読む 2 つの `<script>` をその 1 行に置き換える。`npm install` は確かめた版 `three@0.187.0` に固定する。
+
 # アニメの空と入道雲(午後 → 夕方)
 
 three.js で作った 3D の場面に、アニメの背景のような空を入れます。画像ファイルは使いません(空は 1 枚のシェーダー)。入るもの:
@@ -21,9 +34,9 @@ three.js で作った 3D の場面に、アニメの背景のような空を入�
 
 ## AI の仕事(入れ方)
 
-1. **three.js を手元に置く**(実行時に CDN から読まない)。本体だけでよい。
+1. **three.js を手元に置く**(試すだけなら例のページのまま CDN でよい。配るとき・ネットなしで動かすときにやる)。本体だけでよい。
    - ゲームがすでに three.js を使っているなら、それをそのまま使う
-   - まだなく、`file://` で開けるページにしたいとき:`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。まとめ終わったら、`node_modules`・`package.json`・`package-lock.json`・`three-entry.js` は配るときに要らない
+   - まだなく、`file://` で開けるページにしたいとき:`reference/three-entry.js` を作業フォルダに写し、コマンドを実行する:`npm install three@0.187.0 esbuild` → `npx esbuild three-entry.js --bundle --minify --format=iife --outfile=assets/three.min.js`。`node_modules/three/LICENSE` を `assets/LICENSE-three.txt` に写す(MIT)。まとめ終わったら、`node_modules`・`package.json`・`package-lock.json`・`three-entry.js` は配るときに要らない
 2. `reference/animesky.js` をゲームのフォルダに写し、three.js のあとに `<script src="animesky.js"></script>` で読む(`window.ATF` に入る)。
 3. 場面を作ったあとに、次のように置く。
 

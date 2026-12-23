@@ -23,7 +23,7 @@ s = call('update_skill' if meta.get('id') else 'upload_skill', meta)
 bad = [f['path'] for f in (s.get('files') or []) for m in meta['files'] if f['path'] == m['path'] and f.get('sha256') != hashlib.sha256(m['content'].encode()).hexdigest()]
 print(s['id'], s['url'], 'v', s.get('version'), 'listed', s.get('listed'), 'sha違い', bad)
 for c in contents:
-    only = c.pop('only', None); fs = [(k, p) for k, p in walk(c.pop('dir')) if not only or k in only]
+    only = c.pop('only', None); fs = [(k, p) for k, p in walk(c.pop('dir')) if (k in only if only else k != 'LICENSE')]
     c.update(skill_id=s['id'], files=[{'path': k, 'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for k, p in fs])
     r = call('add_content', c); up = {u['path']: u['url'] for u in r['upload']}
     for k, p in fs:

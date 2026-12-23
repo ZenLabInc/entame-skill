@@ -397,7 +397,7 @@
   function fromAudioBuffer(audioBuffer, opt) { const an = analyze(monoOf(audioBuffer), audioBuffer.sampleRate, opt); return makeChart(an, opt); }
   function decode(arrayBuffer) {
     const AC = (typeof OfflineAudioContext !== 'undefined' && OfflineAudioContext) || (typeof webkitOfflineAudioContext !== 'undefined' && webkitOfflineAudioContext);
-    if (!AC) return Promise.reject(new Error('この環境には Web Audio(OfflineAudioContext)がありません'));
+    if (!AC) return Promise.reject(new Error('Web Audio (OfflineAudioContext) is not available in this environment (この環境には Web Audio がありません)'));
     const ctx = new AC(1, 2, 44100);
     return new Promise((res, rej) => { const p = ctx.decodeAudioData(arrayBuffer.slice(0), res, rej); if (p && p.catch) p.catch(rej); });
   }
