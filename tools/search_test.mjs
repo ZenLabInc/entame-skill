@@ -15,6 +15,7 @@ const T = {
   '曲を作る': ['kashi-to-song'], '歌を作って': ['kashi-to-song'], 'ボカロ曲': ['kashi-to-song'], '漫画を動かす': ['local-motion-comic'], 'motion comic': ['local-motion-comic'], '3Dアニメ': ['blender-3d-anime', 'anime-toon-field'], '口パク': ['cel-lipsync-blink'], 'lip sync': ['cel-lipsync-blink'], '編曲': ['melody-10-arrange'], 'three.js grass': ['anime-toon-field-grass'],
   'ノベルゲーム': ['visual-novel-kit'], 'ノベルゲームを作って': ['visual-novel-kit'], '乙女ゲーム': ['visual-novel-kit'], 'ギャルゲー': ['visual-novel-kit'], 'make a visual novel': ['visual-novel-kit'], 'dating sim': ['visual-novel-kit'], 'otome game': ['visual-novel-kit'],
   '弾幕ゲーム': ['danmaku-shooter'], 'シューティングゲームを作って': ['danmaku-shooter'], 'bullet hell': ['danmaku-shooter'], '弾幕シューティング': ['danmaku-shooter'],
+  '配信画面': ['vtuber-stream-overlay'], 'OBSのオーバーレイ': ['vtuber-stream-overlay'], 'stream overlay': ['vtuber-stream-overlay'], '待機画面を作って': ['vtuber-stream-overlay'],
   '確定申告': [], '経費精算': [], 'kubernetes deploy': [], 'slide deck': [], 'レシピ': [], 'tax return': [], '翻訳': [],
 };
 let ng = 0;

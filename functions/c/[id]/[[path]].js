@@ -7,7 +7,7 @@ export async function onRequestGet({ params, env, request }) {
   const id = params.id, path = (params.path || []).join('/');
   if (!env.FILES || !ID_RE.test(id) || !path) return new Response('not found', { status: 404 });
   const c = await env.DB.prepare(
-    "SELECT c.kind, c.status, c.hidden, s.hidden AS skill_hidden FROM contents c JOIN skills s ON s.id = c.skill_id WHERE c.id = ?"
+    "SELECT c.kind, c.entry, c.status, c.hidden, s.hidden AS skill_hidden FROM contents c JOIN skills s ON s.id = c.skill_id WHERE c.id = ?"
   ).bind(id).first();
   if (!c || c.status !== 'ready' || c.hidden || c.skill_hidden) return new Response('not found', { status: 404 });
   const range = request.headers.get('range');
@@ -22,7 +22,7 @@ export async function onRequestGet({ params, env, request }) {
   if (c.kind === 'game') {
     // 別の出どころ(opaque origin)で動くので、同じゲームの中のファイルを読めるように CORS を開ける
     h.set('access-control-allow-origin', '*');
-    if (isHtml(path)) h.set('content-security-policy', "sandbox allow-scripts allow-pointer-lock allow-popups; frame-ancestors 'self'");
+    if (isHtml(path)) h.set('content-security-policy', 'sandbox allow-scripts allow-pointer-lock allow-popups' + (path === c.entry ? "; frame-ancestors 'self'" : ''));   // 入口以外は、見本の中の iframe から開ける(親が opaque origin なので 'self' に合わない)
   } else if (isHtml(path)) {
     return new Response('not found', { status: 404 });
   }

@@ -1,0 +1,83 @@
+/* 全部の型に共通の骨組み。型ごとの見た目は themes/<型>.js の css に書く */
+html, body { margin: 0; background: transparent; overflow: hidden; }
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; font-family: var(--body); color: var(--ink); font-size: 26px; line-height: 1.5; font-feature-settings: "palt"; font-variant-numeric: lining-nums; }
+.stage * { box-sizing: border-box; }
+:where(.stage) :is(p, h1, h2, ol, ul) { margin: 0; padding: 0; list-style: none; font-weight: inherit; }
+.scene, .props, .ui, .alerts, .stinger, .frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.stinger { overflow: hidden; }
+.scene svg, .booth svg { display: block; width: 1920px; height: 1080px; }
+.prop { position: absolute; display: block; will-change: transform, opacity; }
+.prop svg, .bit svg, .ico svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fit1 { white-space: nowrap; overflow: hidden; }
+
+.panel { background: var(--panel); color: var(--ink); }
+.head { display: flex; align-items: baseline; gap: 12px; font-size: 25px; line-height: 1.2; padding: 13px 18px; background: var(--head); color: var(--headInk); }
+.head b { font-family: var(--display); font-weight: 700; } .head small { font-size: 20px; }
+
+/* 待機・休憩・終了 */
+.title, .clock, .sched, .social, .next { position: absolute; }
+.title { left: 110px; top: 120px; width: 900px; color: var(--sceneInk); }
+.kicker b { font-size: 40px; font-family: var(--display); } .kicker small { font-size: 26px; margin-left: 20px; }
+.title h1 { font-family: var(--display); font-weight: 700; font-size: 104px; line-height: 1.22; max-height: 200px; margin: 14px 0 12px; word-break: auto-phrase; text-wrap: balance; }
+.who { font-size: 34px; } .note { font-size: 38px; line-height: 1.6; }
+.clock { left: 110px; top: 480px; color: var(--sceneInk); }
+.clock-label b { font-size: 30px; } .clock-label small { font-size: 24px; margin-left: 12px; }
+.digits { display: flex; font-family: var(--display); font-size: 190px; line-height: 1; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.digits i { font-style: normal; width: .62em; text-align: center; } .digits .colon { width: .34em; }
+.stage .digits.long { font-size: 112px; } .soon .digits { font-size: 110px; } .soon .clock-label { display: none; }
+.sched { left: 110px; top: 720px; width: 760px; }
+.sched ol { padding: 14px 24px 18px; } .sched li { display: flex; align-items: baseline; gap: 20px; font-size: 28px; line-height: 1.6; }
+.day { font-weight: 700; color: var(--mark); min-width: 1.2em; } .time { font-variant-numeric: tabular-nums; min-width: 3em; } .what { flex: 1; }
+.lang-en .day { min-width: 2.3em; } .lang-en .time { min-width: 3.2em; }
+.social { left: 110px; width: max-content; white-space: nowrap; bottom: 40px; display: flex; gap: .5em 1.4em; font-size: 26px; color: var(--sceneInk); }
+.social span { margin-right: 10px; } .social b { font-weight: 700; }
+.next { left: 110px; top: 640px; width: 760px; } .next p:last-child { font-size: 38px; padding: 20px 24px 24px; font-weight: 700; }
+
+/* 雑談・ゲーム */
+.lcol { position: absolute; display: grid; gap: 26px; }
+.topic, .goals, .chatbox, .nameplate, .ticker, .booth { position: absolute; }
+.lcol .panel { position: relative; }
+.topic p { padding: 18px 22px 24px; font-size: 31px; line-height: 1.5; font-weight: 700; }
+.goals .goal { padding: 14px 22px 20px; } .goal p { display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; gap: 12px; }
+.goal p .fit1 { flex: 1 1 auto; min-width: 0; } .goal p b { font-size: 34px; color: var(--mark); font-variant-numeric: tabular-nums; white-space: nowrap; } .goal small { font-size: 22px; font-weight: 400; color: var(--inkSub); }
+.gauge { height: 22px; background: var(--track); overflow: hidden; margin-top: 6px; border-radius: 11px; }
+.gauge i { display: block; height: 100%; background: var(--accent); transform-origin: 0 0; transition: transform 1s cubic-bezier(.2, .8, .2, 1); }
+.nameplate { display: flex; flex-direction: column; justify-content: center; padding: 0 30px; background: var(--panel); }
+.nameplate > * { width: 100%; } .nameplate b { font-family: var(--display); font-size: 58px; line-height: 1.2; } .nameplate span { font-size: 24px; color: var(--inkSub); letter-spacing: .06em; }
+.ticker { display: flex; align-items: center; gap: 20px; background: var(--bar); color: var(--barInk); padding: 0 40px; font-size: 30px; font-weight: 600; overflow: hidden; }
+.ticker p { flex: 1; } .tick-mark { flex: none; width: 16px; height: 16px; background: var(--accent); transform: rotate(45deg); }
+.framed .nameplate > * { width: 100%; } .nameplate b { font-size: 46px; } .framed .topic p { font-size: 28px; line-height: 1.4; padding: 0 22px; max-height: 118px; } .framed .topic { display: grid; align-content: center; }
+.framed .goals { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; } .framed .goal { padding: 8px 22px; } .framed .goal p { font-size: 22px; } .framed .goal p .fit1 { flex: 1 1 auto; min-width: 0; } .goal p b { font-size: 30px; } .framed .goal small { font-size: 20px; } .framed .goal:nth-child(2), .framed .goal:nth-last-child(2) { padding: 1px 22px; } .framed .goal:nth-child(2) .gauge, .framed .goal:nth-last-child(2) .gauge { height: 12px; margin: 0; } .framed .goal:nth-child(2) p, .framed .goal:nth-last-child(2) p { line-height: 1.3; } .framed .goal:nth-child(2) p b, .framed .goal:nth-last-child(2) p b { font-size: 26px; } .framed .ticker { font-size: 27px; }
+.booth { overflow: hidden; outline: 6px solid var(--line); }
+.full .nameplate { padding: 0 20px; } .full .nameplate > * { width: 100%; } .nameplate b { font-size: 36px; } .full .nameplate span { font-size: 18px; line-height: 1.2; }
+.full .goal { padding: 6px 18px; } .full .goal p { font-size: 20px; } .full .goal p .fit1 { flex: 1 1 auto; min-width: 0; } .goal p b { font-size: 26px; } .full .goal small { font-size: 18px; } .full .goal p { line-height: 1.3; } .full .gauge { height: 12px; margin-top: 2px; }
+.full .ticker { font-size: 24px; padding: 0 20px; }
+
+/* 通知 */
+.alert { position: absolute; }
+.alert .card { position: absolute; inset: 0; display: flex; align-items: center; gap: 26px; padding: 0 34px; background: var(--panel); color: var(--ink); will-change: transform, opacity; animation: al-in .55s cubic-bezier(.2, 1.3, .4, 1) both, al-out .4s ease-in var(--hold) forwards; }
+.ico { flex: none; width: 104px; height: 104px; padding: 22px; background: var(--accent); color: var(--accentInk); border-radius: 50%; }
+.txt { flex: 1; min-width: 0; } .kind { font-size: 25px; line-height: 1.3; color: var(--inkSub); font-weight: 700; display: flex; align-items: center; gap: 14px; }
+.kind em { font-style: normal; background: var(--accent); color: var(--accentInk); padding: 1px 14px; font-size: 28px; }
+.nm { font-family: var(--display); font-size: 50px; line-height: 1.2; font-weight: 700; } .msg { font-size: 25px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bit { position: absolute; width: 40px; height: 40px; opacity: 0; will-change: transform, opacity; animation: al-bit 1.5s cubic-bezier(.15, .7, .4, 1) both; }
+.still .card { animation-duration: .01s, .01s; }
+@keyframes al-in { from { opacity: 0; transform: translateY(-90px) scale(.92); } }
+@keyframes al-out { to { opacity: 0; transform: translateY(-70px); } }
+@keyframes al-bit { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
+
+/* 背景の動く物(transform と opacity だけ) */
+@keyframes swing { from { transform: rotate(calc(var(--a, 3deg) * -1)); } to { transform: rotate(var(--a, 3deg)); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(var(--d, -16px)); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(var(--d, 80px)); } }
+@keyframes fly { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--dx, -900px), var(--dy, 700px)) rotate(var(--r, 340deg)); } }
+@keyframes rise { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 25% { opacity: var(--o, .7); } 100% { opacity: 0; transform: translate(var(--dx, 10px), var(--dy, -160px)) scale(1.25); } }
+@keyframes twinkle { from { opacity: var(--lo, .15); } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: var(--lo, .15); } }
+
+/* 切り替え(全体 1.6 秒、0.8 秒の所で画面が全部隠れる) */
+.stinger > * { position: absolute; will-change: transform, opacity; animation-duration: 1.6s; animation-fill-mode: both; animation-timing-function: linear; }
+.chatbox { overflow: hidden; }
+.s-chat-preview { width: 100vw; height: 100vh; } .yt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.yt > * { display: block; flex: none; } .yt #author-photo { display: block; }
