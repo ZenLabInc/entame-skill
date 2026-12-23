@@ -22,6 +22,7 @@ const T = {
   '落ちものパズル': ['chain-puzzle-kit'], 'パズルゲームを作って': ['chain-puzzle-kit'], 'match-3 puzzle': ['chain-puzzle-kit'], '合体パズル': ['chain-puzzle-kit'], 'falling block puzzle': ['chain-puzzle-kit'],
   'ドット絵のキャラ': ['pixel-character-maker'], 'スプライトシートを作って': ['pixel-character-maker'], 'pixel art character': ['pixel-character-maker'], 'sprite sheet': ['pixel-character-maker'],
   'RPGを作って': ['jrpg-maker-kit'], 'ロールプレイングゲーム': ['jrpg-maker-kit'], 'jrpg': ['jrpg-maker-kit'], 'make an rpg': ['jrpg-maker-kit'],
+  'ゲーム音楽': ['game-music-composer'], '8ビット風の曲': ['game-music-composer'], 'chiptune': ['game-music-composer'], 'game bgm': ['game-music-composer'],
   '確定申告': [], '経費精算': [], 'kubernetes deploy': [], 'slide deck': [], 'レシピ': [], 'tax return': [], '翻訳': [],
 };
 let ng = 0;

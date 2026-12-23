@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>game-music-composer starter</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;line-height:1.6;background:#f6f3ea;color:#222}
+button{font:inherit;padding:8px 14px;margin:3px;border:1.5px solid #222;border-radius:6px;background:#fff;cursor:pointer}
+#state{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre}
+</style>
+</head>
+<body>
+<h1>game-music-composer</h1>
+<p>最小の例 / minimal example. 最初のクリックの後に音が出ます(ブラウザの決まり)/ Sound starts after your first click (browser rule).</p>
+<p id="songs"></p>
+<p>
+  <button id="calm">静かに / calm</button>
+  <button id="fight">戦闘に入る / battle</button>
+  <button id="stop">止める / stop</button>
+  <button id="mute">消音 / mute</button>
+</p>
+<p id="styles"></p>
+<p id="sfx"></p>
+<div id="state"></div>
+<!-- gmc.js → gmc-player.js → 曲のファイル の順に読む / load in this order -->
+<script src="gmc.js"></script>
+<script src="gmc-player.js"></script>
+<script src="songs.js"></script>
+<script>
+  var player = GMC.createPlayer({ songs: GMC_SONGS, storageKey: 'gmc-volume' });   // 最初のタップ・キーで自動的に音が出せるようになる
+  function button(parent, label, fn) { var b = document.createElement('button'); b.textContent = label; b.onclick = fn; document.getElementById(parent).appendChild(b); }
+  GMC_SONGS.forEach(function (s) { button('songs', s.title.ja + ' / ' + s.title.en, function () { player.play(s.id, { fade: 0.5 }); }); });
+  Object.keys(GMC.STYLES).forEach(function (k) { button('styles', GMC.STYLES[k].label.en, function () { player.setStyle(k); }); });
+  ['ok', 'cancel', 'coin', 'jump', 'slash', 'hit', 'chest'].forEach(function (k) { button('sfx', k, function () { player.sfx(k); }); });
+  button('sfx', 'levelup (jingle)', function () { player.jingle('levelup'); });
+  document.getElementById('calm').onclick = function () { player.setIntensity(0.1, 1.5); };   // 層 0 だけに
+  document.getElementById('fight').onclick = function () { player.sfx('slash'); player.setIntensity(1, 0.8); };   // 全部の層
+  document.getElementById('stop').onclick = function () { player.stop({ fade: 0.4 }); };
+  document.getElementById('mute').onclick = function () { player.mute(); };
+  setInterval(function () { var p = player.position(); document.getElementById('state').textContent = p ? p.id + ' [' + p.style + ']  bar ' + (p.bar + 1) + '  beat ' + (Math.floor(p.beat) + 1) + '  layers ' + player.getLayers().map(function (x) { return x.toFixed(1); }).join(' ') : '(stopped)'; }, 100);
+</script>
+</body>
+</html>
