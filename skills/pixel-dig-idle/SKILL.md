@@ -1,6 +1,6 @@
 ---
 name: pixel-dig-idle
-description: 画像 1 枚を 100 万ピクセルの壁にして、跳ねる玉で掘り崩す放置ゲームの部品。崩した数が通貨になり、玉・掘る力・速さ・大玉を強化でき、どこかに当たりの「星のかけら」が 1 つ隠れている。ブラウザだけで動く。自分の絵で放置ゲーム・クリッカー・ブロック崩し風の遊びを作るときに使う。
+description: "Pixel-digging idle game that breaks one picture into a million pixels. Your picture becomes a wall of one million pixels that glowing balls dig through. Upgrade the balls, find hidden star shards, and reveal a second picture behind the first. 画像 1 枚を 100 万ピクセルの壁にして、跳ねる玉で掘り崩す放置ゲームの部品。崩した数が通貨になり、玉・掘る力・速さ・大玉を強化でき、どこかに当たりの「星のかけら」が 1 つ隠れている。ブラウザだけで動く。自分の絵で放置ゲーム・クリッカー・ブロック崩し風の遊びを作るときに使う。"
 metadata:
   source: https://entame-skill.jp/s/Kz71VwPPvJ  # 元のスキル。改造して配るときも、この行は残してください
 ---

@@ -1,6 +1,6 @@
 ---
 name: bgm-loop
-description: 歌なしの BGM(lo-fi など)を「継ぎ目の分からないループ」にして、音量を -14 LUFS にそろえ、10 分・1 時間の作業用・配信用 BGM に書き出します。拍を調べて曲の中から似た小節どうしを探し、短いクロスフェードでつなぎ、継ぎ目を数字で点検します。「この曲を 1 時間の作業用 BGM にして」「配信用にループする BGM を作って」「BGM の継ぎ目がプツッと鳴るのを直して」と頼まれたときに使います。
+description: "Seamlessly loop background music into a 1-hour track. Finds matching bars in an instrumental, joins them without an audible seam, sets loudness to -14 LUFS and exports 10-minute or 1-hour versions. Can compose music locally if you have none. 歌なしの BGM(lo-fi など)を「継ぎ目の分からないループ」にして、音量を -14 LUFS にそろえ、10 分・1 時間の作業用・配信用 BGM に書き出します。拍を調べて曲の中から似た小節どうしを探し、短いクロスフェードでつなぎ、継ぎ目を数字で点検します。「この曲を 1 時間の作業用 BGM にして」「配信用にループする BGM を作って」「BGM の継ぎ目がプツッと鳴るのを直して」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/AH2K0UGjUQ  # 元のスキル。改造して配るときも、この行は残してください
 ---

@@ -1,6 +1,6 @@
 ---
 name: kashi-kikitori-check
-description: AI が作った歌の歌詞が、ちゃんと聞き取れるかを数えます。歌を文字に書き起こして元の歌詞と行ごとに比べ、一致率を出し、聞き取れなかった行だけを作り直します。「歌詞が聞き取れるか確かめて」「歌の一致率を出して」「聞き取れない行を直して」と頼まれたときに使います。
+description: "Check whether AI-sung lyrics are understandable, and fix the unclear lines. Transcribes a generated song, compares it with the lyrics line by line, gives a match score, discards Whisper hallucinations and repairs only the lines that cannot be heard. AI が作った歌の歌詞が、ちゃんと聞き取れるかを数えます。歌を文字に書き起こして元の歌詞と行ごとに比べ、一致率を出し、聞き取れなかった行だけを作り直します。「歌詞が聞き取れるか確かめて」「歌の一致率を出して」「聞き取れない行を直して」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/ctHHrHYNfC  # 元のスキル。改造して配るときも、この行は残してください
 ---

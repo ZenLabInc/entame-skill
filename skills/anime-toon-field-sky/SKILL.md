@@ -1,6 +1,6 @@
 ---
 name: anime-toon-field-sky
-description: three.js の場面に、アニメの青空と入道雲(ふちのはっきりした 4 段塗り)・太陽の光と影・空気遠近の霧を入れ、午後から夕方へ時間帯を切り替える。「アニメみたいな夏の空にして」「入道雲を出して」「夕焼けに切り替えたい」と頼まれたら使う
+description: "Anime sky with towering summer clouds, from afternoon to sunset. Adds a crisp anime-style sky, cumulonimbus clouds, sunlight, shadows and fog to a three.js scene. One control moves from afternoon to sunset. No image files. three.js の場面に、アニメの青空と入道雲(ふちのはっきりした 4 段塗り)・太陽の光と影・空気遠近の霧を入れ、午後から夕方へ時間帯を切り替える。「アニメみたいな夏の空にして」「入道雲を出して」「夕焼けに切り替えたい」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/8Lg8Oi8b3D  # 元のスキル。改造して配るときも、この行は残してください
 ---

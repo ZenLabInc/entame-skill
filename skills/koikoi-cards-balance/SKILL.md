@@ -1,6 +1,6 @@
 ---
 name: koikoi-cards-balance
-description: (バグ多め)カードゲームを AI 同士で N 戦(既定 1,000)させ、先手の勝率・役(コンボ)の出やすさと平均の点・札ごとの効き方を表にし、つまみ(点数・ルール)を 1 つずつ・2 つ組で変えて「先手の勝率が 50% に近づく案」を出す。画面なしの純粋な JS で Node でもブラウザでも動く。「私のカードゲームを AI 同士で戦わせて偏りを表にして」「先手が有利すぎないか調べて」と頼まれたら使う
+description: "Balance a card game by running AI against AI 1,000 times. Reports first-player win rate, how often each hand appears and how strong each card is, then adjusts scores and rules toward a 50% first-player win rate. Runs in Node or a browser. (バグ多め)カードゲームを AI 同士で N 戦(既定 1,000)させ、先手の勝率・役(コンボ)の出やすさと平均の点・札ごとの効き方を表にし、つまみ(点数・ルール)を 1 つずつ・2 つ組で変えて「先手の勝率が 50% に近づく案」を出す。画面なしの純粋な JS で Node でもブラウザでも動く。「私のカードゲームを AI 同士で戦わせて偏りを表にして」「先手が有利すぎないか調べて」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/CfwZECXLJv  # 元のスキル。改造して配るときも、この行は残してください
 ---

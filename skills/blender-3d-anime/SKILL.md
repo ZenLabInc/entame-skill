@@ -1,6 +1,6 @@
 ---
 name: blender-3d-anime
-description: 日本語の一言から、Blender で短い 3D アニメーション(キャラや物が動く数秒〜十数秒の動画)を作り、mp4 に書き出す。「3D アニメを作って」「〇〇が跳ねる 3D 動画」「Blender で動画にして」と頼まれたら使う。Blender と ffmpeg だけで、手元の PC で無料で動く。
+description: "3D animation from one sentence, with Blender. Describe a scene in one line and it builds a short 3D animation of characters or objects in Blender, a few seconds long, exported as MP4. 日本語の一言から、Blender で短い 3D アニメーション(キャラや物が動く数秒〜十数秒の動画)を作り、mp4 に書き出す。「3D アニメを作って」「〇〇が跳ねる 3D 動画」「Blender で動画にして」と頼まれたら使う。Blender と ffmpeg だけで、手元の PC で無料で動く。"
 metadata:
   source: https://entame-skill.jp/s/io2BFqt1MB  # 元のスキル。改造して配るときも、この行は残してください
 ---

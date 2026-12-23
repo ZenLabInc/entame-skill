@@ -1,6 +1,6 @@
 ---
 name: local-motion-comic
-description: 台本 1 つから、声つきの「動く漫画」(1 分前後の MP4)を手元の PC だけで作る。コマ割り・縦書きの吹き出し・描き文字・集中線・寄り引きと揺れを自動で付け、絵は Anima、声は Irodori-TTS で作る(どちらもローカル・無料)。「動く漫画を作って」「この話をモーションコミックにして」「台本から漫画動画を作って」と頼まれたときに使う。
+description: "Motion comic with voices from a single script, generated locally. Write one YAML script. It makes the panels, art, vertical speech balloons, sound-effect lettering, voices and timing, and exports a one-minute MP4. Free, on your own PC. 台本 1 つから、声つきの「動く漫画」(1 分前後の MP4)を手元の PC だけで作る。コマ割り・縦書きの吹き出し・描き文字・集中線・寄り引きと揺れを自動で付け、絵は Anima、声は Irodori-TTS で作る(どちらもローカル・無料)。「動く漫画を作って」「この話をモーションコミックにして」「台本から漫画動画を作って」と頼まれたときに使う。"
 metadata:
   source: https://entame-skill.jp/s/Ujn0aH8SWt  # 元のスキル。改造して配るときも、この行は残してください
 ---

@@ -1,6 +1,6 @@
 ---
 name: ihen-loop
-description: 同じ通路をぐるぐる歩いて、おかしな所があれば引き返す「異変探しゲーム」の土台を入れる。「異変探しゲームを作って」「同じ廊下をループして間違いを探すゲームにして」と頼まれたら使う
+description: "Spot-the-anomaly game base: loop a corridor, turn back if something is wrong. The core of an Exit 8 style game: a seamless looping corridor, correct-choice and exit logic, first-person walking and footsteps. Tested with school, hospital, shrine and spaceship corridors. 同じ通路をぐるぐる歩いて、おかしな所があれば引き返す「異変探しゲーム」の土台を入れる。「異変探しゲームを作って」「同じ廊下をループして間違いを探すゲームにして」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/ExcEf2fKbS  # 元のスキル。改造して配るときも、この行は残してください
 ---

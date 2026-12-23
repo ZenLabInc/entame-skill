@@ -1,6 +1,6 @@
 ---
 name: rhythm-lane-chart
-description: (バグ多め)曲の音声ファイル(mp3・wav など)をブラウザだけで解析して、4 レーンの音ゲーの譜面(JSON)を自動で作る。「この曲から譜面を作って」「音ゲーの譜面を手で書きたくない」「曲に合わせてノーツを出したい」と頼まれたら使う
+description: "Generate rhythm game charts from any song file, 4 lanes, 3 difficulties. Analyzes an mp3 or wav in the browser for tempo, beats and highlights, then writes easy, normal and hard four-lane charts with hold notes as JSON. (バグ多め)曲の音声ファイル(mp3・wav など)をブラウザだけで解析して、4 レーンの音ゲーの譜面(JSON)を自動で作る。「この曲から譜面を作って」「音ゲーの譜面を手で書きたくない」「曲に合わせてノーツを出したい」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/3oFwl3Iw0q  # 元のスキル。改造して配るときも、この行は残してください
 ---

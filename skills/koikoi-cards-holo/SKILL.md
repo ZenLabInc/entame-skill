@@ -1,6 +1,6 @@
 ---
 name: koikoi-cards-holo
-description: three.js で「触りたくなるカード」を入れる。ばねで動く札(配る・手札の扇・ホバーで持ち上がる・マウスで傾く・出す・取る)、見る角度で虹色が変わるホロ/金箔のシェーダー、役ができた瞬間の演出(一瞬の止め・札が並ぶ・役名と得点の数え上げ・金の粒・画面の揺れ)、漆の卓と夜の座敷と後処理。花札の 48 枚の絵をプログラムで描く部品つき(絵はトランプなどに差し替えられる)。「カードゲームの札をホロにして」「手札をマウスで傾くようにして」「役の演出を入れて」と頼まれたら使う
+description: "Holographic 3D playing cards that tilt and shine, with 48 hanafuda designs. A three.js card component. Cards lift and tilt under the mouse, foil shifts color with the angle, and completed hands get an animated reveal. Swap in your own art or a standard deck. three.js で「触りたくなるカード」を入れる。ばねで動く札(配る・手札の扇・ホバーで持ち上がる・マウスで傾く・出す・取る)、見る角度で虹色が変わるホロ/金箔のシェーダー、役ができた瞬間の演出(一瞬の止め・札が並ぶ・役名と得点の数え上げ・金の粒・画面の揺れ)、漆の卓と夜の座敷と後処理。花札の 48 枚の絵をプログラムで描く部品つき(絵はトランプなどに差し替えられる)。「カードゲームの札をホロにして」「手札をマウスで傾くようにして」「役の演出を入れて」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/X7gZ7dIgxn  # 元のスキル。改造して配るときも、この行は残してください
 ---

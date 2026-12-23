@@ -1,6 +1,6 @@
 ---
 name: anime-toon-field
-description: three.js の 3D の場面を、つまみ 1 つで「アニメ調」(セルの陰影 2〜3 段・輪郭線・リムライト・流れる雲の影・色の調整)にする。「この 3D をアニメ調にして」「セルルックにしたい」「トゥーンシェーダーと輪郭線を入れて」と頼まれたら使う
+description: "Turn any three.js scene into anime style: cel shading and outlines. One control adds two- or three-step cel shading, thin outlines and color grading to an existing three.js scene without rebuilding its materials. No image files. three.js の 3D の場面を、つまみ 1 つで「アニメ調」(セルの陰影 2〜3 段・輪郭線・リムライト・流れる雲の影・色の調整)にする。「この 3D をアニメ調にして」「セルルックにしたい」「トゥーンシェーダーと輪郭線を入れて」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/EDqU4ly1LK  # 元のスキル。改造して配るときも、この行は残してください
 ---

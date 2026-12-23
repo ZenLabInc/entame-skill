@@ -1,6 +1,6 @@
 ---
 name: nb3-layer-split
-description: 背景つきの 1 枚の絵を、Google の画像モデル Nano Banana 3(Gemini API)のレイヤー分解で「背景」「キャラ」「小物」に分け、2 層アクリルスタンド(後ろの板=背景、前の板=キャラ)の素材の透過 PNG 2 枚と、仕上がりの予想図を作る。分解の出来を数えて OK/注意 の表も出す。有料の Gemini API キーが要る。「この絵をジオラマ風のアクスタにしたい」「絵を背景とキャラに分けて」で使う。
+description: "Split one picture into background and character for a two-layer acrylic stand. Uses Nano Banana 3 to separate background, character and props, then builds stacked acrylic stand materials and a mockup. Needs a paid Gemini API key. 背景つきの 1 枚の絵を、Google の画像モデル Nano Banana 3(Gemini API)のレイヤー分解で「背景」「キャラ」「小物」に分け、2 層アクリルスタンド(後ろの板=背景、前の板=キャラ)の素材の透過 PNG 2 枚と、仕上がりの予想図を作る。分解の出来を数えて OK/注意 の表も出す。有料の Gemini API キーが要る。「この絵をジオラマ風のアクスタにしたい」「絵を背景とキャラに分けて」で使う。"
 metadata:
   source: https://entame-skill.jp/s/5VGoo72H3q  # 元のスキル。改造して配るときも、この行は残してください
 ---

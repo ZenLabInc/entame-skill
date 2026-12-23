@@ -1,6 +1,6 @@
 ---
 name: acrylic-stand-data
-description: 推しの絵 1 枚から、アクリルスタンドの入稿データ(表面デザイン・ホワイト版・カットパス・台座)と、仕上がりの予想図を作ります。透過 PNG か、単色の背景の絵を渡すと、背景を抜き、白インクの版を作り、絵から 2mm 外になめらかで閉じたカットパスを引き、台座に差すツメと台座のカットパスを付け、印刷所の入稿の決まり(パス同士 3mm・1 パーツ 20×20mm など)と「絵の中が抜けていないか」を自動でチェックします。「アクスタの入稿データを作って」「この絵をアクリルスタンドにしたい」「カットパスとホワイト版を作って」で使います。
+description: "Print-ready acrylic stand files from one character picture. From a transparent PNG or plain-background art, makes the front design, white layer, cut path 2 mm outside, and base as SVG and PSD, with a spec check and a desk mockup. Free and local. 推しの絵 1 枚から、アクリルスタンドの入稿データ(表面デザイン・ホワイト版・カットパス・台座)と、仕上がりの予想図を作ります。透過 PNG か、単色の背景の絵を渡すと、背景を抜き、白インクの版を作り、絵から 2mm 外になめらかで閉じたカットパスを引き、台座に差すツメと台座のカットパスを付け、印刷所の入稿の決まり(パス同士 3mm・1 パーツ 20×20mm など)と「絵の中が抜けていないか」を自動でチェックします。「アクスタの入稿データを作って」「この絵をアクリルスタンドにしたい」「カットパスとホワイト版を作って」で使います。"
 metadata:
   source: https://entame-skill.jp/s/bZBvpINUPg  # 元のスキル。改造して配るときも、この行は残してください
 ---

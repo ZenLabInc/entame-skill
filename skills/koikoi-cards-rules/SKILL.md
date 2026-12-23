@@ -1,6 +1,6 @@
 ---
 name: koikoi-cards-rules
-description: 花札「こいこい」のルール一式を、画面なしの JS で入れる(48 枚・場 8・手 8・合わせ・山札・役 12 種・こいこい/勝負・得点・倍の決まり・AI 3 段)。地域ルールのちがいはつまみで変える。「花札のこいこいを作って」「こいこいのルールと役の判定を入れて」「花札の AI を入れて」と頼まれたら使う
+description: "Koi-Koi (hanafuda) rules engine with 12 yaku and 4 AI levels. Everything needed to play Koi-Koi: 48 cards, matching, 12 scoring hands, koi-koi calls, score multipliers, four AI levels and switchable local rules. Runs in a browser or Node. 花札「こいこい」のルール一式を、画面なしの JS で入れる(48 枚・場 8・手 8・合わせ・山札・役 12 種・こいこい/勝負・得点・倍の決まり・AI 3 段)。地域ルールのちがいはつまみで変える。「花札のこいこいを作って」「こいこいのルールと役の判定を入れて」「花札の AI を入れて」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/mA4MeMLQfB  # 元のスキル。改造して配るときも、この行は残してください
 ---

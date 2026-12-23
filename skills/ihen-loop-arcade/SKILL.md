@@ -1,6 +1,6 @@
 ---
 name: ihen-loop-arcade
-description: (バグ多め)雨上がりの夜の商店街のアーケードを、3D で歩ける通路としてコードだけで入れる。「夜の商店街で異変探しゲームを作って」「濡れた床に提灯が映るアーケードがほしい」と頼まれたら使う
+description: "Walkable 3D Japanese shopping arcade at night, no image files. A rainy night arcade in code only: lanterns, fluorescent lights, shutters, vending machines and wet-floor reflections. For spot-the-anomaly games and visual novels. (バグ多め)雨上がりの夜の商店街のアーケードを、3D で歩ける通路としてコードだけで入れる。「夜の商店街で異変探しゲームを作って」「濡れた床に提灯が映るアーケードがほしい」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/I17BCGvVCX  # 元のスキル。改造して配るときも、この行は残してください
 ---

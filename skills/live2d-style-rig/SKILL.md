@@ -1,6 +1,6 @@
 ---
 name: live2d-style-rig
-description: 1 枚の立ち絵を、パーツに切らずに Live2D 風に動かして動画にします。目を閉じた絵・口を開けた絵などの「表情の差分」を同じ絵から描き直して入れ替え、絵の全体をなめらかに歪めて、首かしげ・うなずき・遅れて揺れる髪・呼吸・まばたき・声に合わせた口パクを付けます。切らないので、継ぎ目・穴・埋めた跡が出ません。Live2D のソフトは使わず、Python(Pillow・numpy)と ffmpeg だけで動きます。「この立ち絵を Live2D 風に動かして」「1 枚の絵にまばたきと口パクと首振りを付けて」と頼まれたときに使います。
+description: "Animate one character illustration in a Live2D-like style. Without cutting parts, makes an MP4 with head tilt, nod, hair sway, breathing, blinking and lip sync by swapping eye and mouth drawings and warping the picture. Does not turn left or right. 1 枚の立ち絵を、パーツに切らずに Live2D 風に動かして動画にします。目を閉じた絵・口を開けた絵などの「表情の差分」を同じ絵から描き直して入れ替え、絵の全体をなめらかに歪めて、首かしげ・うなずき・遅れて揺れる髪・呼吸・まばたき・声に合わせた口パクを付けます。切らないので、継ぎ目・穴・埋めた跡が出ません。Live2D のソフトは使わず、Python(Pillow・numpy)と ffmpeg だけで動きます。「この立ち絵を Live2D 風に動かして」「1 枚の絵にまばたきと口パクと首振りを付けて」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/EfxM4MCVvw  # 元のスキル。改造して配るときも、この行は残してください
 ---

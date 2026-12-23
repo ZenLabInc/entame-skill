@@ -1,6 +1,6 @@
 ---
 name: kakeai-kaisetsu
-description: 題材か台本を渡すと、2 人のキャラが掛け合う解説動画(1920×1080 の mp4)を 1 本作ります。掛け合いの台本、2 人分の声、立ち絵の口パクとまばたき、縁取りの字幕、話に合わせて出る図、BGM と効果音、書き出し、自動点検まで、手元の PC だけで無料でできます。「〇〇を解説する掛け合い動画を作って」「ずんだもん解説みたいな動画を作って」「この文章を 2 人の会話の動画にして」「ゆっくり解説風にして」と頼まれたときに使います。
+description: "Two-character explainer video from a topic or script. Give it a topic or script to render a 1920x1080 explainer with two talking characters, voices, lip sync, subtitles, diagrams, music and checks, all on your PC. VOICEVOX voices supported. 題材か台本を渡すと、2 人のキャラが掛け合う解説動画(1920×1080 の mp4)を 1 本作ります。掛け合いの台本、2 人分の声、立ち絵の口パクとまばたき、縁取りの字幕、話に合わせて出る図、BGM と効果音、書き出し、自動点検まで、手元の PC だけで無料でできます。「〇〇を解説する掛け合い動画を作って」「ずんだもん解説みたいな動画を作って」「この文章を 2 人の会話の動画にして」「ゆっくり解説風にして」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/9TvjEpgriU  # 元のスキル。改造して配るときも、この行は残してください
 ---

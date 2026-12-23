@@ -1,6 +1,6 @@
 ---
 name: settei-sheet
-description: キャラの絵 1 枚か言葉の説明から、アニメの設定画(正面・横・後ろ・表情 6 つ・色見本・身長の目盛り)を 1 枚にまとめる。絵は手元の PC の Anima と SnapRef で描き(ローカル・無料)、向きどうしの色・丈・背の高さを機械で点検し、食い違ったら描き直す。できた設定画を参照にして、同じキャラで場面の絵も描ける。「設定画を作って」「三面図を作って」「このキャラの正面・横・後ろと表情差分がほしい」「同じキャラで別の場面を描いて」と頼まれたときに使う。
+description: "Anime character reference sheet: front, side, back, 6 expressions, color palette. From one drawing or a description, builds a single 4K character sheet with three views, six expressions, height marks and color swatches, and redraws parts that do not match. キャラの絵 1 枚か言葉の説明から、アニメの設定画(正面・横・後ろ・表情 6 つ・色見本・身長の目盛り)を 1 枚にまとめる。絵は手元の PC の Anima と SnapRef で描き(ローカル・無料)、向きどうしの色・丈・背の高さを機械で点検し、食い違ったら描き直す。できた設定画を参照にして、同じキャラで場面の絵も描ける。「設定画を作って」「三面図を作って」「このキャラの正面・横・後ろと表情差分がほしい」「同じキャラで別の場面を描いて」と頼まれたときに使う。"
 metadata:
   source: https://entame-skill.jp/s/WsbR2q6bZA  # 元のスキル。改造して配るときも、この行は残してください
 ---

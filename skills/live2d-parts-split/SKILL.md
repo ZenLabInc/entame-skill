@@ -1,6 +1,6 @@
 ---
 name: live2d-parts-split
-description: 1 枚のキャラの絵を、動かすためのパーツに自動で分けます。後ろ髪・首・体・顔の肌・白目・黒目・まつげ・眉・口・横髪・前髪を、同じ大きさの透過 PNG で書き出し、パーツを抜いた下の穴(前髪の下の肌、髪の下の服、顔の後ろの髪)も埋めます。Python(Pillow・numpy)だけで動きます。「この絵を Live2D 用にパーツ分けして」「立ち絵を髪・顔・目・口に分けて」と頼まれたときに使います。
+description: "Split one character illustration into parts for Live2D. Separates a plain-background character drawing into transparent PNGs for hair, face, eyes, lashes, mouth, neck and body, and fills the areas hidden underneath. Python only. 1 枚のキャラの絵を、動かすためのパーツに自動で分けます。後ろ髪・首・体・顔の肌・白目・黒目・まつげ・眉・口・横髪・前髪を、同じ大きさの透過 PNG で書き出し、パーツを抜いた下の穴(前髪の下の肌、髪の下の服、顔の後ろの髪)も埋めます。Python(Pillow・numpy)だけで動きます。「この絵を Live2D 用にパーツ分けして」「立ち絵を髪・顔・目・口に分けて」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/hlcouxPpd8  # 元のスキル。改造して配るときも、この行は残してください
 ---

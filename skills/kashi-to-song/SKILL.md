@@ -1,6 +1,6 @@
 ---
 name: kashi-to-song
-description: 歌詞を渡すと、歌入りの曲を 1 曲作ります。手元の PC で動く無料のモデル ACE Music V1 Flash を使い、歌詞に札を付け、曲の説明を組み立て、音量をそろえた wav・mp3 と、サビの切り出し、確認用のリリックビデオまで出します。「この歌詞で〇〇な曲にして」「歌詞から曲を作って」「ボカロ風の曲にして」と頼まれたときに使います。
+description: "Make a song with vocals from your lyrics, free and local. Turns lyrics into a full song with singing using the free ACE Music V1 Flash model on your PC. Also normalizes loudness, cuts out the chorus and makes a simple lyric video. 歌詞を渡すと、歌入りの曲を 1 曲作ります。手元の PC で動く無料のモデル ACE Music V1 Flash を使い、歌詞に札を付け、曲の説明を組み立て、音量をそろえた wav・mp3 と、サビの切り出し、確認用のリリックビデオまで出します。「この歌詞で〇〇な曲にして」「歌詞から曲を作って」「ボカロ風の曲にして」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/SjsZkNfM7s  # 元のスキル。改造して配るときも、この行は残してください
 ---

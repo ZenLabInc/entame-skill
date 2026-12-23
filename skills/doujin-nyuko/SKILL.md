@@ -1,6 +1,6 @@
 ---
 name: doujin-nyuko
-description: 漫画やイラストのページの絵から、同人誌の入稿データ一式を作ります。絵のフォルダと設定ファイル 1 つを渡すと、塗り足しとノンブルの入った本文 PDF、背幅を計算した表紙 PDF、奥付、お品書きの画像、コピー本の面付けを作り、出来た PDF を開き直して「字が切れないか・ページ順・ノンブル・背幅」などを点検し、本の予想図とページがめくれる動画まで出します。「同人誌の入稿データを作って」「この漫画を本にしたい」「背幅を計算して表紙を作って」「お品書きを作って」「コピー本の面付けをして」で使います。
+description: "Make print-ready doujinshi files from manga pages. Builds a print PDF with bleed, page numbers and spine width, a price-list image and copy-book imposition. Checks for cropped text and page order, and renders a page-turning preview. 漫画やイラストのページの絵から、同人誌の入稿データ一式を作ります。絵のフォルダと設定ファイル 1 つを渡すと、塗り足しとノンブルの入った本文 PDF、背幅を計算した表紙 PDF、奥付、お品書きの画像、コピー本の面付けを作り、出来た PDF を開き直して「字が切れないか・ページ順・ノンブル・背幅」などを点検し、本の予想図とページがめくれる動画まで出します。「同人誌の入稿データを作って」「この漫画を本にしたい」「背幅を計算して表紙を作って」「お品書きを作って」「コピー本の面付けをして」で使います。"
 metadata:
   source: https://entame-skill.jp/s/lmzhgLyB9W  # 元のスキル。改造して配るときも、この行は残してください
 ---

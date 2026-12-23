@@ -1,6 +1,6 @@
 ---
 name: cel-lipsync-blink
-description: キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。
+description: "Lip-sync and blink animation cels from one character picture and a voice. Makes three mouth shapes and three eye states from a transparent PNG, builds a mouth timing sheet from a WAV, adds blinks and exports a transparent PNG sequence and a check MP4. キャラの絵 1 枚(透過 PNG)から口パク 3 枚(閉・中・開)とまばたき 3 枚(開・半・閉)の差し替えセルを作り、声(wav)の音量から口のタイムシート(CSV)を作ってまばたきを入れ、キャラだけの連番 PNG(透過)と確かめ用の mp4 にする。「この絵をしゃべらせて」「口パクとまばたきを付けて」「声に合わせて口を動かして」と頼まれたときに使う。"
 metadata:
   source: https://entame-skill.jp/s/Yw3A03yshS  # 元のスキル。改造して配るときも、この行は残してください
 ---

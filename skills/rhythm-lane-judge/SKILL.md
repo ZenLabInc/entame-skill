@@ -1,6 +1,6 @@
 ---
 name: rhythm-lane-judge
-description: three.js の 3D の 4 レーンで、音ゲーのノーツの流れ・判定(PERFECT/GREAT/GOOD/MISS・入力の遅れの補正・D F J K とタッチ)・演出(光の柱と粒・コンボ・盛り上がりで空の色が変わる・曲に合わせて脈動する光の輪・夜の湖の場面と後処理)をまとめて入れる。「音ゲーを 3D にして」「判定とコンボの演出を入れて」「レーンをきれいにして」と頼まれたら使う
+description: "3D four-lane rhythm game: note judgment, combos and light effects. Three.js lanes with note flow, PERFECT/GREAT/GOOD timing, latency offset, keyboard and touch input, light pillars, combo effects and a ring that pulses with the music. No image files. three.js の 3D の 4 レーンで、音ゲーのノーツの流れ・判定(PERFECT/GREAT/GOOD/MISS・入力の遅れの補正・D F J K とタッチ)・演出(光の柱と粒・コンボ・盛り上がりで空の色が変わる・曲に合わせて脈動する光の輪・夜の湖の場面と後処理)をまとめて入れる。「音ゲーを 3D にして」「判定とコンボの演出を入れて」「レーンをきれいにして」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/ziew4UBOv3  # 元のスキル。改造して配るときも、この行は残してください
 ---

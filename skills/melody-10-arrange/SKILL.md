@@ -1,6 +1,6 @@
 ---
 name: melody-10-arrange
-description: 自分で作ったメロディ(ABC 譜、または ACE Music で楽譜つきで作った曲)を、手元の PC で動く無料の ACE Music V1 Flash で、ロック・ピアノバラード・ローファイ・EDM・ジャズ・和風・オーケストラ・アコギ弾き語り・8bit・ボサノバなど 10 通りの曲調に作り替えます。作り替えた曲ごとにメロディが残ったかを数字で点検し、残った版だけを並べた一覧と、同じ区間をつないだ聞き比べの 1 本を出します。「この曲を 10 通りの曲調にして」「このメロディをジャズにして」と頼まれたときに使います。
+description: "Rearrange your melody in 10 music styles with free local AI. Turns your own melody (ABC notation) into rock, ballad, jazz, Japanese, 8-bit and more with ACE Music on your PC, checks that the melody survived, and makes a comparison track. 自分で作ったメロディ(ABC 譜、または ACE Music で楽譜つきで作った曲)を、手元の PC で動く無料の ACE Music V1 Flash で、ロック・ピアノバラード・ローファイ・EDM・ジャズ・和風・オーケストラ・アコギ弾き語り・8bit・ボサノバなど 10 通りの曲調に作り替えます。作り替えた曲ごとにメロディが残ったかを数字で点検し、残った版だけを並べた一覧と、同じ区間をつないだ聞き比べの 1 本を出します。「この曲を 10 通りの曲調にして」「このメロディをジャズにして」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/pJgNFjn7X8  # 元のスキル。改造して配るときも、この行は残してください
 ---

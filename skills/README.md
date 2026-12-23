@@ -53,4 +53,4 @@ npx skills add ZenLabInc/entame-skill --skill lyric-motion
 | [cel-lipsync-blink](cel-lipsync-blink/SKILL.md) ([demo](https://entame-skill.jp/s/Yw3A03yshS)) | Lip-sync and blink animation cels from one character picture and a voice<br>口パクとまばたきのセル(絵 1 枚+声でしゃべらせる) |
 | [cel-compose-camera](cel-compose-camera/SKILL.md) ([demo](https://entame-skill.jp/s/Ggil5JzG1d)) | Composite anime cels over a background with camera moves<br>セル重ね撮影(背景+キャラを重ねてカメラと撮影処理) |
 
-This folder is generated from the site every day. Do not edit it by hand.
+This folder is generated from the site. Do not edit it by hand.

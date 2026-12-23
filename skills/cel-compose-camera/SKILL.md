@@ -1,6 +1,6 @@
 ---
 name: cel-compose-camera
-description: 背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。
+description: "Composite anime cels over a background with camera moves. Layers transparent character cels over a background picture and applies camera movement and anime-style photography effects. 背景 1 枚とキャラのセル(透過 PNG。1 枚か連番)を重ね、タイムシート(JSON)に沿ってカメラの寄り・パンと撮影処理(セルの色なじませ・リムライト・入射光・ぼけ・粒子)をかけて、1920×1080・24fps の mp4 に書き出す。「絵を背景に重ねてアニメの 1 カットにして」「セルが背景から浮いて見えるのを直して」「ゆっくり寄るカメラを付けて」と頼まれたときに使う。"
 metadata:
   source: https://entame-skill.jp/s/Ggil5JzG1d  # 元のスキル。改造して配るときも、この行は残してください
 ---

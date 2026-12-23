@@ -1,6 +1,6 @@
 ---
 name: japan-street-backdrop-novel
-description: (バグ多め)ノベルゲームに、文字が 1 字ずつ出る会話の窓と、背景をゆっくり動かすカメラ(構図の切り替え・暗転)を入れる。「会話の窓を付けて」「背景を少し動かしたい」と頼まれたら使う
+description: "Visual novel dialogue box and moving background camera. Adds a typewriter-style dialogue window and slow background camera moves, with shot changes, fades and shakes, to a visual novel. (バグ多め)ノベルゲームに、文字が 1 字ずつ出る会話の窓と、背景をゆっくり動かすカメラ(構図の切り替え・暗転)を入れる。「会話の窓を付けて」「背景を少し動かしたい」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/5ISixb1TTZ  # 元のスキル。改造して配るときも、この行は残してください
 ---

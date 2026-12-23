@@ -1,6 +1,6 @@
 ---
 name: gacha-reveal
-description: ガチャを引いたときの演出を入れる。結晶が光り、色でレア度を予感させ、青 → 金 → 虹に昇格して割れ、キャラが登場する(three.js)。「ガチャ演出を作って」「レア度の昇格演出を入れて」「10 連の結果画面まで付けて」と頼まれたら使う。
+description: "3D gacha pull animation: a crystal shatters from gold to rainbow, with a 10-pull summary. A complete three.js gacha reveal: light color hints, promotion to blue, gold or rainbow, crystal burst, character entrance and 10-pull results. Drop in your own character art. ガチャを引いたときの演出を入れる。結晶が光り、色でレア度を予感させ、青 → 金 → 虹に昇格して割れ、キャラが登場する(three.js)。「ガチャ演出を作って」「レア度の昇格演出を入れて」「10 連の結果画面まで付けて」と頼まれたら使う。"
 metadata:
   source: https://entame-skill.jp/s/fkrSNf5hSY  # 元のスキル。改造して配るときも、この行は残してください
 ---

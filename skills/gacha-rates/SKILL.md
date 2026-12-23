@@ -1,6 +1,6 @@
 ---
 name: gacha-rates
-description: ガチャの抽選を入れる。提供割合の表・ピックアップ・天井(〇回で確定)・結果の記録を持ち、1 万回引いて表示どおりに出るかを自分で点検できる。「ガチャの抽選を作って」「提供割合と天井を入れて」「確率が表示どおりか確かめて」と頼まれたら使う。
+description: "Gacha drop rates, pickup banners and pity, with a 10,000-pull self-test. Gacha logic with rate tables, featured items, pity counter, history and saving. It pulls 10,000 times to confirm the displayed rates. Also works for loot drops and card packs. ガチャの抽選を入れる。提供割合の表・ピックアップ・天井(〇回で確定)・結果の記録を持ち、1 万回引いて表示どおりに出るかを自分で点検できる。「ガチャの抽選を作って」「提供割合と天井を入れて」「確率が表示どおりか確かめて」と頼まれたら使う。"
 metadata:
   source: https://entame-skill.jp/s/jiX9eLt4vF  # 元のスキル。改造して配るときも、この行は残してください
 ---

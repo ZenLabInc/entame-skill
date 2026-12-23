@@ -1,6 +1,6 @@
 ---
 name: novel-to-bunko
-description: 小説の原稿を、表紙・口絵・挿絵つきの縦書きの文庫本(PDF と EPUB)にします。原稿のテキストを渡して「この原稿を文庫本にして」と頼むと、AI が登場人物と見せ場の場面を読み取り、先に人物の基準の絵を作ってから、手元の PC の画像生成(Anima、ローカル・無料)で表紙・口絵の人物紹介・白黒の挿絵を同じ人の顔で描き、題字・帯・本文は縦書きの組版(禁則・ルビ・縦中横・ノンブル)で載せて、点検までします。「この原稿を文庫本にして」「小説を縦書きの PDF にしたい」「表紙と挿絵つきの EPUB を作って」で使います。
+description: "Turn a novel manuscript into an illustrated Japanese paperback (PDF and EPUB). Give it your text. It draws a cover, color frontispiece and two black-and-white illustrations with consistent characters, then typesets vertical Japanese pages with ruby as PDF and EPUB. 小説の原稿を、表紙・口絵・挿絵つきの縦書きの文庫本(PDF と EPUB)にします。原稿のテキストを渡して「この原稿を文庫本にして」と頼むと、AI が登場人物と見せ場の場面を読み取り、先に人物の基準の絵を作ってから、手元の PC の画像生成(Anima、ローカル・無料)で表紙・口絵の人物紹介・白黒の挿絵を同じ人の顔で描き、題字・帯・本文は縦書きの組版(禁則・ルビ・縦中横・ノンブル)で載せて、点検までします。「この原稿を文庫本にして」「小説を縦書きの PDF にしたい」「表紙と挿絵つきの EPUB を作って」で使います。"
 metadata:
   source: https://entame-skill.jp/s/VnlyA95xri  # 元のスキル。改造して配るときも、この行は残してください
 ---

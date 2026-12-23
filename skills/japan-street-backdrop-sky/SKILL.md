@@ -1,6 +1,6 @@
 ---
 name: japan-street-backdrop-sky
-description: three.js の場面に、昼・夕方・夜を切り替えられる空・太陽と月の光・影・霧・後処理(ブルームや光の筋)をまとめて入れる。「夕焼けにして」「夜に切り替えたい」と頼まれたら使う
+description: "Day, sunset and night sky and lighting for three.js. Adds switchable day, evening and night skies with sun and moon light, shadows, fog, bloom and light shafts to a three.js scene. No image files. three.js の場面に、昼・夕方・夜を切り替えられる空・太陽と月の光・影・霧・後処理(ブルームや光の筋)をまとめて入れる。「夕焼けにして」「夜に切り替えたい」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/Nmr26cOA2k  # 元のスキル。改造して配るときも、この行は残してください
 ---

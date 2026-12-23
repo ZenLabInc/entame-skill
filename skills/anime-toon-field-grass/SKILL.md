@@ -1,6 +1,6 @@
 ---
 name: anime-toon-field-grass
-description: (バグ多め)three.js で、RPG のフィールドの情景(風になびく草原と花・土の小道・木・石の見張り塔・青くかすむ山・湖と小さな集落)をコードだけで作る。「草原のフィールドを作って」「風になびく草を生やして」「RPG の野原の背景がほしい」と頼まれたら使う
+description: "Windy grassland RPG field in three.js, with trees, tower and mountains. A code-only RPG field background: waving grass and flowers, a dirt path, trees, a stone watchtower and hazy blue mountains. (バグ多め)three.js で、RPG のフィールドの情景(風になびく草原と花・土の小道・木・石の見張り塔・青くかすむ山・湖と小さな集落)をコードだけで作る。「草原のフィールドを作って」「風になびく草を生やして」「RPG の野原の背景がほしい」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/iyzPTw31qj  # 元のスキル。改造して配るときも、この行は残してください
 ---

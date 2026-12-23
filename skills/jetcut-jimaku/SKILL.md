@@ -1,6 +1,6 @@
 ---
 name: jetcut-jimaku
-description: 話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。
+description: "Jump cuts and subtitles for talking videos. Automatically cuts silent gaps from a talking video, transcribes it and burns in subtitles. 話している動画の「間(無音)」を自動でカットし、文字起こしして字幕(テロップ)を焼き込む。「無音をカットして」「ジェットカットして」「字幕をつけて」「テロップを入れて」と頼まれたら使う。ffmpeg と Whisper だけで、手元の PC で無料で動く。"
 metadata:
   source: https://entame-skill.jp/s/kSlzN6MddI  # 元のスキル。改造して配るときも、この行は残してください
 ---

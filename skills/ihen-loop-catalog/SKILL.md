@@ -1,6 +1,6 @@
 ---
 name: ihen-loop-catalog
-description: (バグ多め)異変探しゲームの「異変」をデータで足し、気づけない異変を自動で見つける。「異変を 20 個足して」「この異変は気づける?」「異変の難しさを点検して」と頼まれたら使う
+description: "Add anomalies as data and find the ones players cannot notice. For spot-the-anomaly games. Define each anomaly as one data entry, then compare renders to grade each one from unnoticeable to obvious, and catch anomalies that were never reset. (バグ多め)異変探しゲームの「異変」をデータで足し、気づけない異変を自動で見つける。「異変を 20 個足して」「この異変は気づける?」「異変の難しさを点検して」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/blIXmdLG3g  # 元のスキル。改造して配るときも、この行は残してください
 ---

@@ -1,6 +1,6 @@
 ---
 name: japan-street-backdrop
-description: (バグ多め)ノベルゲームの背景に、日本の街角(踏切・電柱と電線・小さな駅のホーム・自販機・家並み)の 3D の情景をコードだけで入れる。「夜の踏切の背景がほしい」「駅のホームの背景を入れて」と頼まれたら使う
+description: "3D Japanese street background: railway crossing, power lines, station, vending machines. An evening Japanese townscape in code only for visual novels, with a railway crossing that rings as a train passes, utility poles, a station platform and houses. (バグ多め)ノベルゲームの背景に、日本の街角(踏切・電柱と電線・小さな駅のホーム・自販機・家並み)の 3D の情景をコードだけで入れる。「夜の踏切の背景がほしい」「駅のホームの背景を入れて」と頼まれたら使う"
 metadata:
   source: https://entame-skill.jp/s/VUVEnkd7TA  # 元のスキル。改造して配るときも、この行は残してください
 ---

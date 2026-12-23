@@ -1,6 +1,6 @@
 ---
 name: lyric-motion
-description: 曲と歌詞を渡すと、歌に合わせて文字が跳ねる「文字だけのリリックビデオ(文字 PV)」を作ります。1 語ずつの時刻合わせ、拍と盛り上がりの測定、文字の出方・大きさ・配置・色・切り替わりの設計、横(1920×1080)と縦(1080×1920)の mp4 への書き出し、自動点検まで、手元の Mac だけで無料でできます。日本語の歌用です。「この曲のリリックビデオを作って」「歌詞が跳ねる動画にして」「2 番のサビをもっと派手に」「色を青に」「この行は縦書きで」と頼まれたときに使います。
+description: "Kinetic lyric video from a song and its lyrics. Give it audio and lyrics to get a text-only lyric video, landscape and vertical MP4, with words bouncing in time to the singing. Free, runs on a Mac, tuned for Japanese songs. 曲と歌詞を渡すと、歌に合わせて文字が跳ねる「文字だけのリリックビデオ(文字 PV)」を作ります。1 語ずつの時刻合わせ、拍と盛り上がりの測定、文字の出方・大きさ・配置・色・切り替わりの設計、横(1920×1080)と縦(1080×1920)の mp4 への書き出し、自動点検まで、手元の Mac だけで無料でできます。日本語の歌用です。「この曲のリリックビデオを作って」「歌詞が跳ねる動画にして」「2 番のサビをもっと派手に」「色を青に」「この行は縦書きで」と頼まれたときに使います。"
 metadata:
   source: https://entame-skill.jp/s/G6uWAWg3Cm  # 元のスキル。改造して配るときも、この行は残してください
 ---
