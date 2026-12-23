@@ -1,0 +1,38 @@
+{
+  "lang": "ja",
+  "faces": {
+    "landscape": [ { "name": "モチの顔", "rect": [208, 357, 424, 343] }, { "name": "カクの顔", "rect": [1314, 416, 372, 304] } ],
+    "portrait":  [ { "name": "モチの顔", "rect": [62, 873, 339, 275] }, { "name": "カクの顔", "rect": [703, 927, 298, 243] } ]
+  },
+  "telops": [
+    { "type": "title", "t": 0.3, "label": "検証", "label_en": "TEST", "text": "バケツプリンは立つのか", "text_en": "Can a bucket pudding stand?" },
+    { "type": "side", "t": 0.6, "label": "このあと", "label_en": "COMING UP", "text": "まさかの*結末*", "text_en": "A *twist* ending" },
+
+    { "type": "name", "t": 1.0, "end": 3.6, "name": "モチ", "name_en": "Mochi", "role": "司会・プリン担当", "role_en": "Host, pudding maker", "color": "#ff7a00", "at": [0.2, 0.725], "portrait": { "at": [0.26, 0.385] } },
+    { "t": 1.0, "end": 3.6, "style": "normal", "text": "今日は*バケツ*でプリンを作ります!", "text_en": "Today: pudding in a *bucket*!", "portrait": { "text_en": "Today: pudding\nin a *bucket*!" } },
+
+    { "type": "name", "t": 3.9, "end": 5.7, "name": "カク", "name_en": "Kaku", "role": "ツッコミ担当", "role_en": "Straight man", "color": "#1a8cff", "at": [0.8, 0.735], "portrait": { "at": [0.7, 0.41] } },
+    { "t": 3.9, "end": 5.7, "style": "gimon", "text": "なんでバケツ", "text_en": "Why a bucket" },
+
+    { "t": 6.0, "end": 7.6, "style": "yorokobi", "text": "せーのっ!", "text_en": "Ready, go!" },
+    { "t": 7.75, "end": 9.1, "style": "sfx-don", "text": "ドーン!", "text_en": "BOOM!", "at": [0.5, 0.3], "portrait": { "at": [0.47, 0.37] } },
+
+    { "t": 9.8, "end": 12.9, "style": "kaisetsu", "pos": "top", "text": "バケツ1杯=プリン約*8リットル*", "text_en": "One bucket = about *8 liters*" },
+    { "t": 9.7, "end": 12.7, "style": "sfx-puru", "text": "ぷるぷる", "text_en": "jiggle", "at": [0.5, 0.36], "portrait": { "at": [0.5, 0.4] } },
+    { "t": 10.4, "end": 11.8, "style": "odoroki", "text": "*立った*!", "text_en": "It *stands*!" },
+    { "t": 11.9, "end": 13.1, "style": "tsukkomi", "text": "うそやろ!?", "text_en": "No way?!" },
+
+    { "t": 13.5, "end": 16.4, "style": "kokoro", "text": "嫌な予感しか\nしない…", "text_en": "I have a bad\nfeeling...", "at": [0.8, 0.265], "portrait": { "at": null, "pos": "top" } },
+
+    { "t": 16.6, "end": 17.9, "style": "sfx-don", "text": "べちゃっ", "text_en": "SPLAT", "at": [0.5, 0.37], "rot": 5, "size": 0.8, "portrait": { "at": [0.5, 0.4], "size": 0.62 } },
+    { "t": 17.0, "end": 18.9, "style": "shout", "text": "あああああ!", "text_en": "NOOOOO!" },
+
+    { "type": "wipe", "t": 19.0, "end": 25.9, "src": [660, 520, 600, 340], "at": [0.5, 0.27], "label": "現場", "label_en": "THE SCENE", "color": "#ffe600", "portrait": { "src": [200, 1010, 690, 300], "at": [0.5, 0.36] } },
+    { "t": 19.1, "end": 21.4, "style": "tsukkomi-big", "text": "だから言うたやろ!", "text_en": "I told you so!", "lines": 1, "size": 0.86, "portrait": { "style": "tsukkomi", "lines": 2, "text": "だから\n*言うたやろ!*", "text_en": "I *told* you so!", "size": 1.15 } },
+    { "t": 21.8, "end": 24.3, "style": "boke", "text": "おいしいからセーフ", "text_en": "Still tasty, so it's fine" },
+    { "t": 24.5, "end": 25.9, "style": "quick", "text": "セーフちゃうわ!", "text_en": "No, it is NOT!" },
+
+    { "t": 26.3, "end": 29.7, "style": "ketsuron", "text": "結論:バケツプリンは*7秒*立つ", "text_en": "Verdict: it stands for *7 seconds*", "portrait": { "text": "結論:バケツプリンは\n*7秒*立つ", "text_en": "Verdict: it stands\nfor *7 seconds*" } },
+    { "t": 26.4, "end": 29.8, "style": "caption", "text": "※プリンはこのあとおいしくいただきました", "text_en": "* The pudding was happily eaten afterwards" }
+  ]
+}
