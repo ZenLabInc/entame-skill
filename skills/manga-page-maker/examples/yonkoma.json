@@ -1,0 +1,40 @@
+{
+  "title": {"ja": "在宅勤務", "en": "Working from Home"},
+  "size": "yonkoma",
+  "pages": [
+    {
+      "layout": "yonkoma",
+      "head": 150,
+      "title": {"ja": "在宅勤務", "en": "WORKING FROM HOME"},
+      "panels": [
+        {
+          "figures": [{"id": "mio", "shot": "bust", "face": "smile"}],
+          "text": [{"who": "mio", "text": {"ja": "本日も\nよろしくお願い\nいたします", "en": "Good morning. Let's begin."}}]
+        },
+        {
+          "figures": [{"id": "kuroda", "shot": "bust", "face": "smile", "hair": "slick", "pose": "cross"}],
+          "text": [
+            {"who": "kuroda", "text": {"ja": "神崎くんは\n家でも\nきちんとしているね", "en": "Always so proper, Mio. Even at home."}},
+            {"text": {"ja": "基本ですから", "en": "It's only basic manners, sir."}, "tail": {"ja": "end", "en": "start"}}
+          ]
+        },
+        {
+          "figures": [{"id": "mio", "shot": "full", "at": [0.36, 0.24], "face": "calm"}],
+          "note": "上はジャケット、下は寝間着で立つ",
+          "text": [{"who": "mio", "text": {"ja": "あ、荷物が\n少々失礼します", "en": "Oh, a package. Excuse me a moment."}}],
+          "sfx": [{"text": {"ja": "ピンポーン", "en": "DING-DONG"}, "at": [0.74, 0.13], "size": 0.15, "style": "hollow", "angle": -5}]
+        },
+        {
+          "figures": [{"id": "kuroda", "shot": "full", "at": [0.5, 0.2], "face": "determined", "hair": "slick", "pose": "shrug"}],
+          "note": "部長も下は寝間着",
+          "fx": [{"type": "focus", "at": [0.5, 0.55], "r": [0.27, 0.6]}],
+          "text": [
+            {"who": "kuroda", "text": {"ja": "気にするな", "en": "Think nothing of it."}},
+            {"who": "kuroda", "type": "shout", "text": {"ja": "私もだ", "en": "*So am I.*"}}
+          ],
+          "sfx": [{"text": {"ja": "バーン", "en": "TA-DAA"}, "at": [0.18, 0.8], "size": 0.17, "angle": -10}]
+        }
+      ]
+    }
+  ]
+}

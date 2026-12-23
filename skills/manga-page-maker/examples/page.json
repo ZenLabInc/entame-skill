@@ -1,0 +1,129 @@
+{
+  "title": {"ja": "最後の一個", "en": "The Last One"},
+  "size": "b5",
+  "pages": [
+    {
+      "layout": "four-intro",
+      "panels": [
+        {
+          "draft": {"scene": "street", "note": "雪の夜の商店街。1 軒だけ明かり"},
+          "fx": [{"type": "snow", "density": 0.5}],
+          "text": [
+            {
+              "type": "title",
+              "text": {"ja": "最後の一個", "en": "THE LAST ONE"},
+              "at": {"ja": [0.9, 0.5], "en": [0.3, 0.2]},
+              "size": {"ja": 1.0, "en": 1.25}
+            },
+            {
+              "type": "narration",
+              "text": {"ja": "午後七時五十五分。\n閉店五分前。", "en": "7:55 P.M.\nFive minutes to closing."},
+              "at": {"ja": [0.11, 0.66], "en": [0.82, 0.82]}
+            }
+          ]
+        },
+        {
+          "figures": [{"id": "mio", "at": [0.55, 0.3], "pose": "run", "face": "determined", "shot": "knee"}],
+          "fx": [{"type": "speed", "angle": 14, "clear": [0.22, 0.8]}],
+          "text": [{"who": "mio", "type": "shout", "text": {"ja": "間に\n合えッ!!", "en": "Come on,\ncome *ON!!*"}}],
+          "sfx": [{"text": {"ja": "ダダダ", "en": "DASH"}, "at": [0.33, 0.8], "size": 0.23, "angle": -13}]
+        },
+        {
+          "props": [{"shape": "round", "name": "カレーパン", "at": [0.5, 0.68], "size": [0.6, 0.22]}],
+          "text": [{"type": "flash", "text": {"ja": "あった…\n最後の一個!", "en": "There it is... the last one!"}}],
+          "sfx": [{"text": {"ja": "キラン", "en": "SHING"}, "at": [0.42, 0.88], "size": 0.13, "style": "hollow", "angle": -6}]
+        },
+        {
+          "props": [{"shape": "round", "name": "カレーパン", "at": [0.5, 0.6], "size": [0.25, 0.2]}],
+          "note": "左右から同時に手が伸びる",
+          "fx": [{"type": "focus", "at": [0.5, 0.5], "r": [0.42, 0.36]}],
+          "text": [{"text": {"ja": "む?", "en": "Hm?"}, "tail": "start"}, {"text": {"ja": "え?", "en": "Eh?"}, "tail": "end"}],
+          "sfx": [{"text": {"ja": "ガシッ", "en": "GRAB"}, "at": [0.52, 0.8], "size": 0.21, "style": "sharp"}]
+        }
+      ]
+    },
+    {
+      "layout": "spread-clash",
+      "panels": [
+        {
+          "figures": [
+            {"id": "mio", "at": [0.22, 0.42], "face": "angry", "look": 1},
+            {"id": "kuroda", "at": [0.76, 0.38], "face": "angry", "hair": "slick", "look": -1, "pose": "cross"}
+          ],
+          "fx": [{"type": "focus", "density": 0.8}],
+          "text": [
+            {"who": "kuroda", "text": {"ja": "その手を\n離していただこうか", "en": "Kindly remove your hand, miss."}, "size": 1.12},
+            {"who": "mio", "text": {"ja": ["お断りします", "私が先です"], "en": ["Not a chance.", "I was here first."]}, "size": 1.12}
+          ],
+          "sfx": [{"text": {"ja": "ゴゴゴゴ", "en": "RUMBLE"}, "at": [0.5, 0.84], "size": 0.2, "angle": -4}]
+        },
+        {
+          "figures": [{"id": "kuroda", "shot": "close", "face": "determined", "hair": "slick"}],
+          "text": [{"who": "kuroda", "text": {"ja": "私は今日\n三十年勤めた会社を\n去ってきた", "en": "Today I left the company I served for *thirty years.*"}}]
+        },
+        {
+          "figures": [{"id": "kuroda", "shot": "full", "at": [0.5, 0.25], "hair": "slick"}],
+          "draft": {"scene": "street", "note": "花束と箱を持って去る"},
+          "text": [
+            {
+              "type": "narration",
+              "text": {"ja": "勤め人として最後の晩餐は\n{揚|あ}げたてのカレーパンと\n決めていた", "en": "My last supper as a working man would be a hot curry bun. That was my vow."}
+            }
+          ]
+        },
+        {
+          "figures": [{"id": "mio", "shot": "close", "size": 0.21, "at": [0.45, 0.34], "face": "cry"}],
+          "fx": [{"type": "gloom", "level": 0.3}],
+          "text": [
+            {
+              "who": "mio",
+              "type": "shout",
+              "text": {"ja": "私は今日\n三年ぶりに\n定時で\n帰れたんです!", "en": "Well, I left work *on time.* First time in *three years!*"}
+            }
+          ]
+        },
+        {
+          "figures": [{"id": "mio", "shot": "bust", "face": "sad"}],
+          "draft": {"scene": "room", "note": "深夜の会社。書類の山"},
+          "text": [{"type": "narration", "text": {"ja": "この一個だけを\n支えに\n生きてきた", "en": "The thought of that bun is all that kept me going."}}]
+        }
+      ]
+    },
+    {
+      "layout": "four-punch",
+      "head": 60,
+      "panels": [
+        {
+          "figures": [{"id": "baker", "shot": "bust", "face": "laugh", "hair": "cap", "pose": "hold"}],
+          "fx": [{"type": "focus", "at": [0.5, 0.4], "r": [0.3, 0.45], "back": true}],
+          "text": [
+            {"who": "baker", "text": {"ja": "お待たせ〜!", "en": "Thanks for waiting!"}, "size": 1.1},
+            {"who": "baker", "text": {"ja": "いま\n二十個\n{揚|あ}がったよ!", "en": "Twenty more, fresh from the fryer!"}, "size": 1.1}
+          ],
+          "sfx": [{"text": {"ja": "ほかほか", "en": "STEAMY"}, "at": [0.14, 0.8], "size": 0.13, "style": "soft", "angle": -8}]
+        },
+        {
+          "figures": [{"id": "kuroda", "shot": "bust", "face": "blank", "hair": "slick"}],
+          "text": [{"who": "kuroda", "text": {"ja": "……", "en": "..."}}]
+        },
+        {"figures": [{"id": "mio", "shot": "bust", "face": "blank"}], "text": [{"who": "mio", "text": {"ja": "……", "en": "..."}}]},
+        {
+          "figures": [
+            {"id": "mio", "shot": "full", "at": [0.4, 0.3], "pose": "sit", "face": "smile"},
+            {"id": "kuroda", "shot": "full", "at": [0.6, 0.3], "pose": "sit", "face": "smile", "hair": "slick"}
+          ],
+          "draft": {"scene": "sky", "note": "店の前のベンチ。雪"},
+          "text": [
+            {"who": "kuroda", "text": {"ja": "……うまいな", "en": "...That's good."}},
+            {"who": "mio", "text": {"ja": "……うまいですね", "en": "...It really is."}},
+            {
+              "type": "narration",
+              "text": {"ja": "その夜、閉店時間は三十分のびた。", "en": "That night, closing time came thirty minutes late."},
+              "at": {"ja": [0.12, 0.6], "en": [0.76, 0.8]}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

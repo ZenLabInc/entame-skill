@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anime-vfx minimal example</title>
+<style>
+  html, body { margin: 0; background: #1b2a3a; color: #fff; font-family: system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; margin: 0 auto; touch-action: manipulation; }
+  p { text-align: center; font-size: 13px; opacity: .8; margin: 8px; }
+</style>
+</head>
+<body>
+<canvas id="cv" width="1280" height="720"></canvas>
+<p>画面をタップすると、その場所に技が出ます / Tap anywhere to fire a move there</p>
+<script src="anime-vfx.js"></script>
+<script>
+// いちばん小さい使い方 / the smallest usage
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var vfx = AnimeVFX.create({ width: 1280, height: 720, seed: 7, step: 2 });   // step: コマ打ち(1・2・3)
+var hero = { x: 320, y: 420 }, enemy = { x: 900, y: 420, hurt: 0 };
+var moves = Object.keys(AnimeVFX.moves), n = 0;
+
+vfx.onEvent = function (type, d) { if (type === 'hit') enemy.hurt = 0.25; };  // 技のデータの event がここに届く
+
+cv.addEventListener('pointerdown', function (e) {
+  var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1280, y = (e.clientY - r.top) / r.height * 720;
+  // 部品 1 つなら:vfx.play('slash', { x: x, y: y, dir: 20, element: 'fire', power: 1 });
+  vfx.playMove(moves[n++ % moves.length], { from: hero, to: { x: x, y: y }, power: 1 });
+});
+
+var last = 0;
+function frame(ts) {
+  var dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
+  vfx.update(dt);                                   // 秒を渡す。ヒットストップ中は vfx.screen.frozen が true
+  if (!vfx.screen.frozen) enemy.hurt -= dt;         // 止めの間は自分のゲームも止める
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  vfx.shaken(ctx, function () {                     // 画面の揺れを掛けて描く
+    ctx.fillStyle = '#1b2a3a'; ctx.fillRect(-50, -50, 1380, 820);
+    ctx.fillStyle = '#263a4d'; ctx.fillRect(-50, 500, 1380, 320);
+    box(hero, '#4f6bd8'); box(enemy, enemy.hurt > 0 ? '#ffffff' : '#d8704f');
+    vfx.render(ctx);                                // 技を描く(白黒コマのときは下の絵ごと白黒になる)
+  });
+  requestAnimationFrame(frame);
+}
+function box(o, col) { ctx.fillStyle = col; ctx.fillRect(o.x - 40, o.y - 80, 80, 160); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anime-vfx exporter — 透明 PNG 連番とスプライトシート</title>
+<style>
+  body { margin: 16px; font: 14px/1.6 system-ui, "Hiragino Sans", sans-serif; color: #0f172a; background: #fff; }
+  input, select, button { font: inherit; padding: 6px 8px; margin: 2px 4px 2px 0; }
+  button { background: #4f46e5; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  #out { white-space: pre-wrap; background: #f4f6fa; padding: 10px; border-radius: 8px; margin-top: 10px; }
+  img { max-width: 100%; margin-top: 10px; border: 1px solid #dfe3ec; background: repeating-conic-gradient(#e9edf3 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  label { display: inline-block; margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1 style="font-size:18px">anime-vfx exporter(書き出し / export)</h1>
+<p>部品か技を、透明の PNG 連番(24fps)とスプライトシート(+JSON)にして ZIP で保存します。<br>
+Exports an effect or a move as a transparent PNG sequence (24 fps) and a sprite sheet with JSON, in one ZIP.<br>
+URL でも指定できます / also by URL: <code>exporter.html?fx=slash&amp;element=fire&amp;seed=7&amp;step=2&amp;scale=1&amp;auto=1</code>(技は <code>move=iai</code>)</p>
+<label>部品 fx <select id="fx"></select></label>
+<label>技 move <select id="move"></select></label>
+<label>属性 element <select id="element"></select></label><br>
+<label>種 seed <input id="seed" type="number" value="7" style="width:80px"></label>
+<label>コマ打ち step <select id="step"><option>1</option><option selected>2</option><option>3</option></select></label>
+<label>強さ power <input id="power" type="number" value="1" step="0.1" style="width:70px"></label>
+<label>拡大 scale <input id="scale" type="number" value="1" step="0.25" style="width:70px"></label>
+<label>追加の指定 opts(JSON) <input id="opts" value="{}" style="width:220px"></label><br>
+<button id="go">書き出す / Export ZIP</button> <button id="chk" style="background:#fff;color:#4f46e5;border:1px solid #4f46e5">点検だけ / Check only</button>
+<div id="out"></div>
+<script src="anime-vfx.js"></script>
+<script>
+var V = AnimeVFX, $ = function (id) { return document.getElementById(id); }, q = new URLSearchParams(location.search);
+function fill(sel, list, first) { sel.innerHTML = (first ? '<option value="">' + first + '</option>' : '') + list.map(function (x) { return '<option>' + x + '</option>'; }).join(''); }
+fill($('fx'), Object.keys(V.effects).filter(function (k) { return V.effects[k].draw && !V.effects[k].screenOnly; }), '—');
+fill($('move'), Object.keys(V.moves), '—'); fill($('element'), Object.keys(V.elements), '(既定 default)');
+['fx', 'move', 'element', 'seed', 'step', 'power', 'scale', 'opts'].forEach(function (k) { if (q.get(k) !== null) $(k).value = q.get(k); });
+if (!$('fx').value && !$('move').value) $('fx').value = 'slash';
+$('fx').onchange = function () { if (this.value) $('move').value = ''; }; $('move').onchange = function () { if (this.value) $('fx').value = ''; };
+function run(dl) {
+  $('out').textContent = '…';
+  return new Promise(function (done) { setTimeout(function () {
+    var extra = {}; try { extra = JSON.parse($('opts').value || '{}'); } catch (e) { $('out').textContent = 'opts の JSON が読めません / bad JSON in opts'; return done(null); }
+    var opt = { seed: +$('seed').value, step: +$('step').value, power: +$('power').value, scale: +$('scale').value || 1 }, spec;
+    if ($('element').value) opt.element = $('element').value;
+    if ($('move').value) { spec = { move: $('move').value }; for (var k in extra) opt[k] = extra[k]; }
+    else { spec = { fx: $('fx').value }; for (var k2 in extra) spec[k2] = extra[k2]; }
+    var res = V.renderFrames(spec, opt);
+    V.exportZip(res).then(function (z) {
+      var c = z.check, s = c.stats, lines = [(c.ok ? 'OK' : 'NG') + '  errors ' + c.errors + ' / warnings ' + c.warnings,
+        s.drawings + ' drawings, ' + s.koma + ' frames (' + s.seconds + ' s, 24 fps), cell ' + s.cell + ', sheet ' + s.sheet + ', zip ' + (z.bytes.length / 1048576).toFixed(2) + ' MB'];
+      c.issues.forEach(function (i) { lines.push('[' + i.level + ':' + i.code + '] ' + i.ja + ' / ' + i.en); });
+      $('out').textContent = lines.join('\n');
+      var img = new Image(); img.src = z.sheet.canvas.toDataURL('image/png'); $('out').appendChild(document.createElement('br')); $('out').appendChild(img);
+      window.__VFX_EXPORT__ = { check: c, files: z.files, meta: z.meta, zipBytes: z.bytes.length, zip: z };   // ヘッドレスから読む用 / for headless use
+      if (dl) V.download(z.blob, res.name + '_vfx.zip');
+      done(z);
+    });
+  }, 20); });
+}
+$('go').onclick = function () { run(true); }; $('chk').onclick = function () { run(false); };
+if (q.get('auto')) run(q.get('auto') === 'download');
+</script>
+</body>
+</html>

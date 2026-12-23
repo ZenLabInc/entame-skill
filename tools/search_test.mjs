@@ -16,6 +16,7 @@ const T = {
   'ノベルゲーム': ['visual-novel-kit'], 'ノベルゲームを作って': ['visual-novel-kit'], '乙女ゲーム': ['visual-novel-kit'], 'ギャルゲー': ['visual-novel-kit'], 'make a visual novel': ['visual-novel-kit'], 'dating sim': ['visual-novel-kit'], 'otome game': ['visual-novel-kit'],
   '弾幕ゲーム': ['danmaku-shooter'], 'シューティングゲームを作って': ['danmaku-shooter'], 'bullet hell': ['danmaku-shooter'], '弾幕シューティング': ['danmaku-shooter'],
   '配信画面': ['vtuber-stream-overlay'], 'OBSのオーバーレイ': ['vtuber-stream-overlay'], 'stream overlay': ['vtuber-stream-overlay'], '待機画面を作って': ['vtuber-stream-overlay'],
+  '漫画を描いて': ['manga-page-maker'], 'コマ割り': ['manga-page-maker'], '4コマ漫画': ['manga-page-maker'], 'make a manga page': ['manga-page-maker'], 'webtoon': ['manga-page-maker'], '斬撃エフェクト': ['anime-attack-vfx'], '必殺技の演出': ['anime-attack-vfx'], 'slash effect': ['anime-attack-vfx'], 'anime vfx': ['anime-attack-vfx'],
   '確定申告': [], '経費精算': [], 'kubernetes deploy': [], 'slide deck': [], 'レシピ': [], 'tax return': [], '翻訳': [],
 };
 let ng = 0;

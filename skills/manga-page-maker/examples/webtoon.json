@@ -1,0 +1,75 @@
+{
+  "title": {"ja": "紙ひこうき", "en": "Paper Plane"},
+  "size": "webtoon",
+  "pages": [
+    {
+      "bg": [[0, "#fff4e6"], [0.3, "#ffd9b0"], [0.6, "#e9b7a8"], [0.85, "#fbe3c4"], [1, "#fffaf2"]],
+      "head": 210,
+      "panels": [
+        {
+          "height": 940,
+          "gap": 190,
+          "figures": [{"id": "mio", "shot": "full", "face": "sad"}],
+          "draft": {"scene": "city", "note": "夕方の屋上"},
+          "text": [
+            {"type": "title", "text": {"ja": "紙ひこうき", "en": "PAPER PLANE"}, "at": [0.5, -0.11], "tail": "none"},
+            {"type": "narration", "text": {"ja": "企画書、七回目のボツ。", "en": "Rejection number seven."}},
+            {"who": "mio", "type": "inner", "text": {"ja": "もう、\nやめようかな……", "en": "Maybe I should just quit..."}, "zone": "below", "size": 1.15}
+          ]
+        },
+        {
+          "height": 520,
+          "gap": 90,
+          "width": "inset",
+          "note": "企画書を折る手",
+          "sfx": [{"text": {"ja": "カサッ", "en": "FOLD"}, "at": [0.2, 0.2], "size": 0.17, "style": "hollow", "angle": -8}]
+        },
+        {
+          "height": 980,
+          "gap": 60,
+          "figures": [{"id": "mio", "pose": "reach", "shot": "knee", "face": "angry"}],
+          "fx": [{"type": "speed", "angle": -24, "color": "#ffffff", "density": 0.7}],
+          "text": [{"who": "mio", "type": "shout", "text": {"ja": "飛んでけ\nーーッ!!", "en": "Fly, you stupid *thing!!*"}, "size": 1.25}]
+        },
+        {
+          "height": 1850,
+          "gap": 170,
+          "draft": {"scene": "street", "note": "真下へ落ちていく"},
+          "text": [
+            {"type": "inner", "text": {"ja": "どこまで", "en": "Farther"}, "at": [0.24, 0.12], "size": 1.5},
+            {"type": "inner", "text": {"ja": "落ちて", "en": "and farther"}, "at": [0.72, 0.42], "size": 1.5},
+            {"type": "inner", "text": {"ja": "いくんだろう", "en": "down it goes"}, "at": [0.3, 0.7], "size": 1.5}
+          ]
+        },
+        {
+          "height": 800,
+          "gap": 120,
+          "figures": [{"id": "haru", "pose": "sit", "face": "surprise", "shot": "knee", "hair": "spiky"}],
+          "note": "中庭の庭師。頭に紙ひこうき",
+          "text": [{"who": "haru", "text": {"ja": "ん?\n空から\n何か……", "en": "Huh? Something fell from the sky..."}}],
+          "sfx": [{"text": {"ja": "サクッ", "en": "TUP"}, "at": [0.82, 0.42], "size": 0.13, "style": "sharp", "angle": 8}]
+        },
+        {
+          "height": 700,
+          "gap": 150,
+          "width": "inset",
+          "figures": [{"id": "haru", "pose": "hold", "face": "smile", "hair": "spiky"}],
+          "text": [{"who": "haru", "text": {"ja": "……これ、\nおもしろいな", "en": "...Hey, this is really good."}}]
+        },
+        {
+          "height": 980,
+          "gap": 230,
+          "figures": [{"id": "haru", "pose": "cheer", "face": "laugh", "shot": "knee", "hair": "spiky"}],
+          "text": [{"who": "haru", "type": "shout", "text": {"ja": "おーい!!\n続きは!?", "en": "*Hey up there!!* What happens next!?"}, "size": 1.25}]
+        },
+        {
+          "height": 860,
+          "gap": 330,
+          "figures": [{"id": "mio", "face": "surprise"}],
+          "fx": [{"type": "sparkle", "density": 0.5}],
+          "text": [{"type": "narration", "text": {"ja": "八回目を、書くことにした。", "en": "So I sat down to write number eight."}, "zone": "below", "size": 1.1}]
+        }
+      ]
+    }
+  ]
+}

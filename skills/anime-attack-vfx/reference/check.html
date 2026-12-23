@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anime-vfx check — 負荷と書き出しの点検</title>
+<style>
+  body { margin: 16px; font: 13px/1.5 system-ui, "Hiragino Sans", sans-serif; color: #0f172a; background: #fff; }
+  table { border-collapse: collapse; margin-top: 10px; } td, th { border: 1px solid #dfe3ec; padding: 3px 8px; text-align: right; } td:first-child, th:first-child { text-align: left; }
+  .ng { color: #b42318; font-weight: 700; } .ok { color: #0b7a44; font-weight: 700; } .wn { color: #9a5b00; font-weight: 700; }
+  #sum { font-size: 16px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<h1 style="font-size:18px">anime-vfx check(点検)</h1>
+<p>全部の部品と技について、(1) 60fps の負荷(1 フレームの描画時間)、(2) 書き出しの抜け(切れ・背景の透明・連番の欠け)、(3) 同じ種で同じ絵になるか、を調べます。<br>
+For every effect and move: (1) draw time per frame, (2) export integrity, (3) same seed gives the same pixels.<br>
+<code>check.html?budget=4&amp;frames=120&amp;only=slash,iai</code> / 結果は <code>window.__VFX_CHECK__</code> にも入ります(ヘッドレスのブラウザから読める)。</p>
+<div id="sum">…</div>
+<table id="tb"><tr><th>name</th><th>avg ms</th><th>p95 ms</th><th>max ms</th><th>load</th><th>drawings</th><th>frames</th><th>cell</th><th>export</th><th>same seed</th><th>notes</th></tr></table>
+<script src="anime-vfx.js"></script>
+<script>
+(function () {
+  var V = AnimeVFX, q = new URLSearchParams(location.search), budget = +(q.get('budget') || 4), frames = +(q.get('frames') || 120), only = q.get('only') ? q.get('only').split(',') : null;
+  var list = [];
+  // 枠に収まるように:光線は長さを決め、雷は原点を下に置き、技は広い枠の中央で撃つ / sized so nothing is clipped
+  var EXTRA = { beam: { len: 420, x: 200 }, bolt: { y: 900 } }, MOVE_OPT = { width: 1900, height: 1500, from: { x: 600, y: 900 }, to: { x: 1180, y: 900 } };
+  Object.keys(V.effects).forEach(function (k) { if (V.effects[k].draw && !V.effects[k].screenOnly) list.push({ name: k, spec: { fx: k }, opt: {}, extra: EXTRA[k] || null }); });
+  Object.keys(V.moves).forEach(function (k) { list.push({ name: 'move:' + k, spec: { move: k }, opt: MOVE_OPT }); });
+  if (only) list = list.filter(function (x) { return only.indexOf(x.name.replace('move:', '')) >= 0; });
+  var out = { ok: true, budgetMs: budget, results: [], failed: [] }, i = 0, tb = document.getElementById('tb');
+  function sig(res) { return res.per.map(function (p) { return p.hash; }).join(','); }
+  function next() {
+    if (i >= list.length) {
+      out.done = true; window.__VFX_CHECK__ = out;
+      document.getElementById('sum').innerHTML = (out.ok ? '<span class="ok">ALL OK</span>' : '<span class="ng">NG: ' + out.failed.join(', ') + '</span>') + '(' + list.length + ' items, budget ' + budget + ' ms)';
+      return;
+    }
+    var it = list[i++], spec = it.spec, k;
+    if (it.extra) { spec = { fx: it.spec.fx }; for (k in it.extra) spec[k] = it.extra[k]; }
+    function o(seed) { var r = { seed: seed }; for (var kk in it.opt) r[kk] = it.opt[kk]; return r; }
+    var b = V.bench(spec, { frames: frames, budgetMs: budget, seed: 7 });
+    var r1 = V.renderFrames(spec, o(7)), r2 = V.renderFrames(spec, o(7)), r3 = V.renderFrames(spec, o(8));
+    var same = sig(r1) === sig(r2), differs = sig(r1) !== sig(r3);
+    V.exportZip(r1).then(function (z) {
+      var c = z.check, notes = c.issues.map(function (x) { return '[' + x.level + ':' + x.code + '] ' + x.en; });
+      if (!differs) notes.push('[warn] seed does not change the picture');
+      var ok = b.ok && c.ok && same;
+      var row = { name: it.name, avgMs: +b.avgMs.toFixed(3), p95Ms: +b.p95Ms.toFixed(3), maxMs: +b.maxMs.toFixed(3), loadOk: b.ok, drawings: c.stats.drawings, koma: c.stats.koma, cell: c.stats.cell, exportOk: c.ok, warnings: c.warnings, sameSeed: same, seedChanges: differs, notes: notes, ok: ok };
+      out.results.push(row); if (!ok) { out.ok = false; out.failed.push(it.name); }
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + it.name + '</td><td>' + row.avgMs + '</td><td>' + row.p95Ms + '</td><td>' + row.maxMs + '</td><td class="' + (b.ok ? 'ok">OK' : 'ng">OVER') + '</td><td>' + row.drawings + '</td><td>' + row.koma + '</td><td>' + row.cell + '</td><td class="' + (c.ok ? (c.warnings ? 'wn">WARN' : 'ok">OK') : 'ng">NG') + '</td><td class="' + (same ? 'ok">OK' : 'ng">NG') + '</td><td style="text-align:left">' + notes.join('<br>') + '</td>';
+      tb.appendChild(tr);
+      setTimeout(next, 0);
+    });
+  }
+  window.__VFX_CHECK__ = { done: false };
+  setTimeout(next, 30);
+})();
+</script>
+</body>
+</html>
