@@ -109,6 +109,28 @@ export async function addContent(env, creator, a) {
   };
 }
 
+// set_thumb:載せてあるものの、一覧に出る絵だけを差し替える。元のファイルは消さない。絵が届くまでは、いまの絵のまま
+export async function setThumb(env, creator, a) {
+  if (!env.FILES) throw new UserError('作ったものを置く場所(R2)を準備中です');
+  const id = String(a.content_id || '');
+  const c = ID_RE.test(id) && await env.DB.prepare('SELECT id, creator_id, status FROM contents WHERE id = ?').bind(id).first();
+  if (!c) throw new UserError('見つかりません(content_id)');
+  if (c.creator_id !== creator.id) throw new UserError('自分が載せたものだけ直せます');
+  if (c.status !== 'ready') throw new UserError('まだファイルがそろっていません。先に add_content のファイルを全部送ってください');
+  const e = String(a.type || 'webp').toLowerCase(), bytes = Number(a.bytes), sha = String(a.sha256 || '').toLowerCase();
+  if (!IMG.includes(e)) throw new UserError(`type は ${IMG.join('・')} のどれかです`);
+  if (!Number.isInteger(bytes) || bytes <= 0 || bytes > CLIMITS.thumbBytes) throw new UserError(`一覧に出る絵は ${CLIMITS.thumbBytes / 1024} KB までです。縮め方の例:${SHRINK}`);
+  if (!/^[0-9a-f]{64}$/.test(sha)) throw new UserError('sha256 が正しくありません(shasum -a 256 の値)');
+  const path = `thumb-${sha.slice(0, 12)}.${e}`, token = newId(32), until = Date.now() + CLIMITS.ttl;
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM content_files WHERE content_id = ? AND (done = 0 OR path = ?)').bind(id, path),
+    env.DB.prepare('INSERT INTO content_files (content_id, path, mime, bytes, sha256, done) VALUES (?, ?, ?, ?, ?, 0)').bind(id, path, mimeOf(path), bytes, sha),
+    env.DB.prepare('UPDATE contents SET upload_hash = ?, upload_expires = ? WHERE id = ?').bind(await sha256hex(token), until, id),
+  ]);
+  return { content_id: id, how: '絵を upload の url に PUT してください(curl -sS --fail -T <絵> "<url>")。届くと、一覧の絵が替わります。url は 1 時間だけ使え、一時的な鍵が入っているので記録に残さないでください。',
+    upload: [{ path, bytes, url: `${SITE}/api/upload/${id}/${path}?t=${token}` }] };
+}
+
 // PUT /api/upload/<id>/<path>?t=<鍵>
 export async function receiveUpload(env, id, path, token, request) {
   if (!env.FILES) return [503, '準備中です'];
@@ -125,7 +147,8 @@ export async function receiveUpload(env, id, path, token, request) {
   await env.FILES.put(`c/${id}/${path}`, buf, { httpMetadata: { contentType: f.mime } });
   await env.DB.prepare('UPDATE content_files SET done = 1 WHERE content_id = ? AND path = ?').bind(id, path).run();
   const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM content_files WHERE content_id = ? AND done = 0').bind(id).first();
-  if (!left.n) await env.DB.prepare("UPDATE contents SET status = 'ready', upload_hash = NULL WHERE id = ?").bind(id).run();
+  if (!left.n && c.status === 'ready') await env.DB.prepare('UPDATE contents SET thumb = ?, upload_hash = NULL WHERE id = ?').bind(path, id).run();   // set_thumb の絵が届いた
+  else if (!left.n) await env.DB.prepare("UPDATE contents SET status = 'ready', upload_hash = NULL WHERE id = ?").bind(id).run();
   return [200, JSON.stringify({ path, sha256: sha, left: left.n, ready: !left.n, url: !left.n ? contentUrl(id, c.entry) : undefined })];
 }
 

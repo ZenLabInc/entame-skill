@@ -1,12 +1,12 @@
 // MCP サーバー(Streamable HTTP、JSON で返す。状態は持たない)。https://entame-skill.jp/mcp
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)・create_account(名前だけでアカウントを作る)
-// 投稿キー(Authorization: Bearer か、引数の key)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
+// 投稿キー(Authorization: Bearer か、引数の key)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・set_thumb・remove_content
 import { addResult, resultsOf, RESULT, HUMAN, REASON } from './_results.js';
 import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, rank, skillUrl, ID_RE, recordUse, usesOf, visitsOf, siteUses, logSearch, indexNow, skillMarkdown } from './_lib.js';
 import { uploadSkill, updateSkill, pendingSkills, reviewSkill, UserError } from './_skills.js';
 import { createAccount } from './_accounts.js';
 import { NEEDS, HOW, MISS_NOTE, catalog } from './_choose.js';
-import { addContent, removeContent, contentsOf, view } from './_contents.js';
+import { addContent, removeContent, setThumb, contentsOf, view } from './_contents.js';
 
 const CAT_ENUM = Object.keys(CATS);
 const FILE_SCHEMA = {
@@ -34,7 +34,7 @@ const META = {
   caution: { type: 'string', description: 'バグ多めのときの不安定な所(300 文字まで)' },
   based_on: { type: 'string', description: '改造したときの元のスキルの ID か URL(元のスキルとして表示される)' },
 };
-const NEEDS_KEY = new Set(['upload_skill', 'update_skill', 'list_my_skills', 'add_content', 'remove_content']);
+const NEEDS_KEY = new Set(['upload_skill', 'update_skill', 'list_my_skills', 'add_content', 'set_thumb', 'remove_content']);
 const TOOLS = [
   {
     name: 'search_skills',
@@ -93,6 +93,17 @@ const TOOLS = [
       thumb: { type: 'string', description: '一覧とページに出す絵(files の中の png・jpg・webp)。100 KB まで、横 960 が目安。game と video には必ず付ける。image も、元の絵が 100 KB を超えるときは縮めた絵を付ける' },
       files: { type: 'array', description: 'ファイルの目録。中身は渡さない', items: { type: 'object', properties: { path: { type: 'string', description: 'フォルダからの場所(英数字と - _ . /)' }, bytes: { type: 'number', description: '大きさ(バイト)' }, sha256: { type: 'string', description: 'shasum -a 256 の値' } }, required: ['path', 'bytes', 'sha256'] } },
     }, required: ['skill_id', 'kind', 'title', 'files'] },
+  },
+  {
+    name: 'set_thumb',
+    title: 'Replace the list picture of a work',
+    annotations: { readOnlyHint: false, destructiveHint: false },
+    description: '自分が付けた「このスキルで作ったもの」の、一覧に出る絵だけを差し替える(元のファイルは残る)。返った upload の url に絵を PUT すると替わる',
+    inputSchema: { type: 'object', properties: {
+      content_id: { type: 'string', description: 'add_content や list_my_skills で返った content の id' },
+      type: { type: 'string', enum: ['webp', 'jpg', 'png'], description: '絵の種類(既定 webp)' },
+      bytes: { type: 'number', description: '大きさ(バイト)。100 KB まで。横 960 が目安' }, sha256: { type: 'string', description: 'shasum -a 256 の値' },
+    }, required: ['content_id', 'bytes', 'sha256'] },
   },
   {
     name: 'remove_content',
@@ -165,6 +176,8 @@ async function callTool(env, request, name, a, later) {
         { const r = await reviewSkill(env, a); if (r.decision === 'approve') later(indexNow([r.url])); return text(r); }
       case 'add_content':
         return text(await addContent(env, creator, a));
+      case 'set_thumb':
+        return text(await setThumb(env, creator, a));
       case 'remove_content':
         return text(await removeContent(env, creator, a));
       case 'list_my_skills': {
