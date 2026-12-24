@@ -11,7 +11,9 @@ export const KINDS = {
   image: { label: '画像', verb: '画像' },
 };
 const MB = 1024 * 1024;
-export const CLIMITS = { perSkill: 12, files: 200, fileBytes: 95 * MB, total: { game: 60 * MB, video: 95 * MB, image: 30 * MB }, title: 60, ttl: 60 * 60 * 1000 };
+export const CLIMITS = { perSkill: 12, files: 200, fileBytes: 95 * MB, total: { game: 60 * MB, video: 95 * MB, image: 30 * MB }, title: 60, ttl: 60 * 60 * 1000, thumbBytes: 100 * 1024 };
+// 一覧には何十枚も並ぶので、一覧に出る絵は軽いものだけを受け取る(2026-12-24 代表)
+const SHRINK = 'ffmpeg -i <元の絵> -vf scale=960:-2 -quality 75 thumb.webp(webp が使えなければ ffmpeg -i <元の絵> -vf scale=640:-2 -q:v 5 thumb.jpg)';
 
 const TYPES = {
   html: 'text/html; charset=utf-8', htm: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8',
@@ -85,6 +87,8 @@ export async function addContent(env, creator, a) {
   }
   const thumb = pick(a.thumb, (p) => IMG.includes(ext(p)), 'thumb は files の中の画像(png・jpg・webp など)を指してください')
     || (kind === 'image' ? entry : null);
+  const tf = thumb && list.find((f) => f.path === thumb);
+  if (tf && tf.bytes > CLIMITS.thumbBytes) throw new UserError(`${thumb}:一覧に出る絵は ${CLIMITS.thumbBytes / 1024} KB までです(いま ${Math.ceil(tf.bytes / 1024)} KB)。縮めた絵を files に足し、thumb で指してください${kind === 'image' ? '(元の絵は entry のまま、大きくてもかまいません)' : ''}。縮め方の例:${SHRINK}`);
 
   const id = newId();
   const token = newId(32);
@@ -101,6 +105,7 @@ export async function addContent(env, creator, a) {
     expires_at: new Date(now + CLIMITS.ttl).toISOString(),
     upload: list.map((f) => ({ path: f.path, bytes: f.bytes, url: `${SITE}/api/upload/${id}/${f.path.split('/').map(encodeURIComponent).join('/')}?t=${token}` })),
     url_when_ready: contentUrl(id, entry),
+    ...(thumb ? {} : { note: `一覧に出る絵(thumb)がありません。人は絵を見て選ぶので、画面の絵を thumb に付けて載せ直すことを勧めます。縮め方の例:${SHRINK}` }),
   };
 }
 

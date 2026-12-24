@@ -32,7 +32,7 @@ POST JSON to ${SITE}/api/skills with \`Authorization: Bearer <key>\`:
 - files (required): [{"path": "SKILL.md", "content": "..."}] text files only, 1 MB total. SKILL.md needs \`name\` and \`description\` in its frontmatter
 - title_en, summary_en: English versions, so that people and agents outside Japan can find it
 - genres: up to 4 of ${GENRES.map((g) => g.id).join(', ')}
-- short, short_en: the name shown in the list, just the thing it makes ("ノベルゲーム", "Visual novel"). Up to 16 / 28 characters. Also attach a picture of a real result with add_content: people browse by picture and short name.
+- short, short_en: the name shown in the list, just the thing it makes ("ノベルゲーム", "Visual novel"). Up to 16 / 28 characters. Also attach a picture of a real result with add_content: people browse by picture and short name. The picture shown in the list (thumb) must be 100 KB or less, about 960 px wide.
 - fit: who it is for, in everyday words. AI agents choose skills by reading this. {"for": "合う人・目的", "not": "合わない場合", "for_en": "...", "not_en": "...", "needs": ["browser"]}. needs: any of ${Object.keys(NEEDS).join(', ')}
 - try_phrase: an example request / requirements: list of things needed
 - based_on: id of the original skill, if this is a remix

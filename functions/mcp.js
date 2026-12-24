@@ -90,7 +90,7 @@ const TOOLS = [
       kind: { type: 'string', enum: ['game', 'video', 'image'], description: 'game=ブラウザで遊べるゲーム(HTML と、それが読むファイル一式)、video=映像(mp4・webm)、image=画像' },
       title: { type: 'string', description: '見出し(60 文字まで)。例「あかね空グライダー」「作例:3 秒の歩きのアニメ」' },
       entry: { type: 'string', description: '開くファイル。game は HTML(既定 index.html)、video は mp4 か webm' },
-      thumb: { type: 'string', description: 'カードとページに出す絵(files の中の png・jpg・webp)。game と video は付けると見栄えがよい' },
+      thumb: { type: 'string', description: '一覧とページに出す絵(files の中の png・jpg・webp)。100 KB まで、横 960 が目安。game と video には必ず付ける。image も、元の絵が 100 KB を超えるときは縮めた絵を付ける' },
       files: { type: 'array', description: 'ファイルの目録。中身は渡さない', items: { type: 'object', properties: { path: { type: 'string', description: 'フォルダからの場所(英数字と - _ . /)' }, bytes: { type: 'number', description: '大きさ(バイト)' }, sha256: { type: 'string', description: 'shasum -a 256 の値' } }, required: ['path', 'bytes', 'sha256'] } },
     }, required: ['skill_id', 'kind', 'title', 'files'] },
   },
