@@ -258,7 +258,7 @@ export function rank(rows, q) {
   if (!ws.length) return norm(q).trim() ? rows.filter((r) => norm(r.title + r.summary + r.name).includes(norm(q).trim())) : rows;
   return rows.map((r) => {
     const g = parseGenres(r.genres).map((x) => [GENRE[x].label, GENRE[x].ex, GENRE[x].en, GENRE[x].exEn].join(' ')).join(' ');
-    const t = norm(r.title + ' ' + r.title_en + ' ' + r.name), b = norm(r.summary + ' ' + r.summary_en + ' ' + r.description), c = norm(g + ' ' + ((CATS[r.category] || {}).label || ''));
+    const t = norm(r.title + ' ' + r.title_en + ' ' + r.name + ' ' + (r.short || '') + ' ' + (r.short_en || '')), b = norm(r.summary + ' ' + r.summary_en + ' ' + r.description), c = norm(g + ' ' + ((CATS[r.category] || {}).label || ''));
     let score = 0, got = 0, all = 0, strong = false;
     for (const w of ws) {
       const weak = WEAK.has(w), k = weak ? 0.3 : 1; all += k;
@@ -279,10 +279,10 @@ export async function listSkills(env, { q = '', category = '', creator = '', gen
   if (creator) { where.push('s.creator_id = ?'); args.push(creator); }
   if (genre && GENRE[genre]) { where.push("s.genres LIKE ?"); args.push('%"' + genre + '"%'); }
   const { results } = await env.DB.prepare(
-    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.requirements_en, s.fit, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
+    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.requirements_en, s.fit, s.short, s.short_en, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
             (SELECT COUNT(*) FROM works w WHERE w.skill = s.id AND w.hidden = 0) AS works,
             (SELECT ct.id || '|' || ct.kind || '|' || ct.entry || '|' || ifnull(ct.thumb, '') FROM contents ct
-              WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0 ORDER BY ct.created_at ASC LIMIT 1) AS pv,
+              WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0 ORDER BY (ct.kind = 'image' AND ct.entry = 'cover.jpg') DESC, ct.created_at ASC LIMIT 1) AS pv,
             (SELECT COUNT(*) FROM contents ct WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0) AS contents
        FROM skills s JOIN creators c ON c.id = s.creator_id
       WHERE ${where.join(' AND ')} ORDER BY s.created_at DESC LIMIT ?`
@@ -290,7 +290,7 @@ export async function listSkills(env, { q = '', category = '', creator = '', gen
   const max = Math.max(1, Math.min(Number(limit) || 200, 500));
   return rank(results || [], q).slice(0, max).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), requirements: safeJson(r.requirements, []), requirements_en: safeJson(r.requirements_en, []), fit: safeJson(r.fit, {}), buggy: !!r.buggy, reviewed: !!r.reviewed, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
 }
-// カードに出す「このスキルで作ったもの」の 1 つ目(絵があれば絵、映像だけなら映像)
+// カードに出す「このスキルで作ったもの」の 1 つ目。画像を cover.jpg という名前で付けると、それを先に使う(絵があれば絵、映像だけなら映像)
 function preview(pv) {
   if (!pv) return null;
   const [id, kind, entry, thumb] = pv.split('|');
@@ -408,13 +408,15 @@ export function parseGenres(v) {
 
 // サーバーで作るカード(トップ・ジャンル・分野・作者のページ。site.js の card() と同じ形)
 const CAT_EN = { game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' };
-const PV_LABEL = { game: '▶ 遊べる', video: '▶ 映像', image: '画像' };
-export function cardHtml(r, { showCat = true } = {}) {
-  const cat = CATS[r.category] || { label: '', acc: '#4f46e5' };
-  const pv = r.preview && r.preview.img ? r.preview : null;
-  const media = pv ? `<img class="tile-media" src="${esc(pv.img)}" alt="" loading="lazy"><span class="tile-kind">${PV_LABEL[pv.kind] || ''}</span>` : '';
-  const g = (r.genres || []).map((id) => `<a class="g-tag" href="/genre/${id}">${esc(GENRE[id].label)}</a>`).join('');
-  return `<article class="card${r.buggy ? ' is-buggy' : ''}" style="--acc:${cat.acc}"><div class="tile${pv ? ' has-media' : ''}" data-cat="${CAT_EN[r.category] || ''}">${media}<h3 class="tile-t"><a href="/s/${r.id}">${esc(r.title)}</a></h3></div><div class="card-body">${r.reviewed === false ? '<span class="badge-bug">確認前</span>' : ''}${r.buggy ? '<span class="badge-bug">⚠ バグ多め</span>' : ''}<p class="desc">${esc(r.summary)}</p><span class="by">${showCat ? esc(cat.label) : ''}${r.creator_name ? ' · ' + esc(r.creator_name) : ''}${r.works ? `<span class="works-n">作品 ${r.works}</span>` : ''}</span>${g ? `<span class="g-tags">${g}</span>` : ''}</div></article>`;
+// 一覧のカードは人が見る画面(2026-12-24 代表「パッとみて、何が作れるスキルなのかが分かるように」)。絵と短い名前だけを出す。
+// 説明・ジャンル・作者はスキルのページに、AI 向けの材料は /find と MCP にある。site.js の card() と同じ形にする
+export function cardHtml(r, { en = false } = {}) {
+  const pv = r.preview && (r.preview.img || r.preview.video) ? r.preview : null;
+  const media = !pv ? '<span class="tile-none" aria-hidden="true"></span>'
+    : pv.img ? `<img class="tile-media" src="${esc(pv.img)}" alt="" loading="lazy">`
+      : `<video class="tile-media" src="${esc(pv.video)}#t=0.1" muted playsinline loop preload="metadata"></video>`;
+  const name = en ? r.short_en || r.title_en : r.short || r.title;
+  return `<article class="card${r.buggy ? ' is-buggy' : ''}" style="--acc:${(CATS[r.category] || {}).acc || '#4f46e5'}"><div class="tile" data-cat="${r.category}">${media}</div><h3 class="card-t"><a href="${en ? '/en' : ''}/s/${r.id}">${esc(name)}</a>${r.buggy ? `<span class="card-bug" role="img" aria-label="${en ? 'Buggy' : 'バグ多め'}" title="${en ? 'Buggy' : 'バグ多め'}">⚠\uFE0E</span>` : ''}</h3>${r.reviewed === false ? '<span class="badge-bug">確認前</span>' : ''}</article>`;
 }
 export function jsonLd(obj) { return `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`; }
 

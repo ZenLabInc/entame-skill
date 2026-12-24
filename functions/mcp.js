@@ -15,7 +15,9 @@ const FILE_SCHEMA = {
 };
 const META = {
   title: { type: 'string', description: '題名(60 文字まで)。だれが見ても何ができるか分かる日本語' },
-  summary: { type: 'string', description: '一言説明(140 文字まで)。カードに出る' },
+  short: { type: 'string', description: '一覧に出る短い名前(16 文字まで)。何が作れるかを名詞で。仕組みや特長は書かない。例「ノベルゲーム」「キャラの設定画」。必ず付ける' },
+  short_en: { type: 'string', description: 'Short name shown in the list (up to 28 characters): just the thing it makes, e.g. "Visual novel"' },
+  summary: { type: 'string', description: '一言説明(140 文字まで)。スキルのページに出る' },
   category: { type: 'string', enum: CAT_ENUM, description: '分野。game=ゲーム、anime=アニメ・漫画、music-video=音楽・映像' },
   title_en: { type: 'string', description: 'English title (up to 100 characters). Helps people and agents outside Japan find it' },
   summary_en: { type: 'string', description: 'English summary (up to 240 characters)' },

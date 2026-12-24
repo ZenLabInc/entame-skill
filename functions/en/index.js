@@ -1,12 +1,8 @@
 // /en/ … 英語のトップ(中身は日本のエンタメ、届ける相手は世界。2026-12-23)
-import { CATS, GENRES, SITE, esc, page, listSkills, jsonLd, headOf } from '../_lib.js';
+import { CATS, GENRES, SITE, esc, page, listSkills, cardHtml, jsonLd, headOf } from '../_lib.js';
 import { onRequestGet as llms } from '../llms.txt.js';
 export const CAT_LABEL = { game: 'Games', anime: 'Anime & manga', 'music-video': 'Music & video' };
-const PV = { game: '▶ Play', video: '▶ Watch', image: 'Image' };
-export function cardEn(r) {
-  const pv = r.preview && r.preview.img ? r.preview : null;
-  return `<article class="card" style="--acc:${CATS[r.category].acc}"><div class="tile${pv ? ' has-media' : ''}" data-cat="${{ game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' }[r.category]}">${pv ? `<img class="tile-media" src="${esc(pv.img)}" alt="" loading="lazy"><span class="tile-kind">${PV[pv.kind] || ''}</span>` : ''}<h3 class="tile-t"><a href="/en/s/${r.id}">${esc(r.title_en)}</a></h3></div><div class="card-body"><p class="desc">${esc(r.summary_en)}</p></div></article>`;
-}
+export const cardEn = (r) => cardHtml(r, { en: true });
 export async function onRequestGet({ request, env }) {
   if ((request.headers.get('accept') || '').includes('text/markdown')) return llms({ env });
   const rows = (await listSkills(env, {})).filter((r) => r.title_en);

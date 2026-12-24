@@ -57,7 +57,7 @@ function fields(a, partial) {
     if (!CATS[a.category]) throw new UserError('category は game・anime・music-video のどれかです');
     f.category = a.category;
   }
-  for (const [k, max] of [['title_en', 100], ['summary_en', 240]]) { const v = str(a[k], max, k, false); if (v != null || !partial) f[k] = v || ''; }
+  for (const [k, max] of [['title_en', 100], ['summary_en', 240], ['short', 16], ['short_en', 28]]) { const v = str(a[k], max, k, false); if (v != null || !partial) f[k] = v || ''; }
   const te = str(a.try_en, 240, 'try_en', false); if (te != null || !partial) f.try_en = te || '';
   if (a.requirements_en != null || !partial) {
     const r = a.requirements_en || [];
@@ -126,9 +126,9 @@ export async function uploadSkill(env, creator, a) {
   const now = Date.now();
   const { stmts, report } = await saveFiles(env, id, files);
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en, try_en, requirements_en, fit)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?, ?, ?, ?)`)
-      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en, f.try_en, f.requirements_en, f.fit),
+    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en, try_en, requirements_en, fit, short, short_en)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en, f.try_en, f.requirements_en, f.fit, f.short, f.short_en),
     ...stmts,
   ]);
   return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, english: f.title_en ? undefined : '英語の題名と説明がまだです。海外の人と AI にも見つかるよう、update_skill で title_en・summary_en・try_en・requirements_en を入れてください / Please add English fields with update_skill.', fit_note: f.fit !== '{}' ? undefined : 'だれに合うスキルかがまだです。AI に選ばれやすくなるよう、update_skill で fit を入れてください / Please add fit (who it is for) with update_skill.', note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };

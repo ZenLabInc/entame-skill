@@ -23,8 +23,6 @@
       history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
     }
   } catch (e) { /* 数えられなくてもページは動く */ }
-  var PV_LABEL = { game: '▶ 遊べる', video: '▶ 映像', image: '画像' };
-  var CAT_EN = { game: 'GAME', anime: 'ANIME / MANGA', 'music-video': 'MUSIC / VIDEO' };
   var CATS = { game: { label: 'ゲーム', accent: '#00cab9' }, anime: { label: 'アニメ・漫画', accent: '#ba0025' }, 'music-video': { label: '音楽・映像', accent: '#8b66d4' } };
   var SVG = 'http://www.w3.org/2000/svg';
   var ICON = {
@@ -162,7 +160,7 @@
     load().then(function (d) {
       var words = q.toLowerCase().split(/\s+/).filter(Boolean);
       palItems = d.all.filter(function (x) {
-        var hay = (x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase();
+        var hay = ((x.s.short || '') + ' ' + x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase();
         return words.every(function (w) { return hay.indexOf(w) >= 0; });
       });
       palSel = 0;
@@ -175,7 +173,7 @@
         var li = el('li'), a = el('a');
         a.href = x.s.url; a.id = 'pal-' + i; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
         a.style.setProperty('--acc', hex(x.ch.accent));
-        var t = el('b', null, x.s.title);
+        var t = el('b', null, x.s.short || x.s.title);
         if (x.s.buggy) t.appendChild(el('span', 'badge-bug', '⚠ バグ多め'));
         a.appendChild(t); a.appendChild(el('small', null, x.ch.label));
         a.addEventListener('mousemove', function () { palMove(i, true); });
@@ -235,34 +233,20 @@
   }
 
   // ---- 3. 探す場所 ----
-  function card(s, ch) {   // 絵は使わない。分野の色の面に題名を大きく置く
+  function card(s, ch) {   // 絵と短い名前だけ(functions/_lib.js の cardHtml と同じ形)
     var a = el('article', 'card' + (s.buggy ? ' is-buggy' : ''));
     a.style.setProperty('--acc', hex(ch.accent));
-    var m = el('div', 'tile'); m.setAttribute('data-cat', CAT_EN[s.category] || '');
-    var pv = s.preview;
-    if (pv && (pv.img || pv.video)) {   // 「このスキルで作ったもの」の 1 つ目を面に敷く
-      m.className += ' has-media';
-      var media;
-      if (pv.img) { media = el('img', 'tile-media'); media.src = pv.img; media.alt = ''; media.loading = 'lazy'; }
-      else { media = el('video', 'tile-media'); media.src = pv.video + '#t=0.1'; media.muted = true; media.playsInline = true; media.preload = 'metadata'; media.loop = true;
-        a.addEventListener('mouseenter', function () { var p = media.play(); if (p && p.catch) p.catch(function () {}); });
-        a.addEventListener('mouseleave', function () { media.pause(); }); }
-      m.appendChild(media);
-      m.appendChild(el('span', 'tile-kind', PV_LABEL[pv.kind] || ''));
-    }
-    var h = el('h3', 'tile-t'), l = el('a', null, s.title); l.href = s.url; h.appendChild(l); m.appendChild(h); a.appendChild(m);
-    var b = el('div', 'card-body');
-    if (s.buggy) b.appendChild(el('span', 'badge-bug', '⚠ バグ多め'));
-    b.appendChild(el('p', 'desc', s.summary));
-    var by = el('span', 'by', ch.label + (s.creator_name ? ' · ' + s.creator_name : ''));
-    if (s.works) by.appendChild(el('span', 'works-n', '作品 ' + s.works));
-    b.appendChild(by);
-    if (s.genres && s.genres.length && window.GENRE_LABELS) {
-      var gt = el('span', 'g-tags');
-      s.genres.forEach(function (g) { if (!GENRE_LABELS[g]) return; var t = el('a', 'g-tag', GENRE_LABELS[g]); t.href = '/genre/' + g; gt.appendChild(t); });
-      b.appendChild(gt);
-    }
-    a.appendChild(b);
+    var m = el('div', 'tile'), pv = s.preview, media; m.setAttribute('data-cat', s.category);
+    if (pv && pv.img) { media = el('img', 'tile-media'); media.alt = ''; media.loading = 'lazy'; media.src = pv.img; }
+    else if (pv && pv.video) {
+      media = el('video', 'tile-media'); media.muted = true; media.playsInline = true; media.preload = 'metadata'; media.loop = true; media.src = pv.video + '#t=0.1';
+      a.addEventListener('mouseenter', function () { var p = media.play(); if (p && p.catch) p.catch(function () {}); });
+      a.addEventListener('mouseleave', function () { media.pause(); });
+    } else { media = el('span', 'tile-none'); media.setAttribute('aria-hidden', 'true'); }
+    m.appendChild(media);
+    a.appendChild(m);
+    var h = el('h3', 'card-t'), l = el('a', null, s.short || s.title); l.href = s.url; h.appendChild(l); a.appendChild(h);
+    if (s.buggy) { var bug = el('span', 'card-bug', '⚠\uFE0E'); bug.setAttribute('role', 'img'); bug.setAttribute('aria-label', 'バグ多め'); bug.title = 'バグ多め'; h.appendChild(bug); }
     return a;
   }
   function words(q) { return q.toLowerCase().split(/\s+/).filter(Boolean); }
@@ -291,7 +275,7 @@
     var items = d.all.map(function (x) {
       var node = card(x.s, x.ch);
       grid.appendChild(node);
-      return { node: node, cat: x.ch.path, genres: x.s.genres || [], hay: (x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase() };
+      return { node: node, cat: x.ch.path, genres: x.s.genres || [], hay: ((x.s.short || '') + ' ' + x.s.title + ' ' + x.s.summary + ' ' + x.s.name + ' ' + x.ch.label + ' ' + (x.s.creator_name || '')).toLowerCase() };
     });
     watchThumbs(grid);
     var cat = (location.search.match(/[?&]c=([a-z-]+)/) || [])[1] || 'all';

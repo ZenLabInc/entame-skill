@@ -39,7 +39,7 @@ export async function categoryPage(env, id) {
   const body = `<div class="wrap"><section class="dhero list-hero" style="--acc:${cat.acc}">
 <p class="kicker">AI スキル</p><h1>${esc(title)}</h1><p class="lead">${esc(desc)}</p>
 <div class="chip-links">${genreLinks(id)}</div></section>
-<div class="grid">${rows.map((r) => cardHtml(r, { showCat: false })).join('') || '<p class="find-msg">準備中です</p>'}</div></div>
+<div class="grid">${rows.map((r) => cardHtml(r)).join('') || '<p class="find-msg">準備中です</p>'}</div></div>
 ${crumbs([['エンタメスキル', '/'], [cat.label, '/category/' + id]])}${rows.length ? itemList(rows) : ''}`;
   return new Response(page({ title, desc, path: '/category/' + id, body, acc: cat.acc, noindex: !rows.length }), { headers: HD });
 }
