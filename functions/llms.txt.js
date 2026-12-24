@@ -9,7 +9,7 @@ export async function onRequestGet({ env }) {
 Free, MIT-licensed skills (Agent Skills, SKILL.md) for creating games, anime, manga, music and video with AI coding agents. No account is needed to search or use them.
 
 ## For AI agents
-- Fastest: open ${SITE}/find?q=<what to make> (Japanese or English), then follow the skill it names. No install needed
+- Fastest: open ${SITE}/find?q=<what to make> (Japanese or English). It returns every skill with who it is for and what it needs, so you can choose the one that fits your user. No install needed
 - Search as JSON: ${SITE}/api/skills?q=<words>&limit=5
 - Read and install one skill: ${SITE}/s/<id>.md (one command, all files listed)
 - MCP server (no key): ${SITE}/mcp (search_skills, get_skill)

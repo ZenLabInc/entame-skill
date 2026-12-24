@@ -1,5 +1,6 @@
 // スキルを載せる・直す(MCP の upload_skill / update_skill が使う)
 import { CATS, GENRE, LIMITS, newId, sha256hex, skillUrl } from './_lib.js';
+import { NEEDS } from './_choose.js';
 
 export class UserError extends Error {}
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -76,6 +77,16 @@ function fields(a, partial) {
       throw new UserError('genres は決まったジャンルの ID を 4 個まで(一覧は MCP の upload_skill の説明、または https://entame-skill.jp/genre/)');
     f.genres = JSON.stringify([...new Set(g)]);
   }
+  if (a.fit != null || !partial) {   // AI が選ぶときに見る、合う人・合わない場合・要るもの
+    const v = a.fit == null ? {} : a.fit, o = {};
+    if (typeof v !== 'object' || Array.isArray(v)) throw new UserError('fit は { for, not, for_en, not_en, needs } の形です');
+    for (const [k, max] of [['for', 100], ['not', 100], ['for_en', 200], ['not_en', 200]]) { const t = str(v[k], max, 'fit.' + k, false); if (t) o[k] = t; }
+    if (v.needs != null) {
+      if (!Array.isArray(v.needs) || v.needs.some((x) => !Object.hasOwn(NEEDS, x))) throw new UserError('fit.needs は次から選んでください:' + Object.keys(NEEDS).join(', '));
+      o.needs = [...new Set(v.needs)];
+    }
+    f.fit = JSON.stringify(o);
+  }
   if (a.buggy != null || !partial) f.buggy = a.buggy ? 1 : 0;
   const c = str(a.caution, LIMITS.caution, 'caution(不安定な所)', false); if (c != null || !partial) f.caution = c || '';
   return f;
@@ -115,12 +126,12 @@ export async function uploadSkill(env, creator, a) {
   const now = Date.now();
   const { stmts, report } = await saveFiles(env, id, files);
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en, try_en, requirements_en)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?, ?, ?)`)
-      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en, f.try_en, f.requirements_en),
+    env.DB.prepare(`INSERT INTO skills (id, creator_id, name, title, summary, description, category, genres, try_phrase, requirements, buggy, caution, based_on, version, created_at, updated_at, hidden, reviewed, title_en, summary_en, try_en, requirements_en, fit)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0, ?, ?, ?, ?, ?, ?)`)
+      .bind(id, creator.id, name, f.title, f.summary, description, f.category, f.genres, f.try_phrase, f.requirements, f.buggy, f.caution, base, now, now, reviewed, f.title_en, f.summary_en, f.try_en, f.requirements_en, f.fit),
     ...stmts,
   ]);
-  return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, english: f.title_en ? undefined : '英語の題名と説明がまだです。海外の人と AI にも見つかるよう、update_skill で title_en・summary_en・try_en・requirements_en を入れてください / Please add English fields with update_skill.', note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };
+  return { id, url: skillUrl(id), name, version: 1, license: 'MIT', listed: !!reviewed, english: f.title_en ? undefined : '英語の題名と説明がまだです。海外の人と AI にも見つかるよう、update_skill で title_en・summary_en・try_en・requirements_en を入れてください / Please add English fields with update_skill.', fit_note: f.fit !== '{}' ? undefined : 'だれに合うスキルかがまだです。AI に選ばれやすくなるよう、update_skill で fit を入れてください / Please add fit (who it is for) with update_skill.', note: reviewed ? undefined : 'URL はすぐ使えます。検索と一覧には、運営が中身を見てから出ます / The URL works now. It appears in search after review.', files: report };
 }
 
 export async function updateSkill(env, creator, a) {

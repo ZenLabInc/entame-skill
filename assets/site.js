@@ -111,6 +111,19 @@
     });
   });
 
+  // ---- AI に選んでもらう ----  書いた言葉から、自分の AI に貼る文を作ってコピーする。選ぶのは相手の AI(/find が材料を返す)
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-pick]');
+    if (!b) return;
+    var q = document.querySelector('[data-find-q]'), msg = document.querySelector('[data-pick-msg]'), box = document.querySelector('[data-pick-text]');
+    var w = q ? q.value.trim().slice(0, 200) : '';
+    if (!w) { msg.textContent = '先に、作りたいものを上に書いてください(例:友達の誕生日に贈るゲーム)'; if (q) q.focus(); return; }
+    var t = '「' + w + '」に合うスキルを選んでください。次の URL を開いて一覧を全部読み、合うものを 1〜3 個、理由と一緒に教えてください。決め手が足りなければ、1 つだけ質問してください。\nhttps://entame-skill.jp/find?q=' + encodeURIComponent(w);
+    copyText(t).then(function () {
+      box.hidden = true; msg.textContent = 'コピーしました。次は、AI のツール(Claude Code・Codex・Cursor など)に貼って送ります。';
+    }, function () { box.value = t; box.hidden = false; box.focus(); box.select(); msg.textContent = 'コピーできませんでした。下の文を、そのままコピーしてください。'; });
+  });
+
   // ---- 4. YouTube のサムネイル ----
   function fixThumb(img) {
     if (!img.naturalWidth || img.naturalWidth > 120) return;   // 120px の絵は「サムネイルなし」の印
@@ -314,7 +327,7 @@
         var ok = c && w.every(function (x) { return it.hay.indexOf(x) >= 0; });
         it.node.hidden = !ok; if (ok) n++;
       });
-      say(n ? '' : (inCat ? '見つかりませんでした' : '準備中です'));
+      say(n ? '' : (inCat ? '言葉では見つかりませんでした。「AI に選んでもらう」も試せます' : '準備中です'));
     }
     find.querySelectorAll('[data-chip]').forEach(function (b) {
       b.addEventListener('click', function () {

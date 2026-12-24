@@ -39,7 +39,7 @@ Streamable HTTP(JSON で返す・状態を持たない)。`functions/mcp.js`。
 
 | 道具 | だれが | すること |
 |---|---|---|
-| `search_skills` | だれでも | さがす |
+| `search_skills` | だれでも | さがす。言葉で当たったものと、全スキルの短い一覧を返し、相手の AI が選ぶ(下の「AI が選ぶ検索」) |
 | `get_skill` | だれでも | 中身と入れ方を返す |
 | `create_account` | だれでも | 名前だけでアカウントを作り、投稿キーを 1 回だけ返す |
 | `upload_skill` | 投稿キーがある作者 | 新しく載せて URL を返す。各ファイルの sha256 も返す |
@@ -57,6 +57,7 @@ Streamable HTTP(JSON で返す・状態を持たない)。`functions/mcp.js`。
 | URL | 中身 |
 |---|---|
 | `/llms.txt`(`/` を `Accept: text/markdown` で開いても同じ) | サイトの案内と全スキル |
+| `/find?q=` | 選び方と、全スキルの短い一覧。URL を 1 つ開くだけで選べる |
 | `/api/skills?q=&limit=` | さがす(日本語・英語)。返る一覧に `.md` の URL が付く |
 | `/s/<id>.md` | 使い方・入れ方・ファイルの一覧・SKILL.md |
 | `/s/<id>.tar.gz` | スキルのフォルダ(MIT の LICENSE 入り)。中身が同じなら同じバイト列 |
@@ -65,6 +66,16 @@ Streamable HTTP(JSON で返す・状態を持たない)。`functions/mcp.js`。
 | `/entame-skill.md` | 入口のスキル(元は `functions/_gateway.js`) |
 
 載せた・直したときは IndexNow で検索エンジンに知らせる。
+
+## AI が選ぶ検索
+
+2026-12-24 代表「AI が自分に合うスキルを選べる検索方式」。言葉の一致だけでは「子どもと遊べるゲーム」のような普段の言い方に答えられないため、**選ぶ材料を返し、選ぶのは使う人の AI に任せる**。このサイトでは AI を動かさないので、費用はかからない。
+
+- 材料は `skills.fit`(JSON):`for`・`for_en`(合う人・目的)、`not`・`not_en`(合わない場合)、`needs`(要るものの札。種類は `functions/_choose.js` の `NEEDS`)。`upload_skill`・`update_skill` の `fit` で入れる。できあがりではなく、どんな人の、どんな場面に合うかを普段の言葉で書く。無いスキルは summary を代わりに出す
+- 選び方の指示・一覧の形・一度に渡す上限(150 個)は `functions/_choose.js`。上限を超えたら、言葉で当たったものと新しいものを優先する。そのときは、先に候補をしぼる段を足す
+- 合うものが無かったら、AI は `/find?miss=1&q=` か `search_skills` の `nothing_fits` で知らせられる。`search_log` に「[合うものなし]」を付けて残り、次に作るスキルの手がかりになる
+- トップの「AI に選んでもらう」は、書いた言葉から AI に貼る文を作ってコピーする
+- 比べ方:`tools/choose_eval.json`(普段の言い方 36 問と正解。スキルの紹介文を見ていない AI が作った)。答えを見せない AI に `/find` の結果だけを渡して選ばせる。2026-12-24 は、1 番目に正解を選べた数が 28 問中 20 → 27、合うものが無い 8 問は前も後も全部「無い」と言えた(Sonnet で 1 回ずつ)。言葉の検索は `node tools/search_test.mjs`
 
 ## 投稿の確認
 

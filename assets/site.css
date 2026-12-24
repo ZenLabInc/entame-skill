@@ -433,3 +433,11 @@ body{background:#fff;letter-spacing:.01em}
 .faq details{border:var(--edge);border-radius:14px;background:#fff;margin:0 0 10px;padding:0 18px}
 .faq summary{cursor:pointer;padding:14px 0;font-weight:700;list-style-position:inside}
 .faq details p{margin:0 0 16px;line-height:1.8;color:var(--text)}
+
+/* AI に選んでもらう(検索の箱の下) */
+.pick{max-width:640px;margin:14px auto 0;text-align:center}
+.pick-btn{min-height:48px;padding:0 22px;border:var(--edge);border-radius:999px;background:#fff;color:var(--brand);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.pick-btn:hover{background:var(--tile)}
+.pick-btn:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.pick-msg{margin:10px 0 0;color:var(--text);font-size:14px}
+.pick textarea{width:100%;margin-top:10px;padding:12px;border:var(--edge);border-radius:12px;font:inherit;font-size:14px;color:var(--ink)}

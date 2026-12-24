@@ -279,7 +279,7 @@ export async function listSkills(env, { q = '', category = '', creator = '', gen
   if (creator) { where.push('s.creator_id = ?'); args.push(creator); }
   if (genre && GENRE[genre]) { where.push("s.genres LIKE ?"); args.push('%"' + genre + '"%'); }
   const { results } = await env.DB.prepare(
-    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.requirements_en, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
+    `SELECT s.id, s.name, s.title, s.summary, s.title_en, s.summary_en, s.description, s.requirements, s.requirements_en, s.fit, s.license, s.reviewed, s.version, s.digest, s.category, s.genres, s.buggy, s.updated_at, s.created_at, c.id AS creator_id, c.name AS creator_name,
             (SELECT COUNT(*) FROM works w WHERE w.skill = s.id AND w.hidden = 0) AS works,
             (SELECT ct.id || '|' || ct.kind || '|' || ct.entry || '|' || ifnull(ct.thumb, '') FROM contents ct
               WHERE ct.skill_id = s.id AND ct.status = 'ready' AND ct.hidden = 0 ORDER BY ct.created_at ASC LIMIT 1) AS pv,
@@ -288,7 +288,7 @@ export async function listSkills(env, { q = '', category = '', creator = '', gen
       WHERE ${where.join(' AND ')} ORDER BY s.created_at DESC LIMIT ?`
   ).bind(...args, 500).all();
   const max = Math.max(1, Math.min(Number(limit) || 200, 500));
-  return rank(results || [], q).slice(0, max).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), requirements: safeJson(r.requirements, []), requirements_en: safeJson(r.requirements_en, []), buggy: !!r.buggy, reviewed: !!r.reviewed, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
+  return rank(results || [], q).slice(0, max).map(({ pv, ...r }) => ({ ...r, genres: parseGenres(r.genres), requirements: safeJson(r.requirements, []), requirements_en: safeJson(r.requirements_en, []), fit: safeJson(r.fit, {}), buggy: !!r.buggy, reviewed: !!r.reviewed, url: '/s/' + r.id, category_label: (CATS[r.category] || {}).label || '', preview: preview(pv) }));
 }
 // カードに出す「このスキルで作ったもの」の 1 つ目(絵があれば絵、映像だけなら映像)
 function preview(pv) {
@@ -403,7 +403,7 @@ export async function oembed(id) {
 }
 
 export function parseGenres(v) {
-  try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => GENRE[x]) : []; } catch (e) { return []; }
+  try { const a = Array.isArray(v) ? v : JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter((x) => GENRE[x]) : []; } catch (e) { return []; }
 }
 
 // サーバーで作るカード(トップ・ジャンル・分野・作者のページ。site.js の card() と同じ形)
@@ -460,9 +460,11 @@ export async function siteUses(env) {
   return { last30: b.results[0].n, by_month: a.results || [], searches_last30: c.results || [] };
 }
 // AI がさがした言葉(だれがさがしたかは残さない)。次に作るスキルを決めるのに使う。長い文は残さない
-export async function logSearch(env, request, q, hits) {
-  const t = norm(q).trim().replace(/\s+/g, ' ');
+// miss は、一覧を見た AI が「合うものが無かった」と知らせたとき。言葉の頭に印を付けて、さがされた回数とは分けて残す
+export async function logSearch(env, request, q, hits, miss = false) {
+  let t = norm(q).trim().replace(/\s+/g, ' ');
   if (!t || t.length > 40 || /[@\/\\]|\d{5,}/.test(t) || isBot(request)) return;
+  if (miss) t = '[合うものなし] ' + t;
   await env.DB.prepare('INSERT INTO search_log (day, q, hits, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, q) DO UPDATE SET n = n + 1, hits = excluded.hits').bind(jstDay(), t, hits).run();
 }
 // 新しい・直したページを検索エンジンに知らせる(IndexNow。Bing など)。鍵は公開してよい値で、同じ名前の .txt がルートにある

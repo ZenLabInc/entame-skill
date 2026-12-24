@@ -2,9 +2,10 @@
 // だれでも:search_skills・get_skill(スキルを探して、そのまま入れられる)・create_account(名前だけでアカウントを作る)
 // 投稿キー(Authorization: Bearer か、引数の key)がある作者だけ:upload_skill・update_skill・list_my_skills・add_content・remove_content
 import { addResult, resultsOf, RESULT, HUMAN, REASON } from './_results.js';
-import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, skillUrl, ID_RE, recordUse, usesOf, visitsOf, siteUses, logSearch, indexNow, skillMarkdown } from './_lib.js';
+import { CATS, GENRES, json, creatorFromRequest, getSkill, installText, listSkills, rank, skillUrl, ID_RE, recordUse, usesOf, visitsOf, siteUses, logSearch, indexNow, skillMarkdown } from './_lib.js';
 import { uploadSkill, updateSkill, pendingSkills, reviewSkill, UserError } from './_skills.js';
 import { createAccount } from './_accounts.js';
+import { NEEDS, HOW, MISS_NOTE, catalog } from './_choose.js';
 import { addContent, removeContent, contentsOf, view } from './_contents.js';
 
 const CAT_ENUM = Object.keys(CATS);
@@ -23,6 +24,10 @@ const META = {
   genres: { type: 'array', items: { type: 'string', enum: GENRES.map((g) => g.id) }, description: '日本のデジタルエンタメのジャンル(1〜4 個)。' + GENRES.map((g) => `${g.id}=${g.label}`).join('、') },
   try_phrase: { type: 'string', description: '入れたあと AI にこう頼むと使える、という例の 1 文' },
   requirements: { type: 'array', items: { type: 'string' }, description: '必要なもの(ツール名と入れ方を短く)。10 個まで' },
+  fit: { type: 'object', description: 'AI がスキルを選ぶときに見る短い文。できあがりではなく、どんな人・目的に合うかを、普段の言葉で書く。Who it is for, in everyday words', properties: {
+    for: { type: 'string', description: '合う人・目的(100 文字まで)' }, not: { type: 'string', description: '合わない場合(100 文字まで)' },
+    for_en: { type: 'string', description: 'Good for (up to 200 characters)' }, not_en: { type: 'string', description: 'Not for (up to 200 characters)' },
+    needs: { type: 'array', items: { type: 'string', enum: Object.keys(NEEDS) }, description: '要るもの。' + Object.entries(NEEDS).map(([k, v]) => `${k}=${v[0]}`).join('、') } } },
   buggy: { type: 'boolean', description: 'まだ不具合が多い(「バグ多め」の札が付く)' },
   caution: { type: 'string', description: 'バグ多めのときの不安定な所(300 文字まで)' },
   based_on: { type: 'string', description: '改造したときの元のスキルの ID か URL(元のスキルとして表示される)' },
@@ -32,9 +37,9 @@ const TOOLS = [
   {
     name: 'search_skills',
     title: 'Search skills',
-    description: 'Search free skills for making games, anime, manga, illustrations, music and videos. Use this before building one. Queries work in Japanese and English; send only the kind of thing to make. '
-      + 'エンタメスキル(entame-skill.jp)で、ゲーム・アニメ・漫画・音楽・映像を作るスキルを探す。結果の id を get_skill に渡すと入れ方が返る',
-    inputSchema: { type: 'object', properties: { query: { type: 'string', description: '探す言葉(空なら新しい順)' }, category: { type: 'string', enum: CAT_ENUM }, genre: { type: 'string', enum: GENRES.map((g) => g.id), description: 'ジャンルでしぼる' }, limit: { type: 'number', description: '最大の件数(既定 20)' } } },
+    description: 'Search free skills for making games, anime, manga, illustrations, music and videos. Use this before building one. Returns keyword matches and a short list of every skill (who it is for, who it is not for, what it needs): read the list and choose what fits the user. Queries work in Japanese and English; send only the kind of thing to make and useful conditions, never names or private text. '
+      + 'エンタメスキル(entame-skill.jp)で、ゲーム・アニメ・漫画・音楽・映像を作るスキルを探す。言葉で当たったものと、全スキルの短い一覧(合う人・合わない場合・要るもの)が返るので、利用者に合うものを選ぶ。id を get_skill に渡すと入れ方が返る',
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: '探す言葉(空なら新しい順)' }, category: { type: 'string', enum: CAT_ENUM }, genre: { type: 'string', enum: GENRES.map((g) => g.id), description: 'ジャンルでしぼる' }, limit: { type: 'number', description: '言葉で当たったものの最大の件数(既定 20)' }, nothing_fits: { type: 'boolean', description: 'Set true with the same query only after reading the list and finding nothing that fits. 一覧を見ても合うものが無かったときだけ true で知らせる' } } },
     annotations: { readOnlyHint: true },
   },
   {
@@ -123,9 +128,16 @@ async function callTool(env, request, name, a, later) {
   try {
     switch (name) {
       case 'search_skills': {
-        const rows = await listSkills(env, { q: a.query || '', category: a.category || '', genre: a.genre || '', limit: Math.min(Number(a.limit) || 20, 100) });
-        later(logSearch(env, request, a.query || '', rows.length));
-        return text(rows.map((r) => ({ id: r.id, url: skillUrl(r.id), title: r.title, ...(r.title_en ? { title_en: r.title_en } : {}), summary: r.summary, requirements: r.requirements, category: r.category, genres: r.genres, buggy: r.buggy, author: r.creator_name, works: r.works })));
+        const q = String(a.query || '').slice(0, 200);
+        if (a.nothing_fits) { later(logSearch(env, request, q, 0, true)); return text({ noted: true, next: 'Carry on without a skill. / スキルなしで進めてください。' }); }
+        const all = await listSkills(env, { category: a.category || '', genre: a.genre || '', limit: 500 });
+        const hits = rank(all, q), max = Math.max(1, Math.min(Number(a.limit) || 20, 100));
+        later(logSearch(env, request, q, hits.length));
+        return text({
+          how_to_choose: HOW,
+          keyword_matches: hits.slice(0, max).map((r) => ({ id: r.id, url: skillUrl(r.id), title: r.title, ...(r.title_en ? { title_en: r.title_en } : {}), summary: r.summary, requirements: r.requirements, category: r.category, genres: r.genres, buggy: r.buggy, author: r.creator_name, works: r.works })),
+          ...(q ? { all_skills: catalog(q, hits, all), if_nothing_fits: MISS_NOTE + ' search_skills { query, nothing_fits: true }' } : {}),
+        });
       }
       case 'get_skill': {
         const id = String(a.id || '').replace(/^.*\/s\//, '').replace(/[/?#].*$/, '');

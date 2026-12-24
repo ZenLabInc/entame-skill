@@ -1,0 +1,218 @@
+[
+ {
+  "q": "バズる動画を作りたい",
+  "ok": [
+   "variety-telop",
+   "jetcut-jimaku",
+   "lyric-motion",
+   "kakeai-kaisetsu",
+   "local-motion-comic",
+   "blender-3d-anime"
+  ]
+ },
+ {
+  "q": "子どもと遊べるゲーム",
+  "ok": [
+   "chain-puzzle-kit",
+   "jrpg-maker-kit",
+   "koikoi-cards-rules"
+  ]
+ },
+ {
+  "q": "TikTokに載せる短い動画",
+  "ok": [
+   "variety-telop",
+   "jetcut-jimaku",
+   "lyric-motion",
+   "blender-3d-anime",
+   "local-motion-comic",
+   "live2d-style-rig"
+  ]
+ },
+ {
+  "q": "しゃべりを撮ったんだけど、言いよどんで黙ってる時間が長すぎる。聞いてる人が飽きないようにして、何て言ってるか画面にも出して",
+  "ok": [
+   "jetcut-jimaku"
+  ]
+ },
+ {
+  "q": "推しのグッズを自分で作りたい。手元にあるのは描いた絵1枚だけで、お金はあんまりかけられない",
+  "ok": [
+   "acrylic-stand-data"
+  ]
+ },
+ {
+  "q": "顔出ししないで、知ってる歴史の話をキャラ同士のおしゃべりで伝える番組をやりたい",
+  "ok": [
+   "kakeai-kaisetsu"
+  ]
+ },
+ {
+  "q": "今度のイベントで初めて本を出す。原稿の絵はあるけど、印刷所に何をどう渡せばいいのか全然わからない",
+  "ok": [
+   "doujin-nyuko"
+  ]
+ },
+ {
+  "q": "ずっと書きためてた物語を、本屋に並んでるみたいな一冊にして母にあげたい",
+  "ok": [
+   "novel-to-bunko"
+  ]
+ },
+ {
+  "q": "勉強中に流しっぱなしにできる、つなぎ目が気にならない長い音が欲しい",
+  "ok": [
+   "bgm-loop"
+  ]
+ },
+ {
+  "q": "今夜から配信を始めるんだけど、画面がそっけなくて寂しい。かわいい感じでそろえたい",
+  "ok": [
+   "vtuber-stream-overlay"
+  ]
+ },
+ {
+  "q": "記念日に、自分で書いた言葉をちゃんと歌にして彼女に贈りたい。楽器はできない",
+  "ok": [
+   "kashi-to-song"
+  ]
+ },
+ {
+  "q": "好きな曲でタイミングよく叩いて遊ぶやつを自分でも作ってみたい",
+  "ok": [
+   "rhythm-lane-judge",
+   "rhythm-lane-chart"
+  ]
+ },
+ {
+  "q": "文化祭で、来た人がちょっとゾクッとしながら間違い探しみたいに遊べるものを出したい",
+  "ok": [
+   "ihen-loop"
+  ]
+ },
+ {
+  "q": "絵は全然描けないけど、主人公がどっちを選ぶかで結末が変わる恋の話を遊べるようにしたい",
+  "ok": [
+   "visual-novel-kit"
+  ]
+ },
+ {
+  "q": "クラスのみんなに引いてもらう、当たりが出た瞬間にドキドキする抽選みたいなのを作りたい",
+  "ok": [
+   "gacha-reveal",
+   "gacha-rates"
+  ]
+ },
+ {
+  "q": "昔ながらの冒険ものを作って、家族の名前を登場人物にして遊びたい",
+  "ok": [
+   "jrpg-maker-kit"
+  ]
+ },
+ {
+  "q": "自分で考えたキャラ、描くたびに顔や服が変わっちゃう。どの向きから見てもこうです、っていう見本がほしい",
+  "ok": [
+   "settei-sheet"
+  ]
+ },
+ {
+  "q": "お店のホームページを作り直したい。いかにも機械が作った感じじゃなくて、ちょっとレトロで味のある雰囲気にしたい",
+  "ok": [
+   "japanese-web-design"
+  ]
+ },
+ {
+  "q": "今日の夕飯、冷蔵庫に卵と大根しかないんだけど何か作れる？",
+  "ok": []
+ },
+ {
+  "q": "子どもの運動会の写真と動画がスマホにたまりすぎた。誰が写ってるかで勝手に分けて整理してほしい",
+  "ok": []
+ },
+ {
+  "q": "自分の声をそっくり覚えさせて、その声で好きな歌手の曲を歌わせたい",
+  "ok": []
+ },
+ {
+  "q": "考えたキャラを手に持てる立体のフィギュアにしたい。3Dプリンターで出せるデータがほしい",
+  "ok": []
+ },
+ {
+  "q": "友だち4人とそれぞれのスマホから同じ部屋に入って、オンラインで対戦できる人狼ゲームを作りたい",
+  "ok": []
+ },
+ {
+  "q": "旅行先で撮った写真に知らない人が写り込んじゃった。きれいに消したい",
+  "ok": []
+ },
+ {
+  "q": "I can't draw but want a comic",
+  "ok": [
+   "local-motion-comic",
+   "manga-page-maker"
+  ]
+ },
+ {
+  "q": "My kid keeps doodling a little hero. I'd love to see that character walk and jump around like in an old-school video game.",
+  "ok": [
+   "pixel-character-maker"
+  ]
+ },
+ {
+  "q": "I made a tiny game over the weekend and it's dead silent. I need some catchy tunes and bleeps, and I don't want to pay or sign up for anything.",
+  "ok": [
+   "game-music-composer"
+  ]
+ },
+ {
+  "q": "I hummed up a tune of my own and I'm curious how it would sound as jazz, rock, or something Japanese. I have a newer Mac.",
+  "ok": [
+   "melody-10-arrange"
+  ]
+ },
+ {
+  "q": "I have one drawing of my original character and I want her to blink, sway and look alive for my channel intro. I'm on a Windows laptop.",
+  "ok": [
+   "live2d-style-rig",
+   "cel-lipsync-blink"
+  ]
+ },
+ {
+  "q": "The fight scenes in my little animation feel flat. I want the hits to really explode and flash.",
+  "ok": [
+   "anime-attack-vfx"
+  ]
+ },
+ {
+  "q": "I invented a card game for family night, but whoever goes first seems to always win. How do I fix that?",
+  "ok": [
+   "koikoi-cards-balance"
+  ]
+ },
+ {
+  "q": "Something relaxing that keeps going by itself while I work, where a picture I like slowly gets revealed.",
+  "ok": [
+   "pixel-dig-idle"
+  ]
+ },
+ {
+  "q": "I want to make one of those games where you weave through a sky full of glowing bullets and fight a huge boss.",
+  "ok": [
+   "danmaku-shooter"
+  ]
+ },
+ {
+  "q": "I want to get good at playing the guitar. Can you listen to me play through my phone and tell me what I'm doing wrong in real time?",
+  "ok": []
+ },
+ {
+  "q": "Plan a cheap three-day trip to Kyoto for me and my parents, nothing with lots of stairs.",
+  "ok": []
+ },
+ {
+  "q": "I just type what I imagine, like a robot dog chasing a butterfly, and get a short cartoon clip back. I don't know any animation software.",
+  "ok": [
+   "blender-3d-anime"
+  ]
+ }
+]

@@ -1,5 +1,6 @@
 // スキルの載せ方(/join は人向け、/join.md は AI 向け)
 import { SITE, CATS, GENRES } from './_lib.js';
+import { NEEDS } from './_choose.js';
 export const RULES = [
   '自分で作ったもの、または配ってよいものだけを載せる',
   '載せたスキルは MIT ライセンスになり、だれでも無料で使い、直し、配れる',
@@ -31,6 +32,7 @@ POST JSON to ${SITE}/api/skills with \`Authorization: Bearer <key>\`:
 - files (required): [{"path": "SKILL.md", "content": "..."}] text files only, 1 MB total. SKILL.md needs \`name\` and \`description\` in its frontmatter
 - title_en, summary_en: English versions, so that people and agents outside Japan can find it
 - genres: up to 4 of ${GENRES.map((g) => g.id).join(', ')}
+- fit: who it is for, in everyday words. AI agents choose skills by reading this. {"for": "合う人・目的", "not": "合わない場合", "for_en": "...", "not_en": "...", "needs": ["browser"]}. needs: any of ${Object.keys(NEEDS).join(', ')}
 - try_phrase: an example request / requirements: list of things needed
 - based_on: id of the original skill, if this is a remix
 
