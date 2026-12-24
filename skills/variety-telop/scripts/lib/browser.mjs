@@ -35,7 +35,9 @@ export async function openPage(url, size) { // 起動の一時的な失敗は、
 async function openOnce(url, { w = 1920, h = 1080, scale = 1 } = {}) {
   const exe = findChrome() || stop('Chrome が見つかりません。Google Chrome を入れるか、環境変数 CHROME_PATH に場所を書いてください / Chrome not found. Install Google Chrome or set CHROME_PATH')
   const prof = tempDir('variety-telop-'), logf = path.join(prof, 'chrome.log'), fd = fs.openSync(logf, 'w')
-  const p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-component-update', '--disable-features=MacAppCodeSignClone', '--disable-breakpad', '--disable-crash-reporter', '--disable-default-apps', '--disable-sync', '--mute-audio', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', fd, fd] })
+  // partial-raster・tile・raster-threads・lcd-text:画面を小さな板に分けて、変わった所だけ並列で塗り直すのをやめる(塗る順で字の縁の画素がわずかに変わり、毎回同じ絵にならないため)
+  // Paint the whole frame at once in one thread: partial, tiled, parallel repaint changed a few edge pixels from run to run
+  const p = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-component-update', '--disable-features=MacAppCodeSignClone', '--disable-breakpad', '--disable-crash-reporter', '--disable-default-apps', '--disable-sync', '--mute-audio', '--disable-gpu', '--disable-partial-raster', '--default-tile-width=4096', '--default-tile-height=4096', '--num-raster-threads=1', '--disable-lcd-text', '--hide-scrollbars', '--force-color-profile=srgb', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling', `--window-size=${w},${h}`, 'about:blank'], { stdio: ['ignore', fd, fd] })
   fs.closeSync(fd); alive.add(p); let dead = null; p.on('error', e => { dead = e.message }); p.on('exit', c => { dead ??= `exit ${c}`; alive.delete(p) })
   let ws, id = 0; const wait = new Map(), errs = []
   const close = async () => {
@@ -74,7 +76,7 @@ async function openOnce(url, { w = 1920, h = 1080, scale = 1 } = {}) {
       if (errs.length || Date.now() - t0 > 30000) throw Object.assign(new Error('画面を用意できませんでした / page did not load: ' + (errs.join('\n') || 'timeout')), { page: true })
       await sleep(40)
     }
-    const shot = async (type = 'png') => Buffer.from((await send('Page.captureScreenshot', type === 'png' ? { format: 'png', optimizeForSpeed: true } : { format: 'jpeg', quality: 90, optimizeForSpeed: true })).data, 'base64')
+    const shot = async (type = 'png', clip) => Buffer.from((await send('Page.captureScreenshot', type === 'png' ? { format: 'png', optimizeForSpeed: true, ...(clip ? { clip } : {}) } : { format: 'jpeg', quality: 90, optimizeForSpeed: true })).data, 'base64')
     return { run: evalJs, shot, close, errs, send }
   } catch (e) { await close(); throw e }
 }

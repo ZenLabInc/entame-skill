@@ -3,10 +3,15 @@
 // 使い方 / usage: node telop.mjs <doctor|fonts|styles|catalog|from-whisper|check|sheet|render|overlay|sfx> ...
 import { fs, path, spawn, SKILL, DATA, Stop, stop, log, run, probe, args, readJson, fmt, tempDir, dropDir, findChrome, spawnSync } from './lib/util.mjs'
 import { serve, openPage, fontFaces } from './lib/browser.mjs'
-import { check, table, onsets, LIMIT } from './lib/check.mjs'
+import { check, table, onsets, snapTimes, NO_VOICE, LIMIT } from './lib/check.mjs'
+import { legible } from './lib/legible.mjs'
+import { hear } from './lib/hear.mjs'
+import { verify, layoutOf, fitSfx } from './lib/audio.mjs'
+import { createRequire } from 'node:module'
 import { SFX, SFX_NAMES, mixTrack, wav, SR } from './lib/sfx.mjs'
 import { fromWhisper } from './lib/convert.mjs'
 
+const CAM = createRequire(import.meta.url)(path.join(SKILL, 'player', 'camera.js'))
 const HELP = `variety-telop — バラエティ番組風のテロップを動画に付ける / variety-show telops for any video
 
   node telop.mjs doctor                               道具と字体を確かめる / check tools and fonts
@@ -15,7 +20,11 @@ const HELP = `variety-telop — バラエティ番組風のテロップを動画
   node telop.mjs from-whisper in.json|in.srt -o script.json [--max 14] [--lang en]
                                                       字幕から台本の下書き / draft a script from subtitles
   node telop.mjs snap   video.mp4 script.json [-o new.json]  t を声の出だしに合わせる / snap t to speech onsets
-  node telop.mjs check  video.mp4 script.json         点検の表 / check table (exit 1 on FAIL)
+  node telop.mjs hear   video.mp4 words.json -o hear   聞き違いを疑う台詞の表と、その区間の音 / doubtful lines with audio clips
+  node telop.mjs onsets video.mp4                     声の出だしの一覧 / list speech onsets
+  node telop.mjs check  video.mp4 script.json         点検の表 / check table (exit 1 on FAIL). --fast: 読みやすさを測らない
+  node telop.mjs fix    video.mp4 script.json         背景で読めない字に縁・下敷きを足す / add outlines or plates where the footage swallows text
+  node telop.mjs verify video.mp4 out.mp4             声・長さ・大きさが変わっていないか / is the original audio and picture size intact
   node telop.mjs sheet  video.mp4 script.json -o dir  各テロップの静止画 / stills of every telop to look at
   node telop.mjs render video.mp4 script.json -o out.mp4
                                                       テロップと効果音を付けた mp4 / final mp4 with telops and sound effects
@@ -25,38 +34,39 @@ const HELP = `variety-telop — バラエティ番組風のテロップを動画
   node telop.mjs sfx all -o dir                       効果音を WAV で出す / write the synthesized sounds as WAV
 
 共通 / common:  --lang ja|en   --font-dir <字体のフォルダ>   --size 1920x1080 --duration 30 (動画なしで点検するとき / check without a video)
-render:        --no-sfx  --sfx-gain 0.5  --crf 18  --from 秒 --to 秒  --force (FAIL でも書き出す / render despite FAIL)
+render:        --no-sfx  --no-fx(寄り・揺れ・集中線なし)  --sfx-gain 0.5  --crf 18  --from 秒 --to 秒  --force (FAIL でも書き出す / render despite FAIL)
 sheet:         --debug (安全な範囲と顔の四角を重ねる / draw safe area and face boxes)
 `
 
 // ── 画面を開いて台本を読み込む / open the page and load the script ──
 async function open(script, o, video) {
-  let W, H, duration, fps = 30, fpsStr = '30', audio = false
-  if (video) { const p = await probe(video); ({ w: W, h: H, duration, fps, fpsStr, audio } = p) }
+  let W, H, duration, fps = 30, fpsStr = '30', audio = false, frames = 0
+  if (video) { const p = await probe(video); ({ w: W, h: H, duration, fps, fpsStr, audio } = p); frames = p.frames }
   else { const m = /^(\d+)x(\d+)$/.exec(o.size || (script.size ? script.size.join('x') : '1920x1080')); if (!m) stop('--size は 1920x1080 の形で / use --size 1920x1080'); W = +m[1]; H = +m[2]; duration = +(o.duration || script.duration || Math.max(1, ...(script.telops || []).map(t => (t.end ?? (t.t ?? 0) + 3)))) }
   if (script.fps && !video) { fps = +script.fps; fpsStr = String(script.fps) }
   const scale = o._scale || Math.min(W, H) / 1080, cw = Math.round(W / scale), ch = Math.round(H / scale)
   const frameDir = tempDir('variety-telop-f-')
   const fontDir = o['font-dir'] ? path.resolve(o['font-dir']) : (script.fontDir ? path.resolve(script.fontDir) : null)
   const srv = await serve({ fontDir, frameDir })
-  let page
+  let page, faces = facesOf(script, H > W * 1.1 ? "portrait" : "landscape")
   try {
     page = await openPage(`${srv.url}/p/index.html`, { w: cw, h: ch, scale })
     const lang = o.lang || script.lang || 'ja'
-    const opt = { lang, width: cw, height: ch, duration, fonts: script.fonts || null, fontFaces: fontFaces(fontDir, srv.url) }
+    const opt = { lang, width: cw, height: ch, duration, fonts: script.fonts || null, fontFaces: fontFaces(fontDir, srv.url), faces }
     const info = await page.run(`Telop.init(${JSON.stringify(script)}, ${JSON.stringify(opt)})`)
     if (page.errs.length) stop('画面のエラー / page errors:\n' + page.errs.join('\n'))
     const close = async () => { await page.close(); srv.close(); dropDir(frameDir) }
-    return { page, info, srv, frameDir, close, W, H, cw, ch, scale, duration, fps, fpsStr, audio, lang }
+    return { page, info, srv, frameDir, close, W, H, cw, ch, scale, duration, fps, fpsStr, audio, lang, frames }
   } catch (e) { if (page) await page.close(); srv.close(); dropDir(frameDir); throw e }
 }
 const facesOf = (script, orient) => { const f = script.faces; return Array.isArray(f) ? f : (f && f[orient]) || [] }
 
-async function runCheck(ctx, script, video) {
+async function runCheck(ctx, script, video, o = {}) {
   let on = null, note = null
   if (video && ctx.audio) { const r = await onsets(video); if (r.flat || !r.list.length) note = '声の出だしが見つからない(BGM だけ・無音など) / no clear speech onsets found'; else on = r.list }
   else note = video ? '動画に音がない / the video has no audio' : '動画を渡していない / no video given'
-  const res = check(ctx.info, { faces: facesOf(script, ctx.info.stage.orient), onsets: on, audioNote: note })
+  const read = video && !o.fast ? await legible(ctx, video) : null
+  const res = check(ctx.info, { read, faces: facesOf(script, ctx.info.stage.orient), onsets: on, audioNote: note })
   return res
 }
 
@@ -95,12 +105,13 @@ Free OFL fonts make it look closer to TV. The user picks and downloads them; thi
     console.log('loop: purupuru shake-decay sway wave float tremble wiggle shine bounce pulse droop')
     console.log('out:  cut fade pop-out slide-out')
     console.log('sfx:  ' + SFX_NAMES.join(' '))
+    console.log('fx:   zoom shake lines flash dark gloom rays kira board')
   },
   async catalog(o) {
     const lang = o.lang || 'ja', out = o.out || 'catalog.png'
     const SAMPLE = { normal: ['今日はプリンを作ります', 'Today we make pudding'], tsukkomi: ['なんでやねん!', 'Why though?!'], 'tsukkomi-big': ['*バケツ*て!', 'A *BUCKET*?!'], quick: ['いや聞けよ', 'Hey, listen'], boke: ['おいしいからセーフ', 'Tasty, so it counts'], odoroki: ['えっ、*立った*!?', 'Wait, it *stands*?!'], ikari: ['ふざけるな!', 'Are you kidding!'], yorokobi: ['やったー!', 'We did it!'], kanashimi: ['崩れた…', 'It fell...'], kowai: ['うしろに誰かいる', 'Someone is behind you'], kaisetsu: ['プリンは*83℃*で固まる', 'Custard sets at *83°C*'], kokoro: ['嫌な予感しかしない', 'I have a bad feeling'], gimon: ['なんでバケツ', 'Why a bucket'], shout: ['うわあああ!', 'AAAAAH!'], hisohiso: ['ここだけの話…', 'Between you and me...'], tere: ['ほめすぎです', 'Oh, stop it'], doya: ['計算通り', 'As planned'], gaan: ['そんなバカな', 'No way...'], narration: ['その時、事件は起きた', 'And then it happened'], kandou: ['ありがとう', 'Thank you'], wara: ['わははは!', 'HAHAHA!'], ketsuron: ['結論:*3秒*は立つ', 'Verdict: stands *3 s*'], 'sfx-don': ['ドーン', 'BOOM'], 'sfx-puru': ['ぷるぷる', 'wobble'], 'sfx-zun': ['ズーン', 'gloom'], caption: ['※個人の感想です', '*Personal opinion'] }
     const names = Object.keys(DATA.STYLES), cols = 3, rows = Math.ceil(names.length / cols), W = 2560, H = Math.round(rows * 250 + 300)
-    const telops = names.map((k, i) => ({ style: k, text: SAMPLE[k] ? SAMPLE[k][0] : k, text_en: SAMPLE[k] ? SAMPLE[k][1] : k, at: [(i % cols + .5) / cols, (Math.floor(i / cols) * 250 + 150) / H], t: 0, end: 10, size: k.startsWith('sfx-') ? .6 : k === 'caption' ? 2 : .8, lines: 1, maxWidth: .31, stack: false }))
+    const telops = names.map((k, i) => ({ style: k, text: SAMPLE[k] ? SAMPLE[k][0] : k, text_en: SAMPLE[k] ? SAMPLE[k][1] : k, at: [(i % cols + .5) / cols, (Math.floor(i / cols) * 250 + 150) / H], t: 0, end: 10, size: k === 'caption' ? 1.9 : Math.min(.95, 1 / (DATA.STYLES[k].size || 1)), lines: 1, maxWidth: .31, stack: false, fx: null }))
     names.forEach((k, i) => telops.push({ style: 'caption', text: `${k}(${DATA.STYLES[k].ja})`, text_en: `${k} (${DATA.STYLES[k].en})`, at: [(i % cols + .5) / cols, (Math.floor(i / cols) * 250 + 262) / H], t: 0, end: 10, size: .95, lines: 1, maxWidth: .32, stack: false }))
     const y0 = (rows * 250 + 110) / H
     telops.push({ type: 'title', label: '検証', label_en: 'TEST', text: '見出し title', text_en: 'Corner title', at: [.14, y0], t: 0, end: 10 }, { type: 'side', label: 'このあと', label_en: 'COMING UP', text: '*衝撃*の結末 side', text_en: 'A *shocking* end', at: [.39, y0], t: 0, end: 10 }, { type: 'name', role: '司会 name', role_en: 'Host', name: 'モチ', name_en: 'Mochi', at: [.62, y0], t: 0, end: 10 }, { type: 'wipe', label: 'ワイプ wipe', label_en: 'Wipe frame', at: [.86, y0], t: 0, end: 10, width: .1, src: [0, 0, .4, .3] })
@@ -123,7 +134,7 @@ Free OFL fonts make it look closer to TV. The user picks and downloads them; thi
     const { video, script } = inputs(o)
     const ctx = await open(script, o, video)
     try {
-      const res = await runCheck(ctx, script, video)
+      const res = await runCheck(ctx, script, video, o)
       console.log(table(res, ctx.info))
       console.log(`字体 / fonts: ${Object.entries(ctx.info.fonts).map(([k, v]) => `${k}=${v}`).join(', ')}`)
       if (o.json) fs.writeFileSync(o.json, JSON.stringify({ ...res, info: ctx.info }, null, 2))
@@ -133,17 +144,37 @@ Free OFL fonts make it look closer to TV. The user picks and downloads them; thi
   async snap(o) { // 声の出だしに t を合わせる / move each spoken telop's t onto the nearest speech onset
     const { video, script, sfile } = inputs(o); if (!video) stop('動画を書く / give a video file')
     const r = await onsets(video); if (r.flat || !r.list.length) stop('声の出だしが見つからない(BGM だけ・無音など)。手で合わせる / no clear speech onsets; adjust by hand')
-    const skip = new Set(['kokoro', 'narration', 'kaisetsu', 'ketsuron', 'caption']), max = +(o.max || .9); let n = 0
-    for (const t of script.telops) {
-      const st = t.style || DATA.EMOTIONS[t.emotion] || 'normal'
-      if ((t.type && DATA.BOX_TYPES[t.type]) || skip.has(st) || st.startsWith('sfx-') || t.t == null) continue
-      let best = null; for (const x of r.list) if (best === null || Math.abs(x - t.t) < Math.abs(best - t.t)) best = x
-      const d = best - t.t; if (Math.abs(d) < .03 || Math.abs(d) > max) continue
+    const max = +(o.max || .9); let n = 0
+    const talk = script.telops.filter(t => { const st = t.style || DATA.EMOTIONS[t.emotion] || 'normal'; return !(t.type && DATA.BOX_TYPES[t.type]) && !NO_VOICE.has(st) && !st.startsWith('sfx-') && t.t != null }).sort((a, b) => a.t - b.t)
+    const got = snapTimes(talk.map(t => t.t), r.list, r.gaps, max) // 台詞の順番を守り、1 つの出だしは 1 つの台詞だけが使う / keep line order; one onset per line
+    talk.forEach((t, i) => {
+      const best = got[i]; if (best === null) { console.log(`${fmt(t.t)} のまま / kept  ${(t.text || t.text_en || '').slice(0, 20)}(合う声の出だしがない。近くの出だし / onsets nearby: ${r.list.filter(x => Math.abs(x - t.t) < 2).map(x => fmt(x)).join(' ') || '-'})`); return }
+      const d = best - t.t; if (Math.abs(d) < .03) return
       console.log(`${fmt(t.t)} → ${fmt(best)} (${d > 0 ? '+' : ''}${fmt(d)})  ${(t.text || t.text_en || '').slice(0, 20)}`)
       t.t = +best.toFixed(2); n++ // end は動かさない(声の終わりは変わらないので) / keep "end" where it is
-    }
+    })
     const out = o.out || sfile; fs.writeFileSync(out, JSON.stringify(script, null, 2) + '\n'); console.log(`${n} 本を動かした / moved → ${out}`)
   },
+  async onsets(o) { // 声の出だしの一覧。手で t を決めるときに見る / list speech onsets for setting t by hand
+    const v = o._[0] || stop('動画を書く / give a video file'), r = await onsets(v); if (r.flat || !r.list.length) stop('声の出だしが見つからない(BGM だけ・無音など) / no clear speech onsets')
+    console.log('| 出だし onset | 直前の静けさ / silence before | |\n|---|---|---|'); r.list.forEach((t, i) => console.log(`| ${fmt(t)} | ${r.gaps[i] >= 9 ? '-' : fmt(r.gaps[i])} | ${r.gaps[i] >= .3 ? '台詞の始まりらしい / likely a new line' : '台詞の途中の息つぎかも / maybe a breath'} |`))
+  },
+  async fix(o) { // 背景で読めないテロップに、縁か下敷きを足す / add an outline or a plate to telops the background swallows
+    const { video, script, sfile } = inputs(o); if (!video) stop('動画を書く / give a video file')
+    let only = null
+    for (const step of ['edge', 'plate', null]) {
+      const ctx = await open(script, o, video)
+      try {
+        const bad = (await legible(ctx, video, only)).filter(r => check.unreadable(r)); if (!bad.length) { console.log(only ? '全部読めるようになった / all readable now' : '読みにくいテロップはない / nothing to fix'); break }
+        if (!step) { console.log(`まだ読みにくい / still weak: ${bad.map(b => ctx.info.items.find(i => i.i === b.i).text).join('、')} → at か style を変える / move it or change its style`); break }
+        only = bad.map(b => b.i)
+        for (const b of bad) { const it = ctx.info.items.find(i => i.i === b.i), raw = script.telops[it.src0]; raw[step] = step === 'edge' ? .06 : 'dark'; console.log(`「${it.text}」 差 ${b.diff}・分かれ方 ${b.sep} → ${step} を足した / added ${step}`) }
+      } finally { await ctx.close() }
+    }
+    const out = o.out || sfile; fs.writeFileSync(out, JSON.stringify(script, null, 2) + '\n'); console.log('→ ' + out)
+  },
+  async hear(o) { await hear(o, inputs) },
+  async verify(o) { const r = await verify(o._[0], o._[1], null); console.log(r.text); if (!r.ok) process.exitCode = 1 },
   async sheet(o) {
     const { video, script } = inputs(o); const dir = o.out || 'sheet'; fs.mkdirSync(dir, { recursive: true })
     for (const f of fs.readdirSync(dir)) if (/^(t\d{3}_.*|sheet_\d+)\.jpg$/.test(f)) fs.rmSync(path.join(dir, f))
@@ -186,6 +217,7 @@ function inputs(o) {
   if (!sfile) stop('台本(.json)を書く / give a script .json')
   const script = readJson(sfile)
   if (!Array.isArray(script.telops)) stop('台本に telops の配列がない / the script needs a "telops" array')
+  if (o['no-fx']) script.telops.forEach(t => { t.fx = null })
   return { video, script, sfile }
 }
 
@@ -197,36 +229,41 @@ async function renderVideo(o, alphaOnly) {
   const ctx = await open(script, o, video)
   let ff = null
   try {
-    const res = await runCheck(ctx, script, video)
+    const res = await runCheck(ctx, script, video, o)
     log(table(res, ctx.info))
     if (!res.ok && !o.force) stop('点検に FAIL がある。直してからもう一度(そのまま出すなら --force) / the check has FAILs. Fix them, or pass --force')
-    const from = +(o.from || 0), to = Math.min(ctx.duration, +(o.to || ctx.duration)), dur = to - from, fps = ctx.fps, N = Math.max(1, Math.round(dur * fps))
+    const from = +(o.from || 0), to = Math.min(ctx.duration, +(o.to || ctx.duration)), dur = to - from, fps = ctx.fps, N = Math.max(1, ctx.frames && !from && to >= ctx.duration ? ctx.frames : Math.round(dur * fps))
     const items = ctx.info.items, S = ctx.scale
     // 効果音 / sound effects
     const ev = o['no-sfx'] ? [] : items.filter(it => it.sfx && it.start >= from - .01 && it.start < to).map(it => ({ t: it.start - from, name: it.sfx, gain: it.type === 'text' && it.style.startsWith('sfx-') ? 1.1 : 1 }))
     const bad = ev.filter(e => !SFX[e.name]); if (bad.length) stop(`その効果音はない / unknown sfx: ${[...new Set(bad.map(b => b.name))].join(', ')}(使えるのは / available: ${SFX_NAMES.join(' ')})`)
     const sfxFile = ev.length && !alphaOnly ? path.join(ctx.frameDir, 'sfx.wav') : null
-    if (sfxFile) fs.writeFileSync(sfxFile, wav(mixTrack(ev, dur, +(o['sfx-gain'] || .5))))
+    if (sfxFile) fs.writeFileSync(sfxFile, wav(ctx.audio ? await fitSfx(video, from, dur, mixTrack(ev, dur, +(o['sfx-gain'] || .5))) : mixTrack(ev, dur, +(o['sfx-gain'] || .5))))
+    const A = ctx.audio && !alphaOnly ? await layoutOf(video) : null, cams = o['no-fx'] ? [] : ctx.info.cams.filter(c => c.b > from && c.a < to), grades = o['no-fx'] ? [] : ctx.info.grades.filter(c => c.b > from && c.a < to)
     // ffmpeg の組み立て / build the ffmpeg command
     const a = ['-v', 'error', '-y']
     if (!alphaOnly) { if (from > 0) a.push('-ss', String(from)); a.push('-t', String(dur), '-i', video) }
     a.push('-f', 'image2pipe', '-framerate', ctx.fpsStr, '-c:v', 'png', '-i', '-')
     if (sfxFile) a.push('-i', sfxFile)
+    const replays = alphaOnly ? [] : items.filter(it => it.type === 'wipe' && it.hole && it.replay != null); let inN = sfxFile ? 3 : 2
+    for (const w of replays) { w.input = inN++; a.push('-ss', fmt(w.replay, 3), '-t', fmt(w.end - w.start, 3), '-i', video) } // 別の時刻の映像をワイプで見せ直す / replay footage from another moment
     if (alphaOnly) a.push('-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', out)
     else {
-      const wipes = items.filter(it => it.type === 'wipe' && it.hole && it.src), f = []
+      const wipes = items.filter(it => it.type === 'wipe' && it.hole && it.src && it.end > from && it.start < to), live = wipes.filter(w => w.input == null), f = []
       let cur = '0:v'
-      if (wipes.length) { f.push(`[0:v]split=${wipes.length + 1}[b0]${wipes.map((_, i) => `[ws${i}]`).join('')}`); cur = 'b0' }
+      const eff = [...CAM.filter(cams.map(c => ({ ...c, x: c.x * S, y: c.y * S, amp: c.amp * S })), ctx.W, ctx.H, fps, from), ...grades.map(g => `${g.blur ? `gblur=sigma=${fmt(g.blur * S)}` : `hue=s=${g.s}`}:enable='between(t,${fmt(g.a - from, 3)},${fmt(g.b - from - .001, 3)})'`)]
+      if (live.length) { f.push(`[0:v]split=${live.length + 1}[b0]${live.map(w => `[ws${wipes.indexOf(w)}]`).join('')}`); cur = 'b0' }
+      if (eff.length) { f.push(`[${cur}]${eff.join(',')}[fx]`); cur = 'fx' }
       wipes.forEach((w, i) => {
         const e = v => Math.max(2, Math.round(v * S / 2) * 2), [sx, sy, sw, sh] = w.src.map(v => Math.round(v * S)), hw = e(w.hole[2]), hh = e(w.hole[3]), t0 = w.start + w.inDur * .55 - from, t1 = w.end - w.outDur - from
-        f.push(`[ws${i}]crop=${Math.min(sw, ctx.W - sx)}:${Math.min(sh, ctx.H - sy)}:${sx}:${sy},scale=${hw}:${hh}:force_original_aspect_ratio=increase,crop=${hw}:${hh},setsar=1[wc${i}]`, `[${cur}][wc${i}]overlay=${Math.round(w.hole[0] * S)}:${Math.round(w.hole[1] * S)}:enable='between(t,${fmt(t0, 3)},${fmt(t1, 3)})'[b${i + 1}]`); cur = `b${i + 1}`
+        f.push(`${w.input != null ? `[${w.input}:v]setpts=PTS-STARTPTS+${fmt(w.start - from, 3)}/TB,` : `[ws${i}]`}crop=${Math.min(sw, ctx.W - sx)}:${Math.min(sh, ctx.H - sy)}:${sx}:${sy},scale=${hw}:${hh}:force_original_aspect_ratio=increase,crop=${hw}:${hh},setsar=1[wc${i}]`, `[${cur}][wc${i}]overlay=${Math.round(w.hole[0] * S)}:${Math.round(w.hole[1] * S)}:enable='between(t,${fmt(t0, 3)},${fmt(t1, 3)})'[b${i + 1}]`); cur = `b${i + 1}`
       })
       f.push(`[1:v]format=rgba,scale=${ctx.W}:${ctx.H}[ov]`, `[${cur}][ov]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]`)
-      if (sfxFile && ctx.audio) f.push(`[0:a][2:a]amix=inputs=2:normalize=0:duration=first[a]`)
+      if (sfxFile && ctx.audio) f.push(`[0:a]aformat=sample_fmts=fltp:sample_rates=${A.rate}:channel_layouts=${A.layout}[voice]`, `[2:a]aresample=${A.rate},pan=${A.layout}|${A.names.map(n => `${n}=${n === 'LFE' ? 0 : 1}*c0`).join('|')},aformat=sample_fmts=fltp[se]`, `[voice][se]amix=inputs=2:normalize=0:duration=first[a]`) // 元と同じチャンネル数のまま足す(モノラルに混ぜない) / keep the source channel layout
       a.push('-filter_complex', f.join(';'), '-map', '[v]')
-      if (sfxFile && ctx.audio) a.push('-map', '[a]', '-c:a', 'aac', '-b:a', '192k')
+      if (sfxFile && ctx.audio) a.push('-map', '[a]', '-c:a', 'aac', '-b:a', '256k')
       else if (sfxFile) a.push('-map', '2:a', '-c:a', 'aac', '-b:a', '192k', '-shortest')
-      else if (ctx.audio) a.push('-map', '0:a', '-c:a', 'aac', '-b:a', '192k')
+      else if (ctx.audio) a.push('-map', '0:a', ...(from > 0 || to < ctx.duration ? ['-c:a', 'aac', '-b:a', '256k'] : ['-c:a', 'copy']))
       a.push('-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf || 18), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-t', String(dur), out)
     }
     if (hashOnly) { // 書き出さずに、全部のコマの指紋だけを出す(2 回動かして同じなら、絵は毎回同じ) / digest of every frame, to prove renders repeat exactly
@@ -250,11 +287,12 @@ async function renderVideo(o, alphaOnly) {
     ff.stdin.end(); await done
     if (ctx.page.errs.length) stop('画面のエラー / page errors:\n' + ctx.page.errs.join('\n'))
     const size = fs.statSync(out).size
+    if (!alphaOnly) { const v = await verify(video, out, { from, dur, quiet: ev.map(e => [e.t, e.t + 1.4]) }); log(v.text); if (!v.ok) process.exitCode = 1 }
     console.log(JSON.stringify({ out, seconds: +fmt(dur), frames: N, drawn, reused: N - drawn, fps: +fmt(fps, 3), size: `${ctx.W}x${ctx.H}`, lang: ctx.lang, telops: items.length, sfx: ev.length, wipes: alphaOnly ? 0 : items.filter(i => i.type === 'wipe').length, mb: +fmt(size / 1e6), render_sec: Math.round((Date.now() - t0) / 1000), check: { fail: res.fail, warn: res.warn }, fonts: ctx.info.fonts }))
   } catch (e) { if (ff && ff.exitCode === null) try { ff.kill('SIGKILL') } catch {} throw e } finally { await ctx.close() }
 }
 
-const o = args(process.argv.slice(3), ['no-sfx', 'force', 'debug', 'portrait'])
+const o = args(process.argv.slice(3), ['no-sfx', 'no-fx', 'fast', 'force', 'debug', 'portrait'])
 const name = process.argv[2]
 if (!name || name === 'help' || name === '--help' || !cmd[name]) { console.log(HELP); process.exit(name && name !== 'help' && name !== '--help' ? 1 : 0) }
 cmd[name](o).catch(e => { if (e instanceof Stop) { log('× ' + e.message); process.exit(2) } log(e.stack || String(e)); process.exit(1) })

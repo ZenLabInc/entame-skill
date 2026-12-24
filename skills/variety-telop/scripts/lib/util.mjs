@@ -45,7 +45,7 @@ export async function probe(file) { // 動画の大きさ・長さ・音の有�
   const rot = Math.abs(+(v.side_data_list?.find(s => s.rotation != null)?.rotation ?? v.tags?.rotate ?? 0))
   if (rot === 90 || rot === 270) [w, h] = [h, w]
   const [n, d] = (v.avg_frame_rate && v.avg_frame_rate !== '0/0' ? v.avg_frame_rate : v.r_frame_rate || '30/1').split('/').map(Number)
-  return { w, h, fps: d ? n / d : 30, fpsStr: d ? `${n}/${d}` : '30', duration: +(j.format.duration || v.duration || 0), audio: !!a }
+  return { w, h, fps: d ? n / d : 30, fpsStr: d ? `${n}/${d}` : '30', duration: +(j.format.duration || v.duration || 0), audio: !!a, frames: +v.nb_frames || 0 }
 }
 
 export function args(argv, bools = []) { // 命令の引数を読む / parse CLI arguments

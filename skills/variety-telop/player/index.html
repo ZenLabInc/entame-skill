@@ -9,7 +9,11 @@
   #bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   #safe { position: absolute; border: 2px dashed rgba(0, 255, 200, .9); box-sizing: border-box; display: none; pointer-events: none; }
   .face { position: absolute; border: 3px solid rgba(255, 60, 160, .95); box-sizing: border-box; display: none; pointer-events: none; }
+  #fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; }
   .tl { position: absolute; left: 0; top: 0; }
+  .tl.wipe-tl { z-index: 0; } .tl { z-index: 1; } .tl.box-tl { z-index: 2; }
+  .masking #bg, .masking #fx, .masking .tl:not(.mk), .masking .db, .masking .df, .masking .ly:not(:last-child) { visibility: hidden; }
+  .masking .mk .ly:last-child text { fill: #fff !important; stroke: #fff; stroke-opacity: 1; }
   .tl svg { position: absolute; left: 0; top: 0; overflow: visible; }
   .tl text { text-anchor: middle; stroke-linejoin: round; stroke-linecap: round; white-space: pre; font-kerning: none; }
 
@@ -18,16 +22,16 @@
   .box .acc { color: #ffe600; }
 
   /* 見出し / corner title */
-  .b-title { display: flex; align-items: stretch; filter: drop-shadow(0 calc(var(--u) * .04) calc(var(--u) * .03) rgba(0, 0, 0, .35)); }
-  .b-title .lab { background: #ffe600; color: #141414; font-size: calc(var(--u) * .36); padding: calc(var(--u) * .13) calc(var(--u) * .24) calc(var(--u) * .13) calc(var(--u) * .2); display: flex; align-items: center; clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * .12) 100%, 0 100%); margin-right: calc(var(--u) * -.11); position: relative; z-index: 1; letter-spacing: .04em; }
-  .b-title .main { background: linear-gradient(#1b2a52, #0d1836); color: #fff; font-size: calc(var(--u) * .44); padding: calc(var(--u) * .12) calc(var(--u) * .34) calc(var(--u) * .12) calc(var(--u) * .3); display: flex; align-items: center; border-bottom: calc(var(--u) * .045) solid #e60012; clip-path: polygon(calc(var(--u) * .12) 0, 100% 0, calc(100% - var(--u) * .12) 100%, 0 100%); letter-spacing: .02em; }
-  .b-title.nolab .main { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * .12) 100%, 0 100%); }
+  .b-title { display: flex; align-items: stretch; filter: drop-shadow(0 calc(var(--u) * .05) 0 rgba(0, 0, 0, .55)); }
+  .b-title .lab { background: linear-gradient(#fff27a, #ffd400 55%, #ffb800); color: #b8000f; font-size: calc(var(--u) * .46); font-weight: 800; padding: calc(var(--u) * .1) calc(var(--u) * .3) calc(var(--u) * .1) calc(var(--u) * .22); display: flex; align-items: center; clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * .16) 100%, 0 100%); margin-right: calc(var(--u) * -.12); position: relative; z-index: 1; letter-spacing: .03em; }
+  .b-title .main { background: linear-gradient(#fff 0 6%, #2a4fc0 6%, #14257a 52%, #0b1650 53%, #101f6a 94%, #ffd400 94%); color: #fff; font-size: calc(var(--u) * .5); font-weight: 800; padding: calc(var(--u) * .13) calc(var(--u) * .42) calc(var(--u) * .14) calc(var(--u) * .32); display: flex; align-items: center; clip-path: polygon(calc(var(--u) * .16) 0, 100% 0, calc(100% - var(--u) * .16) 100%, 0 100%); letter-spacing: .02em; text-shadow: 0 calc(var(--u) * .035) 0 #050a2a; }
+  .b-title.nolab .main { clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * .16) 100%, 0 100%); }
 
   /* サイドテロップ(右上) / side telop */
-  .b-side { display: flex; flex-direction: column; align-items: flex-end; filter: drop-shadow(0 calc(var(--u) * .04) calc(var(--u) * .03) rgba(0, 0, 0, .35)); }
-  .b-side .lab { background: #141414; color: #ffe600; font-size: calc(var(--u) * .27); padding: calc(var(--u) * .05) calc(var(--u) * .2); margin-right: calc(var(--u) * .16); letter-spacing: .08em; transform: skewX(-12deg); }
+  .b-side { display: flex; flex-direction: column; align-items: flex-end; filter: drop-shadow(0 calc(var(--u) * .05) 0 rgba(0, 0, 0, .55)); }
+  .b-side .lab { background: #ffe600; color: #141414; font-size: calc(var(--u) * .3); font-weight: 800; padding: calc(var(--u) * .04) calc(var(--u) * .24); margin-right: calc(var(--u) * .2); letter-spacing: .08em; transform: skewX(-12deg); }
   .b-side .lab > span { display: inline-block; transform: skewX(12deg); }
-  .b-side .main { background: linear-gradient(#f0212f, #c20014); color: #fff; font-size: calc(var(--u) * .4); padding: calc(var(--u) * .1) calc(var(--u) * .34); transform: skewX(-12deg); border: calc(var(--u) * .035) solid #fff; text-shadow: 0 calc(var(--u) * .025) 0 rgba(90, 0, 0, .55); }
+  .b-side .main { background: linear-gradient(#ff4a4a, #e00a1c 50%, #b80012 51%, #d00a1c); color: #fff; font-size: calc(var(--u) * .47); font-weight: 800; padding: calc(var(--u) * .1) calc(var(--u) * .36); transform: skewX(-12deg); border: calc(var(--u) * .045) solid #fff; text-shadow: 0 calc(var(--u) * .035) 0 rgba(90, 0, 0, .8); }
   .b-side .main > span { display: inline-block; transform: skewX(12deg); }
 
   /* 人物紹介 / name plate */
@@ -41,8 +45,9 @@
 </style>
 </head>
 <body>
-<div id="stage"><img id="bg" alt=""><div id="layer"></div><div id="safe"></div></div>
+<div id="stage"><img id="bg" alt=""><svg id="fx" xmlns="http://www.w3.org/2000/svg"></svg><div id="layer"></div><div id="safe"></div></div>
 <script src="styles.js"></script>
+<script src="camera.js"></script>
 <script src="telop.js"></script>
 </body>
 </html>

@@ -3,13 +3,14 @@ import { stop } from './util.mjs'
 
 const tc = s => { const m = /(?:(\d+):)?(\d+):(\d+)[.,](\d+)/.exec(s); return m ? (+(m[1] || 0)) * 3600 + +m[2] * 60 + +m[3] + +('0.' + m[4]) : NaN }
 
-function parse(text) {
+export function parse(text, meta = false) { const raw = []; const segs = read(text, raw); return meta ? { segs, raw } : segs }
+function read(text, raw) {
   const t = text.trim()
   if (t.startsWith('{') || t.startsWith('[')) {
     let j; try { j = JSON.parse(t) } catch (e) { stop('JSON として読めません / invalid JSON: ' + e.message) }
     const segs = Array.isArray(j) ? j : j.segments || j.results || j.chunks
     if (!Array.isArray(segs)) stop('segments が見つかりません(Whisper の JSON か、[{start,end,text}] を渡す) / no "segments" array found')
-    return segs.map(s => ({ start: +(s.start ?? s.timestamp?.[0] ?? s.t ?? 0), end: +(s.end ?? s.timestamp?.[1] ?? (s.start ?? 0) + 2), text: String(s.text ?? '').trim() })).filter(s => s.text)
+    return segs.map(s => ({ start: +(s.start ?? s.timestamp?.[0] ?? s.t ?? 0), end: +(s.end ?? s.timestamp?.[1] ?? (s.start ?? 0) + 2), text: String(s.text ?? '').trim(), s })).filter(s => s.text).map(({ s, ...r }) => { raw.push(s); return r })
   }
   const out = []
   for (const block of t.replace(/\r/g, '').split(/\n\s*\n/)) {

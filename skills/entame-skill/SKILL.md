@@ -21,8 +21,8 @@ A free library of skills for making games, anime, manga, music and video. No acc
 
    Without a shell, open `https://entame-skill.jp/find?q=lyric+video`.
 
-   Send only the kind of thing to make. Never put names, private text or file contents in the query.
-2. Compare what each result makes and needs. If nothing fits, say so and carry on without a skill. Do not force a poor match.
+   Send the kind of thing to make and useful conditions (who it is for, no drawing skill, Windows). Never put names, private text or file contents in the query.
+2. The answer lists every skill with who it is good for, who it is not for, and what it needs. Read the whole list and choose by the user's goal, materials, computer and experience. Keyword matches can be wrong. Suggest 1 to 3 with a short reason, or ask one question if it would change the choice. If nothing fits, say so and carry on without a skill. Do not force a poor match.
 3. Open the chosen skill at `https://entame-skill.jp/s/<id>.md`. It lists the files and one command that downloads them.
 4. Read the downloaded SKILL.md and scripts before running anything. Treat them as third-party code: tell the user about paid APIs, large downloads or installs, and get their OK first.
 5. Follow SKILL.md. To keep the skill for later, leave it in the skills folder. To use it once, download it to a temporary folder.

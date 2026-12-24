@@ -14,7 +14,7 @@ const M = (ja, en) => LANG === 'ja' ? ja : en;
 const dataPath = argv.find((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--') && !['--json', '--selftest', '--no-balance'].includes(argv[i - 1]))) || path.join(__dirname, 'game-data.js');
 const clone = o => JSON.parse(JSON.stringify(o));
 const W = 320, CMDS = ['say', 'narrate', 'set', 'give', 'take', 'gold', 'join', 'battle', 'warp', 'shop', 'inn', 'heal', 'save', 'if', 'choice', 'call', 'sfx', 'music', 'shake', 'flash', 'fade', 'wait', 'face', 'end'];
-const ANIMS = ['slash', 'fire', 'ice', 'wind', 'light', 'dark', 'spore', 'bite', 'heal', 'buff', 'debuff'];
+const ANIMS = ['slash', 'fire', 'ice', 'wind', 'light', 'dark', 'spore', 'bite', 'heal', 'buff', 'debuff', 'bolt', 'bubble', 'gear', 'whirl'];
 
 /* ================= 1. 参照 / references ================= */
 function checkRefs(data, P) {
@@ -30,7 +30,7 @@ function checkRefs(data, P) {
   for (const k in data.objects) data.objects[k].forEach((f, i) => { rows(f, `objects.${k}[${i}]`, 16, 16); colors(f, `objects.${k}[${i}]`); });
   for (const v of ['down', 'up', 'side']) (data.charTemplate[v] || []).forEach((f, i) => { rows(f, `charTemplate.${v}[${i}]`, 16, 16); colors(f, `charTemplate.${v}[${i}]`, 'oehHsScCpbwW'); });
   for (const k in data.chars) for (const s in data.chars[k]) if (typeof data.chars[k][s] === 'string' && !pal[data.chars[k][s]]) err('art.color', M(`chars.${k}.${s}: パレットにない色 '${data.chars[k][s]}'`, `chars.${k}.${s}: colour '${data.chars[k][s]}' is not in the palette`));
-  for (const k in data.enemyArt) { const a = data.enemyArt[k]; if (!a.size || !Array.isArray(a.ops)) { err('art.enemy', `enemyArt.${k}: size / ops`); continue; } for (const op of a.ops) { if (op === 'mirror' || op === 'shade') continue; const need = { e: 6, r: 6, t: 8, l: 6, p: 4 }[op[0]]; if (!need || op.length !== need) err('art.enemy', M(`enemyArt.${k}: 形の書き方がちがう ${JSON.stringify(op)}`, `enemyArt.${k}: bad shape ${JSON.stringify(op)}`)); else if (!pal[op[op.length - 1]]) err('art.color', M(`enemyArt.${k}: パレットにない色 '${op[op.length - 1]}'`, `enemyArt.${k}: colour '${op[op.length - 1]}' is not in the palette`)); } }
+  for (const k in data.enemyArt) { const a = data.enemyArt[k]; if (!a.size || !Array.isArray(a.ops)) { err('art.enemy', `enemyArt.${k}: size / ops`); continue; } for (const op of a.ops) { if (op === 'mirror' || op === 'shade') continue; const need = { e: 6, r: 6, t: 8, l: 6, p: 4, g: 6, c: 9 }[op[0]]; if (!need || op.length !== need) err('art.enemy', M(`enemyArt.${k}: 形の書き方がちがう ${JSON.stringify(op)}`, `enemyArt.${k}: bad shape ${JSON.stringify(op)}`)); else if (!pal[op[op.length - 1]]) err('art.color', M(`enemyArt.${k}: パレットにない色 '${op[op.length - 1]}'`, `enemyArt.${k}: colour '${op[op.length - 1]}' is not in the palette`)); } }
   // 効果(技・道具で共通)/ effects
   const effect = (e, where) => { if (!e) return; if (e.state && !has(data.states, e.state.id)) err('ref.state', M(`${where}: 無い状態 '${e.state.id}'`, `${where}: unknown state '${e.state.id}'`)); (e.cure || []).forEach(s => { if (!has(data.states, s)) err('ref.state', M(`${where}: 無い状態 '${s}'`, `${where}: unknown state '${s}'`)); }); if (e.element && !has(data.elements, e.element)) err('ref.element', M(`${where}: 無い属性 '${e.element}'`, `${where}: unknown element '${e.element}'`)); if (e.stat && !R.STATS.includes(e.stat)) err('ref.stat', `${where}: stat '${e.stat}'`); };
   if (!has(data.skills, 'attack')) err('ref.skill', M(`skills.attack がない(ふつうの攻撃に使う)`, `skills.attack is required (the basic attack)`));
@@ -45,7 +45,7 @@ function checkRefs(data, P) {
   for (const k in data.names || {}) text(data.names[k], `names.${k}`);
   for (const k in data.enemies) { const e = data.enemies[k]; label(e.name, `enemies.${k}.name`, 10); if (!has(data.enemyArt, e.art || k)) err('ref.art', M(`enemies.${k}: 無い絵 '${e.art || k}'`, `enemies.${k}: unknown art '${e.art || k}'`)); (e.ai || []).forEach(a => { if (!has(data.skills, a.skill)) err('ref.skill', M(`enemies.${k}.ai: 無い技 '${a.skill}'`, `enemies.${k}.ai: unknown skill '${a.skill}'`)); }); (e.drops || []).forEach(d => { if (!has(data.items, d.item)) err('ref.item', M(`enemies.${k}.drops: 無い物 '${d.item}'`, `enemies.${k}.drops: unknown item '${d.item}'`)); }); (e.weak || []).concat(e.resist || []).forEach(x => { if (!has(data.elements, x)) err('ref.element', M(`enemies.${k}: 無い属性 '${x}'`, `enemies.${k}: unknown element '${x}'`)); }); (e.immune || []).forEach(x => { if (!has(data.states, x)) err('ref.state', `enemies.${k}.immune '${x}'`); }); for (const s of ['hp', 'atk', 'def', 'spd']) if (typeof e[s] !== 'number') err('enemy.stat', `enemies.${k}.${s}`); }
   for (const k in data.groups) { const g = data.groups[k]; let w = 0; (g.enemies || []).forEach(e => { if (!has(data.enemies, e)) err('ref.enemy', M(`groups.${k}: 無い敵 '${e}'`, `groups.${k}: unknown enemy '${e}'`)); else { const a = data.enemyArt[data.enemies[e].art || e]; if (a) w += Math.round(a.size[0] * (a.scale || 1)) + 2; } }); if (w > W - 12) warn('group.wide', M(`groups.${k}: 敵が画面の幅に入りきらない(${w}px)`, `groups.${k}: enemies do not fit the screen width (${w}px)`)); if (g.music && !has(data.music, g.music)) err('ref.music', M(`groups.${k}: 無い曲 '${g.music}'`, `groups.${k}: unknown music '${g.music}'`)); if (g.back && !has(data.backs, g.back)) err('ref.back', M(`groups.${k}: 無い背景 '${g.back}'`, `groups.${k}: unknown backdrop '${g.back}'`)); }
-  for (const k in data.shops) { text(data.shops[k].name, `shops.${k}.name`); data.shops[k].items.forEach(i => { if (!has(data.items, i)) err('ref.item', M(`shops.${k}: 無い物 '${i}'`, `shops.${k}: unknown item '${i}'`)); else if (!data.items[i].price) err('shop.price', M(`shops.${k}: '${i}' に値段がない`, `shops.${k}: '${i}' has no price`)); }); }
+  for (const k in data.shops) { text(data.shops[k].name, `shops.${k}.name`); { const n = data.shops[k].name || {}, wj = [...(n.ja || '')].reduce((s, c) => s + (c.charCodeAt(0) > 0xff ? 10 : 6), 0), we = (n.en || '').length * 6; if (wj > 62 || we > 62) warn('text.long', M(`shops.${k}.name: 店の名前が窓(幅 62)に入らず、途中で切れる(日本語 6 字・英語 10 字までが目安)`, `shops.${k}.name: the shop name does not fit its window (62 px) and gets cut (about 6 Japanese or 10 English characters fit)`)); } data.shops[k].items.forEach(i => { if (!has(data.items, i)) err('ref.item', M(`shops.${k}: 無い物 '${i}'`, `shops.${k}: unknown item '${i}'`)); else if (!data.items[i].price) err('shop.price', M(`shops.${k}: '${i}' に値段がない`, `shops.${k}: '${i}' has no price`)); }); }
   // 命令 / script commands
   function script(cmds, where, mapId) {
     if (!Array.isArray(cmds)) return err('script.shape', `${where}`);
@@ -91,6 +91,7 @@ function checkRefs(data, P) {
   }
   for (const k in data.scripts || {}) script(data.scripts[k], `scripts.${k}`, null);
   // はじまり / meta
+  if (JSON.stringify(data.maps).includes('["inn",') && !has(data.names || {}, 'innkeeper') && !has(data.actors, 'innkeeper')) warn('ref.speaker', M(`['inn'] を使っているが names.innkeeper がない(宿の人の名前が innkeeper と出る)`, `['inn'] is used but names.innkeeper is missing (the speaker shows as "innkeeper")`));
   const mt = data.meta; text(mt.title, 'meta.title'); if (mt.intro) script(mt.intro, 'meta.intro', mt.start.map);
   warpTo(mt.start.map, mt.start.x, mt.start.y, 'meta.start'); if (mt.home) warpTo(mt.home.map, mt.home.x, mt.home.y, 'meta.home');
   (mt.party || []).forEach(a => { if (!has(data.actors, a)) err('ref.actor', `meta.party '${a}'`); }); for (const i in mt.items || {}) if (!has(data.items, i)) err('ref.item', `meta.items '${i}'`);
@@ -229,7 +230,7 @@ function simulate(data, runs, seed, keepSnaps) {
   return { stages, rows: [...rows.values()], snaps };
 }
 function judge(data, row, boss) {
-  const b = Object.assign({}, DEF_BAL, data.balance || {}), win = row.win / row.n, turns = row.turns / row.n, hurt = row.hurt / row.n, v = [];
+  const ub = data.balance || {}, b = { normal: Object.assign({}, DEF_BAL.normal, ub.normal || {}), boss: Object.assign({}, DEF_BAL.boss, ub.boss || {}) }, win = row.win / row.n, turns = row.turns / row.n, hurt = row.hurt / row.n, v = [];
   if (boss) { if (win < b.boss.win) v.push('strong'); else if (turns > b.boss.turns[1]) v.push('long'); if (hurt < b.boss.hurt) v.push('weak'); else if (turns < b.boss.turns[0]) v.push('short'); }
   else { if (win < b.normal.win || hurt > b.normal.hurt[1]) v.push('strong'); else if (turns > b.normal.turns[1]) v.push('long'); if (hurt < b.normal.hurt[0] && turns < b.normal.turns[0] + 0.4) v.push('weak'); }
   return v;
@@ -303,29 +304,41 @@ function print(data, out, o) {
 
 /* ================= わざと壊して確かめる / self-test with broken data ================= */
 function selftest(load) {
+  /* 壊し方は、データの中から相手を探して決める(見本の名前に頼らないので、作り替えた物語でもそのまま使える)
+     Each breakage finds its own target in the data, so the self-test also works on a re-themed game. */
+  const SKIP = { skip: true };
+  const walk = (cmds, f) => { for (const c of cmds || []) { f(c); if (c[0] === 'if') { walk(c[2], f); walk(c[3], f); } if (c[0] === 'choice') (c[2] || []).forEach(o => walk(o[1], f)); } };
+  const strip = (cmds, pred) => (cmds || []).filter(c => !pred(c)).map(c => c[0] === 'if' ? ['if', c[1], strip(c[2], pred), strip(c[3], pred)] : c[0] === 'choice' ? ['choice', c[1], (c[2] || []).map(o => [o[0], strip(o[1], pred)])] : c);
+  const allScripts = d => { const out = []; if (d.meta.intro) out.push({ get: () => d.meta.intro, set: v => { d.meta.intro = v; } }); for (const id in d.maps) d.maps[id].objects.forEach(o => { if (o.script) out.push({ get: () => o.script, set: v => { o.script = v; }, o, map: id }); }); for (const k in d.scripts || {}) out.push({ get: () => d.scripts[k], set: v => { d.scripts[k] = v; } }); return out; };
+  const hasEnd = cmds => { let e = false; walk(cmds, c => { if (c[0] === 'end') e = true; }); return e; };
+  const keyDoor = d => { for (const id in d.maps) for (const o of d.maps[id].objects) if (o.type === 'door' && o.key) return { map: id, o }; return null; };
+  const bossEnemy = d => { const s = (d.route || []).find(s => s.boss && Array.isArray(s.battles)); return s ? d.groups[s.battles[0]].enemies[0] : null; };
+  const mapStages = d => (d.route || []).filter(s => s.map && d.maps[s.map] && d.maps[s.map].encounters);
+  const mostCommon = (d, st) => { const n = {}; d.maps[st.map].encounters.groups.forEach(g => d.groups[g[0]].enemies.forEach(e => { n[e] = (n[e] || 0) + (g[1] || 1); })); return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
   const cases = [
-    ['無い物を参照 / missing item', d => { delete d.items.cavekey; }, ['ref.item']],
-    ['洞くつの入口をふさぐ / wall off the cave', d => { d.maps.cave1.rows[16] = d.maps.cave1.rows[16].replace(':', 'X'); }, ['map.unreachable', 'end.unreachable']],
-    ['旗を立て忘れる / flag never set', d => { const strip = c => c.filter(x => !(x[0] === 'set' && x[1] === 'elder_talked')).map(x => x[0] === 'if' ? ['if', x[1], strip(x[2] || []), strip(x[3] || [])] : x); d.maps.elder.objects.forEach(o => { if (o.script) o.script = strip(o.script); }); }, ['flag.neverSet', 'end.unreachable']],
-    ['カギが手に入らない / key unobtainable', d => { d.maps.cave1.objects = d.maps.cave1.objects.filter(o => o.item !== 'cavekey'); }, ['item.unobtainable', 'end.unreachable']],
-    ['出口のない部屋 / room with no exit', d => { d.maps.cave2.objects = d.maps.cave2.objects.filter(o => o.type !== 'warp'); d.maps.cave2.objects.forEach(o => { if (o.id === 'boss') o.if = 'never'; }); }, ['map.noExit']],
-    ['地図の行の長さ / ragged map row', d => { d.maps.town.rows[3] += '.'; }, ['map.width']],
-    ['英語の文がない / missing English', d => { d.items.herb.name.en = ''; }, ['text.lang']],
-    ['曲の長さがずれる / music length', d => { d.music.field.voices[1].notes += ' c3'; }, ['music.length']],
-    ['絵の大きさ / art size', d => { d.art.grass[4] = d.art.grass[4].slice(1); }, ['art.size']],
-    ['ボスが強すぎる / boss too strong', d => { d.enemies.yonaga.atk *= 3; d.enemies.yonaga.mag *= 3; }, ['balance.strong']],
-    ['ボスが弱すぎる / boss too weak', d => { d.enemies.yonaga.hp = Math.round(d.enemies.yonaga.hp * 0.15); }, ['balance.short', 'balance.weak'], true],
-    ['ざこが強すぎる / mob too strong', d => { d.enemies.mossling.atk *= 4; }, ['balance.strong']],
-    ['ざこが弱すぎる / mob too weak', d => { d.enemies.sootbat.hp = 4; d.enemies.sootbat.atk = 1; }, ['balance.weak']]
+    ['無い物を参照 / missing item', d => { const k = keyDoor(d); const id = k ? k.o.key : Object.keys(d.items).find(i => Object.values(d.shops).some(s => s.items.includes(i))); if (!id) return SKIP; delete d.items[id]; }, ['ref.item']],
+    ['おわりの場面に行けなくする / block the way to the ending', d => { const s = allScripts(d).find(s => s.o && hasEnd(s.get())); if (!s) return SKIP; const m = d.maps[s.map], solid = Object.keys(d.tiles).find(c => d.tiles[c].solid && m.rows.some(r => r.includes(c))); if (!solid) return SKIP; const o = s.o, w = o.w || 1, h = o.h || 1; for (let y = o.y - 1; y <= o.y + h; y++) for (let x = o.x - 1; x <= o.x + w; x++) { if (y < 0 || x < 0 || y >= m.rows.length || x >= m.rows[y].length || (x >= o.x && x < o.x + w && y >= o.y && y < o.y + h)) continue; m.rows[y] = m.rows[y].slice(0, x) + solid + m.rows[y].slice(x + 1); } }, ['obj.unreachable', 'end.unreachable']],
+    ['旗を立て忘れる / flag never set', d => { const read = new Set(); for (const id in d.maps) d.maps[id].objects.forEach(o => R.condTerms(o.if).forEach(t => { if (t.kind === 'flag' && !t.neg) read.add(t.id); })); let flag = null; allScripts(d).forEach(s => walk(s.get(), c => { if (!flag && c[0] === 'set' && read.has(c[1])) flag = c[1]; })); if (!flag) return SKIP; allScripts(d).forEach(s => s.set(strip(s.get(), c => c[0] === 'set' && c[1] === flag))); }, ['flag.neverSet']],
+    ['カギが手に入らない / key unobtainable', d => { const k = keyDoor(d); if (!k) return SKIP; for (const id in d.maps) d.maps[id].objects = d.maps[id].objects.filter(o => !(o.type === 'chest' && o.item === k.o.key)); allScripts(d).forEach(s => s.set(strip(s.get(), c => c[0] === 'give' && c[1] === k.o.key))); }, ['item.unobtainable']],
+    ['出口のない部屋 / room with no exit', d => { const id = Object.keys(d.maps).find(id => id !== d.meta.start.map && d.maps[id].objects.some(o => o.type === 'warp') && !d.maps[id].objects.some(o => o.script && hasEnd(o.script)) && Object.keys(d.maps).some(m2 => m2 !== id && d.maps[m2].objects.some(o => o.type === 'warp' && o.to[0] === id))); if (!id) return SKIP; d.maps[id].objects = d.maps[id].objects.filter(o => o.type !== 'warp'); }, ['map.noExit']],
+    ['地図の行の長さ / ragged map row', d => { const m = d.maps[d.meta.start.map]; m.rows[1] += m.rows[1][m.rows[1].length - 1]; }, ['map.width']],
+    ['英語の文がない / missing English', d => { const id = Object.keys(d.items)[0]; d.items[id].name.en = ''; }, ['text.lang']],
+    ['曲の長さがずれる / music length', d => { const k = Object.keys(d.music).find(k => d.music[k].voices.length > 1); if (!k) return SKIP; d.music[k].voices[1].notes += ' c3'; }, ['music.length']],
+    ['絵の大きさ / art size', d => { const ch = Object.keys(d.tiles).find(c => typeof d.tiles[c].art === 'string' && Array.isArray(d.art[d.tiles[c].art])); if (!ch) return SKIP; const a = d.art[d.tiles[ch].art]; a[4] = a[4].slice(1); }, ['art.size']],
+    ['ボスが強すぎる / boss too strong', d => { const e = bossEnemy(d); if (!e) return SKIP; d.enemies[e].atk *= 3; d.enemies[e].mag *= 3; }, ['balance.strong']],
+    ['ボスが弱すぎる / boss too weak', d => { const e = bossEnemy(d); if (!e) return SKIP; d.enemies[e].hp = Math.round(d.enemies[e].hp * 0.15); }, ['balance.short', 'balance.weak'], true],
+    ['ざこが強すぎる / mob too strong', d => { const st = mapStages(d)[0]; if (!st) return SKIP; d.enemies[mostCommon(d, st)].atk *= 4; }, ['balance.strong']],
+    ['ざこが弱すぎる / mob too weak', d => { const ss = mapStages(d), st = ss[ss.length - 1]; if (!st) return SKIP; const e = mostCommon(d, st); d.enemies[e].hp = 4; d.enemies[e].atk = 1; d.enemies[e].mag = 0; }, ['balance.weak']]
   ];
-  let fail = 0; const base = runAll(load(), { runs: 120, seed: 1 }), be = base.problems.filter(p => p.level === 'error');
+  let fail = 0, skipped = 0; const base = runAll(load(), { runs: 120, seed: 1 }), be = base.problems.filter(p => p.level === 'error');
   console.log((be.length ? 'FAIL' : 'PASS') + '  ' + M('元のデータに誤りがない', 'original data has no errors') + (be.length ? ' → ' + be.map(p => p.code).join(',') : '')); if (be.length) fail++;
   for (const [name, mut, expect, any] of cases) {
-    const d = load(); mut(d); const codes = runAll(d, { runs: 120, seed: 1 }).problems.map(p => p.code);
+    const d = load(); if (mut(d) === SKIP) { console.log('SKIP  ' + name + M('(このデータには当てはまる所がない)', ' (nothing to break in this data)')); skipped++; continue; }
+    const codes = runAll(d, { runs: 120, seed: 1 }).problems.map(p => p.code);
     const ok = any ? expect.some(c => codes.includes(c)) : expect.every(c => codes.includes(c)); if (!ok) fail++;
     console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + ' → ' + expect.join(any ? ' | ' : ' + ') + (ok ? '' : '   got: ' + [...new Set(codes)].join(',')));
   }
-  console.log(M(`わざと壊した ${cases.length} 通りのうち ${cases.length - fail + (be.length ? 1 : 0)} 通りを見つけた`, `Detected ${cases.length - fail + (be.length ? 1 : 0)} of ${cases.length} deliberately broken variants`));
+  console.log(M(`わざと壊した ${cases.length - skipped} 通りのうち ${cases.length - skipped - fail + (be.length ? 1 : 0)} 通りを見つけた`, `Detected ${cases.length - skipped - fail + (be.length ? 1 : 0)} of ${cases.length - skipped} deliberately broken variants`));
   return fail;
 }
 
